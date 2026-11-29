@@ -270,7 +270,17 @@
     }
 
     function ms(value) {
-      return value === null || value === undefined ? "—" : `${num(value, value >= 100 ? 0 : 1)} ms`;
+      if (value === null || value === undefined || Number.isNaN(Number(value))) return "—";
+      const n = Number(value);
+      if (n < 0) return "—";
+      if (n < 1000) return `${num(n, n >= 100 ? 0 : 1)} ms`;
+      const totalSec = Math.round(n / 1000);
+      const h = Math.floor(totalSec / 3600);
+      const m = Math.floor((totalSec % 3600) / 60);
+      const s = totalSec % 60;
+      if (h) return `${h}h${m}m${s}s`;
+      if (m) return `${m}m${s}s`;
+      return `${s}s`;
     }
 
     function toks(value) {
@@ -739,7 +749,7 @@
           return typeof y === "number" ? [{ x: when(run.started_at), y }] : [];
         }),
       })).filter((item) => item.points.length);
-      return lineChart(series, "Prefill (ms)", "Median prefill by run date. Lower is better. Source: harness turn timings.");
+      return lineChart(series, "Prefill", "Median prefill by run date. Lower is better. Source: harness turn timings.");
     }
 
     function kindTrend(runs, pick) {
@@ -747,7 +757,7 @@
         const y = pick(run);
         return typeof y === "number" ? [{ x: when(run.started_at), y }] : [];
       });
-      return lineChart([{ name: "Median prefill", color: CHART.prefill, points }], "Median prefill (ms)", "Same benchmark on later dates. Lower is better.");
+      return lineChart([{ name: "Median prefill", color: CHART.prefill, points }], "Median prefill", "Same benchmark on later dates. Lower is better.");
     }
 
     function overview(runs, prior) {
