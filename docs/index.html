@@ -638,17 +638,69 @@
       return `<table><thead><tr><th>Task</th><th>Success</th><th class="num">Calls</th><th class="num">Turns</th><th class="num">Prefill</th><th class="num">Decode</th></tr></thead><tbody>${rows}</tbody></table>`;
     }
 
-    function sweepBars(run) {
-      const rows = (run.characterization && run.characterization.measurements) || [];
-      if (!rows.length) return "<p class='empty'>No sweep measurements in this run.</p>";
+    function throughputBarRows(rows) {
+      if (!rows.length) return "";
       const max = Math.max(1, ...rows.flatMap((row) => [row.prompt_per_second || 0, row.predicted_per_second || 0]));
-      const bars = rows.map((row) => `<div class="bar-row"><div>${row.prompt_n || row.requested_tokens_approx || "?"} tok</div><div>
+      return rows.map((row) => `<div class="bar-row"><div>${esc(row.label || "?")}</div><div>
         <div class="track"><div class="fill prefill" style="width:${((row.prompt_per_second || 0) / max) * 100}%"><span>${toks(row.prompt_per_second)}</span></div></div>
         <div class="track" style="margin-top:4px"><div class="fill decode" style="width:${((row.predicted_per_second || 0) / max) * 100}%"><span>${toks(row.predicted_per_second)}</span></div></div>
       </div></div>`).join("");
+    }
+
+    function throughputBars(rows, caption) {
+      if (!rows.length) return "";
+      const bars = throughputBarRows(rows);
       return `${bars}
         <div class="legend"><span><i class="swatch" style="background:${CHART.prefill}"></i>prefill</span><span><i class="swatch" style="background:${CHART.decode}"></i>decode</span></div>
-        <p class="note">Prefill and decode throughput by prompt length. Source: llama-server timings, cache_prompt false.</p>`;
+        <p class="note">${caption}</p>`;
+    }
+
+    function throughputFromTurn(turn, index) {
+      const prefillMs = turn.prefill_ms;
+      const decodeMs = turn.decode_ms;
+      const promptTok = turn.prompt_tokens;
+      const completionTok = turn.completion_tokens;
+      if ((!prefillMs && !decodeMs) || (!promptTok && !completionTok)) return null;
+      const promptPs = prefillMs && promptTok ? promptTok / (prefillMs / 1000) : null;
+      const decodePs = decodeMs && completionTok ? completionTok / (decodeMs / 1000) : null;
+      if (promptPs === null && decodePs === null) return null;
+      const turnIdx = turn.turn_index ?? index;
+      return {
+        label: `T${turnIdx} · ${promptTok ?? "?"} tok`,
+        prompt_per_second: promptPs || 0,
+        predicted_per_second: decodePs || 0,
+      };
+    }
+
+    function sweepBars(run) {
+      const rows = ((run.characterization && run.characterization.measurements) || []).map((row) => ({
+        label: `${row.prompt_n || row.requested_tokens_approx || "?"} tok`,
+        prompt_per_second: row.prompt_per_second || 0,
+        predicted_per_second: row.predicted_per_second || 0,
+      }));
+      if (!rows.length) return "<p class='empty'>No sweep measurements in this run.</p>";
+      return throughputBars(
+        rows,
+        "Prefill and decode throughput by prompt length. Source: llama-server timings, cache_prompt false."
+      );
+    }
+
+    function sessionThroughputBars(run) {
+      const rows = turnsOf(run).map((turn, index) => throughputFromTurn(turn, index)).filter(Boolean);
+      if (!rows.length) return "";
+      return throughputBars(
+        rows,
+        "Prefill and decode throughput per harness round (stateless re-prompt each turn). Source: harness turn timings, cache_prompt false."
+      );
+    }
+
+    function prefillDecodeBars(run, kind) {
+      if (kind === "sweep") {
+        return sweepBars(run);
+      }
+      const fromSessions = sessionThroughputBars(run);
+      if (fromSessions) return fromSessions;
+      return "<p class='empty'>No prefill/decode throughput for this run.</p>";
     }
 
     function sweepCompare(runs) {
@@ -730,8 +782,8 @@
       const previous = prior[run.id];
       const trend = kind === "sweep" ? "" : kindTrend(runs, medianPrefill);
       const body = kind === "sweep"
-        ? `${sweepBars(run)}${deviceFacts(run.device)}<div style="height:16px"></div>${sweepCompare(runs)}`
-        : `${sessionTable(run)}${deviceFacts(run.device)}`;
+        ? `${prefillDecodeBars(run, kind)}${deviceFacts(run.device)}<div style="height:16px"></div>${sweepCompare(runs)}`
+        : `${prefillDecodeBars(run, kind)}<div style="height:16px"></div>${sessionTable(run)}${deviceFacts(run.device)}`;
       const command = (run.command || []).join(" ");
       return `<section class="panel">
         ${dateStrip(runs, kind)}
