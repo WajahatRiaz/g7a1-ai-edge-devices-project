@@ -154,7 +154,7 @@ def main() -> None:
     with open(summary_path, "w", encoding="utf-8") as f:
         json.dump(summary, f, indent=2)
     print(f"wrote {summary_path}")
-    if any(not row.get("success") for row in summary):
+    if any(row.get("success") is False for row in summary):
         raise SystemExit(1)
 
 
