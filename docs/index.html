@@ -529,14 +529,14 @@
         } else if (run.kind === "sweep") {
           const prefillPs = medianSweepField(run, "prompt_per_second");
           const decodePs = medianSweepField(run, "predicted_per_second");
-          const prevPrefill = previous ? medianSweepField(previous, "prompt_per_second") : null;
-          multiplier = ratioMultiplier(decodePs, previous ? medianSweepField(previous, "predicted_per_second") : null, false);
+          multiplier = ratioMultiplier(
+            decodePs,
+            previous ? medianSweepField(previous, "predicted_per_second") : null,
+            false
+          );
           detail = prefillPs != null && decodePs != null
             ? `${toks(prefillPs)} prefill · ${toks(decodePs)} decode`
             : "—";
-          if (prevPrefill != null && prefillPs != null) {
-            detail = `${toks(prefillPs)} prefill · ${toks(decodePs)} decode`;
-          }
         }
         return statCard(label, multiplier, detail);
       }).join("");
