@@ -32,7 +32,7 @@ Options:
   --export            Enable dashboard export
   --no-export         Skip dashboard export
   --git-push          Commit and push docs/data/dashboard.json after each export
-  --no-git-push       Export locally only
+  --no-git-push       Export locally only (overrides pi_scenarios.export.git_push)
   --no-device         Do not wrap the command in sample_device.sh
   --split SPLIT       Override session split (default from YAML)
   --limit N           Override session task limit (default from YAML, usually 1)
@@ -197,7 +197,7 @@ else
   [[ -z "${RUN_SESSION}" ]] && RUN_SESSION=false
   [[ -z "${RUN_CHARACTERIZE}" ]] && RUN_CHARACTERIZE=false
   [[ -z "${RUN_EXPORT}" ]] && RUN_EXPORT=false
-  [[ -z "${RUN_GIT_PUSH}" ]] && RUN_GIT_PUSH=false
+  [[ -z "${RUN_GIT_PUSH}" ]] && RUN_GIT_PUSH="${EXPORT_GIT_PUSH}"
 fi
 
 SESSION_SPLIT="${SPLIT_OVERRIDE:-${SESSION_SPLIT}}"

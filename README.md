@@ -370,7 +370,7 @@ pi_scenarios:
 | `--session` / `--no-session` | Force enable or skip session |
 | `--characterize` / `--no-characterize` | Force enable or skip sweep |
 | `--export` / `--no-export` | Force enable or skip dashboard export |
-| `--git-push` / `--no-git-push` | Push `docs/data/dashboard.json` after each export |
+| `--git-push` / `--no-git-push` | Push `docs/data/dashboard.json` after each export (default from `pi_scenarios.export.git_push`, including `--only` runs) |
 | `--no-device` | Do not wrap in `sample_device.sh` |
 | `--split`, `--limit`, `--task-id` | Override session split / limit / task |
 | `--lengths` | Override characterize prompt lengths |
