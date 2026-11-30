@@ -32,6 +32,9 @@ DEFAULT_DIR = ROOT / "results" / "baseline"
 DEFAULT_CONFIG = ROOT / "configs" / "baseline.yaml"
 DEFAULT_INTERVAL_S = 600.0
 
+sys.path.insert(0, str(ROOT / "scripts"))
+from stack_snapshot import config_path_from_command, snapshot_stack  # noqa: E402
+
 
 def configured_interval_s(config_path: Path | None = None) -> float:
     env = os.environ.get("DEVICE_SAMPLE_INTERVAL_S")
@@ -484,7 +487,15 @@ def write_meta(directory: Path, meta: dict) -> None:
         handle.write("\n")
 
 
-def archive_directory(directory: Path, *, kind: str, command: list[str], exit_code: int, started_at: str) -> Path:
+def archive_directory(
+    directory: Path,
+    *,
+    kind: str,
+    command: list[str],
+    exit_code: int,
+    started_at: str,
+    stack: dict | None = None,
+) -> Path:
     """Copy a finished live recording into history/<timestamp>/, unless it is already there."""
     if directory.parent.name == "history":
         dest = directory
@@ -497,17 +508,17 @@ def archive_directory(directory: Path, *, kind: str, command: list[str], exit_co
             source = directory / name
             if source.is_file():
                 shutil.copyfile(source, dest / name)
-    write_meta(
-        dest,
-        {
-            "id": stamp,
-            "started_at": started_at,
-            "ended_at": now_iso(),
-            "kind": kind,
-            "command": command,
-            "exit_code": exit_code,
-        },
-    )
+    meta = {
+        "id": stamp,
+        "started_at": started_at,
+        "ended_at": now_iso(),
+        "kind": kind,
+        "command": command,
+        "exit_code": exit_code,
+    }
+    if stack:
+        meta["stack"] = stack
+    write_meta(dest, meta)
     return dest
 
 
@@ -558,12 +569,15 @@ def cmd_wrap(args: argparse.Namespace) -> None:
             kind = "harness"
         elif (run_dir / "train").is_dir():
             kind = "train"
+    config_path = config_path_from_command(command)
+    stack = snapshot_stack(config_path)
     archive_directory(
         run_dir,
         kind=kind,
         command=command,
         exit_code=int(completed.returncode or 0),
         started_at=started,
+        stack=stack,
     )
     print(f"archived {run_dir}")
     raise SystemExit(int(completed.returncode or 0))

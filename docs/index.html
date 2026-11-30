@@ -329,6 +329,58 @@
       return date.toLocaleString(undefined, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
     }
 
+    function stackOf(run, fallback) {
+      const stack = run && run.stack;
+      if (stack && stack.model) return stack;
+      const b = fallback || (window.__data && window.__data.baseline) || {};
+      return {
+        milestone_week: 1,
+        model: `${b.model_family || "Qwen3"}-${b.model_size || "1.7B"}`,
+        model_family: b.model_family || "Qwen3",
+        model_size: b.model_size || "1.7B",
+        weights: (window.__data && window.__data.server && window.__data.server.model_ftype) || "BF16",
+        context_size: b.context_size || 16384,
+        threads: b.threads,
+        cache_prompt: b.cache_prompt,
+        enable_thinking: b.enable_thinking,
+      };
+    }
+
+    function stackKey(run) {
+      const s = stackOf(run);
+      const cache = s.cache_prompt === false ? "0" : String(s.cache_prompt);
+      return `${s.model}|${s.weights}|${s.context_size}|${s.threads}|${cache}`;
+    }
+
+    function stackLabel(stack) {
+      const cache = stack.cache_prompt === false ? "cache_prompt false" : `cache_prompt ${stack.cache_prompt}`;
+      return [
+        stack.model,
+        stack.weights,
+        stack.context_size != null ? `${num(stack.context_size, 0)} ctx` : null,
+        stack.threads != null ? `${stack.threads} threads` : null,
+        cache,
+      ].filter(Boolean).join(" · ");
+    }
+
+    function stackSummary(runs) {
+      const keys = new Set(runs.map((run) => stackKey(run)));
+      const n = keys.size;
+      if (!runs.length) return "";
+      return `${runs.length} run${runs.length === 1 ? "" : "s"} · ${n} stack${n === 1 ? "" : "s"}`;
+    }
+
+    function stackChips(stack) {
+      const cache = stack.cache_prompt === false ? "false" : String(stack.cache_prompt);
+      return [
+        ["Model", stack.model],
+        ["Weights", stack.weights],
+        ["Context", stack.context_size],
+        ["Threads", stack.threads],
+        ["cache_prompt", cache],
+      ].map(([label, value]) => `<span class="chip">${esc(label)} <strong>${esc(value ?? "—")}</strong></span>`).join("");
+    }
+
     function turnsOf(run) {
       return (run.sessions || []).flatMap((session) => session.turns || []);
     }
@@ -497,12 +549,14 @@
     }
 
     function runMeta(run, baseline) {
+      const stack = stackOf(run, baseline);
       const parts = [
-        baseline.model_family && baseline.model_size ? `${baseline.model_family}-${baseline.model_size}` : null,
-        baseline.gguf,
-        baseline.context_size ? `${num(baseline.context_size, 0)} ctx` : null,
-        baseline.threads ? `${baseline.threads} threads` : null,
-        baseline.cache_prompt === false ? "cache_prompt false" : (baseline.cache_prompt === true ? "cache_prompt true" : null),
+        stack.config_name || null,
+        stack.model,
+        stack.weights,
+        stack.context_size ? `${num(stack.context_size, 0)} ctx` : null,
+        stack.threads ? `${stack.threads} threads` : null,
+        stack.cache_prompt === false ? "cache_prompt false" : `cache_prompt ${stack.cache_prompt}`,
         KIND[run.kind] || run.kind,
         when(run.started_at),
       ].filter(Boolean);
@@ -547,8 +601,9 @@
       const map = {};
       const last = {};
       [...runs].sort(byDate).forEach((run) => {
-        map[run.id] = last[run.kind] || null;
-        last[run.kind] = run;
+        const key = `${run.kind}:${stackKey(run)}`;
+        map[run.id] = last[key] || null;
+        last[key] = run;
       });
       return map;
     }
@@ -562,9 +617,11 @@
     function dateStrip(runs, kind) {
       if (!runs.length) return "";
       const current = selected(runs, kind);
-      return `<div class="dates">${[...runs].sort(byDate).map((run) =>
-        `<button type="button" data-kind="${esc(kind)}" data-run="${esc(run.id)}" aria-pressed="${run.id === current.id}">${esc(when(run.started_at))}</button>`
-      ).join("")}</div>`;
+      return `<div class="dates">${[...runs].sort(byDate).map((run) => {
+        const s = stackOf(run);
+        const label = `${when(run.started_at)} · ${s.weights} · ctx ${s.context_size ?? "?"}`;
+        return `<button type="button" data-kind="${esc(kind)}" data-run="${esc(run.id)}" aria-pressed="${run.id === current.id}">${esc(label)}</button>`;
+      }).join("")}</div>`;
     }
 
     function selected(runs, kind) {
@@ -867,9 +924,16 @@
       const rows = [...runs].sort(byDate).reverse().map((run) => {
         const previous = prior[run.id];
         const calls = callStats(run);
+        const s = stackOf(run);
+        const cache = s.cache_prompt === false ? "false" : String(s.cache_prompt);
         return `<tr>
           <td>${esc(when(run.started_at))}</td>
           <td>${esc(KIND[run.kind] || run.kind)}</td>
+          <td>${esc(s.model)}</td>
+          <td>${esc(s.weights)}</td>
+          <td class="num">${s.context_size ?? "—"}</td>
+          <td class="num">${s.threads ?? "—"}</td>
+          <td>${esc(cache)}</td>
           <td class="num">${calls.total ? `${calls.ok}/${calls.total}` : "—"}${delta(calls.total ? calls.ok / calls.total : null, previous && callStats(previous).total ? callStats(previous).ok / callStats(previous).total : null, false)}</td>
           <td class="num">${overviewPrefillCell(run, previous)}</td>
           <td class="num">${overviewDecodeCell(run, previous)}</td>
@@ -880,8 +944,8 @@
       return `${hero}
         ${chart ? `<section class="panel"><h2>Prefill over time</h2>${chart}</section>` : ""}
         <section class="panel"><h2>Every recorded run</h2>
-          <table><thead><tr><th>Date</th><th>Tab</th><th class="num">Calls</th><th class="num">Prefill</th><th class="num">Decode</th><th class="num">Energy</th><th class="num">Temp max</th></tr></thead><tbody>${rows}</tbody></table>
-          <p class="note">Percentages compare with the previous run of the same kind. Green means the later run improved. Sweep rows use characterization prefill/decode latency; held-out rows use harness turn medians.</p>
+          <table><thead><tr><th>Date</th><th>Tab</th><th>Model</th><th>Weights</th><th class="num">Context</th><th class="num">Threads</th><th>cache_prompt</th><th class="num">Calls</th><th class="num">Prefill</th><th class="num">Decode</th><th class="num">Energy</th><th class="num">Temp max</th></tr></thead><tbody>${rows}</tbody></table>
+          <p class="note">Deltas compare with the previous run on the same tab and the same stack (model, weights, context, threads, cache_prompt). Sweep rows use characterization latency; held-out rows use harness turn medians.</p>
         </section>`;
     }
 
@@ -893,12 +957,13 @@
       const previous = prior[run.id];
       const trend = kind === "sweep" ? "" : kindTrend(runs, medianPrefill);
       const body = kind === "sweep"
-        ? `${prefillDecodeBars(run, kind)}<div style="height:16px"></div>${sweepMeasurementsTable(run)}${deviceFacts(run.device)}<div style="height:16px"></div>${sweepCompare(runs)}`
+        ? `${prefillDecodeBars(run, kind)}<div style="height:16px"></div>${sweepMeasurementsTable(run)}${deviceFacts(run.device)}<div style="height:16px"></div>${sweepCompare(runs.filter((item) => stackKey(item) === stackKey(run)))}`
         : `${prefillDecodeBars(run, kind)}<div style="height:16px"></div>${sessionTable(run)}${deviceFacts(run.device)}`;
       const command = (run.command || []).join(" ");
       return `<section class="panel">
         ${dateStrip(runs, kind)}
         <h2>${esc(when(run.started_at))}</h2>
+        <div class="chips" style="margin: 8px 0 12px">${stackChips(stackOf(run, baseline))}</div>
         <p class="run-meta">${esc(runMeta(run, baseline))}</p>
         ${runStats(run, previous, kind)}
         ${command ? `<p class="note"><code>${esc(command)}</code></p>` : ""}
@@ -923,22 +988,28 @@
       $("title").textContent = data.project ? data.project.name : "Baseline";
       const modelLabel = `${baseline.model_family || "Qwen3"}-${baseline.model_size || "1.7B"}`;
       $("subtitle").textContent = runs.length
-        ? `${runs.length} dated run${runs.length === 1 ? "" : "s"} on Raspberry Pi 5 — edge tool-calling baseline`
+        ? `${stackSummary(runs)} on Raspberry Pi 5`
         : "No dated runs yet";
+      const latest = [...runs].sort(byDate).pop();
+      const latestStack = latest ? stackOf(latest, baseline) : null;
       $("meta-line").textContent = [
         data.project && data.project.course,
-        modelLabel,
-        server.model_ftype || "BF16",
-        `${server.n_ctx || baseline.context_size || "?"} ctx`,
-        baseline.cache_prompt === false ? "cache_prompt false" : `cache_prompt ${baseline.cache_prompt}`,
+        latestStack ? `Latest: ${stackLabel(latestStack)}` : [
+          modelLabel,
+          server.model_ftype || "BF16",
+          `${server.n_ctx || baseline.context_size || "?"} ctx`,
+          baseline.cache_prompt === false ? "cache_prompt false" : `cache_prompt ${baseline.cache_prompt}`,
+        ].join(" · "),
       ].filter(Boolean).join(" · ");
-      $("chips").innerHTML = [
-        ["Model", modelLabel],
-        ["Weights", server.model_ftype || "BF16"],
-        ["Context", server.n_ctx || baseline.context_size],
-        ["Threads", baseline.threads],
-        ["cache_prompt", String(baseline.cache_prompt)],
-      ].map(([label, value]) => `<span class="chip">${label} <strong>${esc(value)}</strong></span>`).join("");
+      $("chips").innerHTML = latestStack
+        ? stackChips(latestStack)
+        : [
+            ["Model", modelLabel],
+            ["Weights", server.model_ftype || "BF16"],
+            ["Context", server.n_ctx || baseline.context_size],
+            ["Threads", baseline.threads],
+            ["cache_prompt", String(baseline.cache_prompt)],
+          ].map(([label, value]) => `<span class="chip">${label} <strong>${esc(value)}</strong></span>`).join("");
 
       const prior = previousOf(runs);
       let body;

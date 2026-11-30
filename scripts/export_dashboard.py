@@ -17,6 +17,10 @@ import requests
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
+import sys
+
+sys.path.insert(0, str(ROOT / "scripts"))
+from stack_snapshot import infer_stack  # noqa: E402
 RESULTS = ROOT / "results" / "baseline"
 OUT = ROOT / "docs" / "data" / "dashboard.json"
 SPLITS = ("long_extra", "test", "train")
@@ -115,13 +119,16 @@ def load_history_run(directory: Path, sample_device) -> dict | None:
         return None
     with open(meta_path, encoding="utf-8") as handle:
         meta = json.load(handle)
+    command = meta.get("command") or []
+    stack = infer_stack(meta, command, ROOT)
     return {
         "id": meta.get("id") or directory.name,
         "started_at": meta.get("started_at"),
         "ended_at": meta.get("ended_at"),
         "kind": meta.get("kind") or "power",
-        "command": meta.get("command") or [],
+        "command": command,
         "exit_code": meta.get("exit_code"),
+        "stack": stack,
         "sessions": load_sessions_from(directory),
         "characterization": load_characterization_from(directory),
         "device": sample_device.load_experiment(directory),
@@ -148,7 +155,7 @@ def main() -> None:
     base_url = f"http://{host}:{port}"
     runs = load_runs()
     payload = {
-        "schema": 2,
+        "schema": 3,
         "updated_at": datetime.now(timezone.utc).isoformat(),
         "project": {
             "name": "Long Context Tool-Calling Agent",

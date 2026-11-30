@@ -85,7 +85,7 @@ Each change is applied on top of the last accepted configuration. Every step is 
 
 | When | Due | Status | Deliverable |
 |---|---|---|---|
-| Week 1 presentation | 29 Nov 2026 | In progress on the Pi | Tool subset, trace set, harness; baseline characterized on the Pi |
+| Week 1 presentation | 29 Nov 2026 | **Mostly complete** on the Pi | Tool subset, trace set, harness; one held-out session + characterization sweep on dashboard |
 | Week 2 presentation | 6 Dec 2026 | Not started | Prompt caching; weight and KV-cache quantization |
 | Final presentation, demo, viva | 20 Dec 2026 | Not started | Further compression, context management, live demo |
 | Code and report | 24 Dec 2026 | Not started | Documented code and written report |
@@ -118,14 +118,46 @@ Legend: `[x]` done · `[ ]` still open. All metrics and accuracy scoring use thi
 - [x] Per-turn token and timing logs, call validity
 - [x] `cache_prompt: false`, schemas in the system prompt
 - [x] Thinking on, with Qwen thinking-mode sampling (temperature 0.6, top-p 0.95, top-k 20)
-- [ ] A finished Pi harness log (`pi_scenarios.session`: `test` split, `limit: 1` by default)
+- [x] Pi harness log for default held-out task (`multi_turn_long_context_118`, 5/5 calls) — `results/baseline/history/2026-11-27T09-37-23Z/`
 
 #### Task 3 — baseline characterization
 
-- [ ] Prefill/decode sweep at 512, 2048, and 4096 (`scripts/characterize_baseline.py`), with power and temperature
-- [ ] Peak memory, bandwidth-bound decode check, and a thermal summary for that run
+- [x] Prefill/decode sweep at 512, 2048, and 4096 with power and temperature — `results/baseline/history/2026-11-29T05-25-53Z/`
+- [ ] Peak memory breakdown and bandwidth-bound decode write-up (numbers exist on dashboard; needs a short analysis for the PDF §2.1 Task 3 bullet)
 - [ ] Full held-out test split on the Pi (`./scripts/run_test_accuracy.sh`)
-- [ ] Sessions well above about 10k processed tokens, once FP16 or prompt caching makes them feasible
+- [ ] Sessions in the 16k–32k range with functional success checks (long_extra tasks), or defer until FP16 / prompt caching
+
+### 3.2 Next steps (course PDF §2.1 and Week 2, 6 Dec 2026)
+
+Aligned with [docs/Project_Description_AI624_2026.pdf](docs/Project_Description_AI624_2026.pdf): Week 1 is **substantially met** for the first presentation; the items below close gaps before optimization work and Week 2.
+
+**Before Week 2 experiments (prompt caching, quantization)**
+
+1. **Document Task 3 analysis** — From the held-out run and sweep on the dashboard: peak RSS (~6.1 GiB), thermal summary (no throttle on recorded runs), and a back-of-the-envelope bandwidth argument for decode (~0.5 tok/s vs BF16 weight + KV traffic). Add this to the report or `docs/Presentation.md`.
+2. **Score the full test split on the Pi** — PDF baseline expectation before optimization:
+
+   ```bash
+   tmux new-session -d -s accuracy \
+     'cd ~/g7a1-ai-edge-devices-project && ./scripts/run_test_accuracy.sh 2>&1 | tee -a results/baseline/run_test_accuracy.log'
+   ```
+
+   Use `--limit N` or `--task-id` for partial runs while debugging. Export when done: `./scripts/run_baseline.sh --only export --git-push`.
+
+3. **Keep `llama-server` stable** — One BF16 server at `-c 16384`; do not change weights until the baseline numbers are frozen in the report.
+
+**Week 2 (due 6 Dec 2026)**
+
+4. **Prompt caching** — One knob at a time: enable `cache_prompt` (or server-side prefix reuse) on the **same** test split; compare to stateless baseline on the dashboard.
+5. **Weight / KV quantization** — FP16 or Q-types as experiments; do **not** replace the BF16 baseline file.
+
+**Later (final milestone)**
+
+6. Long **16k–32k** `long_extra` sessions with success checks, further compression, context management, live demo, written report (24 Dec 2026).
+
+**Housekeeping**
+
+- Full baseline on the Pi: `./scripts/run_baseline.sh` (session → characterize → export); partial steps use `--only` and respect `pi_scenarios.export.git_push` in `configs/baseline.yaml`.
+- Presentation checklist in [docs/Presentation.md](docs/Presentation.md) should be updated to match the Nov 2026 Pi runs.
 
 ---
 
@@ -347,6 +379,8 @@ pi_scenarios:
 ```
 
 `sample_device: true` archives traces under `results/baseline/history/<timestamp>/`.
+
+Each archive stores a **`stack`** snapshot in `meta.json` (model, weights, context, threads, `cache_prompt`, config name). The dashboard labels and compares runs by that metadata and by date—not by calendar week. When you change the stack (e.g. prompt caching or a new GGUF), use a separate config file, pass `--config` to harness/characterize, and re-export.
 
 #### `run_baseline.sh` flags
 

@@ -4,13 +4,13 @@ AI624 · AI on Edge Devices · Fall 2026
 Track A — Project A1 · 8 GB Raspberry Pi 5
 
 Wajahat Riaz  
-26 Nov 2026
+30 Nov 2026
 
 Live charts: [wajahatriaz.github.io/g7a1-ai-edge-devices-project](https://wajahatriaz.github.io/g7a1-ai-edge-devices-project/)  
 How to run it: [README.md](../README.md)  
 Course handout: [Project_Description_AI624_2026.pdf](Project_Description_AI624_2026.pdf)
 
-This is the talk, written for someone who has not seen the project. It has three parts. **Hardware setup** is the Raspberry Pi itself. **Software setup** is every program we install and the commands that start a run. **The project** is the experiment: a model that calls tools, why long chats are hard, and what we measure. Numbers from 26 Nov 2026 are from a run that had not finished. They are observations, not the final score.
+This is the talk, written for someone who has not seen the project. It has three parts. **Hardware setup** is the Raspberry Pi itself. **Software setup** is every program we install and the commands that start a run. **The project** is the experiment: a model that calls tools, why long chats are hard, and what we measure. The **baseline numbers** below come from finished Pi runs in late Nov 2026 (held-out harness plus characterization sweep), published on the live dashboard.
 
 ---
 
@@ -413,7 +413,7 @@ A wrapper, `./scripts/sample_device.sh`, starts the power and temperature log be
 | Temperature | Degrees Celsius of the main chip | `measure_temp` |
 | Throttle | Whether the chip has cut its speed | `get_throttled` |
 | Peak memory | The most RAM the server process itself used | High-water mark of that process, not "how full is the 8 GB" |
-| Bandwidth check | A back-of-the-envelope: if each new token must reread the whole weight file, does the measured writing speed match the board's memory speed? | Computed after a sweep exists. Not computed yet |
+| Bandwidth check | A back-of-the-envelope: if each new token must reread the whole weight file, does the measured writing speed match the board's memory speed? | See **Task 3 summary** under the Nov 2026 baseline runs (~0.5 decode tok/s on sweep) |
 
 Rails named `EXT5V` and `BATT` report a voltage and no current. They are left out of the watt sum. Inventing an input power from voltage alone would be a guess.
 
@@ -423,23 +423,53 @@ The website keeps one card per run, named by date and time. The next run of the 
 
 ---
 
-### What the 26 Nov run had shown when this was written
+### Finished baseline runs (Nov 2026)
 
-`./scripts/run_baseline.sh` started at 11:39 in the morning, Pakistan time, on 26 Nov 2026. The log folder is `results/baseline/history/2026-11-26T06-39-36Z` (`06:39` UTC is `11:39` PKT). At the time of writing, the watchlist task was still on its first reading. No score file existed yet. The 512 / 2,048 / 4,096 sweep had not started.
+Two dated archives are on the dashboard. Paths live under `results/baseline/history/` on the Pi (not in git).
 
-The server had finished 2,048 tokens of that first prompt and reported progress 0.37, so the prompt is about 5,500 tokens. Most of that is the 30 tool descriptions, not the user's two sentences.
+#### Held-out harness — `2026-11-27T09-37-23Z`
 
-| What we saw | Value | How to read it |
+`./scripts/run_baseline.sh` with the default session: one **test** task, `multi_turn_long_context_118`, device logging on.
+
+| What we measured | Value | How to read it |
 |---|---|---|
-| Reading speed | 2,048 tokens in 3,839 seconds, which is **0.53 token per second** | About two seconds per token. A 5,500-token read is on the order of three hours by itself |
-| Chip temperature | 93–95°C | Hot enough that the board is protecting itself |
-| Speed limit | frequency capped and throttled, right now | The 0.53 figure is a hot-board figure |
-| Power while hot | about 2.9–3.8 W | A few watts. The chip is not doing more work by drawing more power; it has slowed down |
-| At the start of the run | 74.7°C, not actively throttled, about 3.6 W | It heated up during the first read |
+| Tool call validity | **5/5** | Every call hit a real tool with valid arguments |
+| Last-turn prompt size | **6,414 tokens** | Stateless: the full chat is resent each turn |
+| Reading speed (typical) | **~1.4 tokens per second** on long prefills | Matches the course expectation for BF16 on this Pi |
+| Writing speed (typical) | **~0.45 tokens per second** on decode | Slower than prefill; fits a bandwidth-heavy decode story |
+| Wall time | **~12.5 hours** for the whole task | Multi-turn, full reread each step |
+| Peak server RSS | **~6.1 GiB** | High-water mark of the server process |
+| Energy | **~311 kJ** | Integrated rail power over the run |
+| Peak temperature | **74.7 °C** | `throttled_during` empty on this run (unlike the hot 26 Nov snapshot) |
 
-An earlier, abandoned attempt on the long funding task moved about 36,000 tokens at about 1.4 tokens per second. 0.53 is slower than that. The difference lines up with this board sitting at 95°C. The course note also expects BF16 itself to be slower than FP16 on a Pi, because the chip has faster instructions for FP16. We have not converted the file, so this run does not test that idea. It only shows the starting file, on a hot board.
+#### Characterization sweep — `2026-11-29T05-25-53Z`
 
-If the model asks for the three watchlist actions in one reply, the script can finish the same evening. If it asks for them one at a time, each reply causes another full read of a growing chat, and the script runs into the next morning. Either way, this is the "before" number the later experiments have to beat.
+Prefill/decode at target lengths **512, 2048, 4096** (`cache_prompt: false`).
+
+| Target length | Prefill tok/s | Decode tok/s |
+|---|---|---|
+| ~512 | 1.45 | 0.58 |
+| ~2048 | 1.45 | 0.54 |
+| ~4096 | 1.45 | 0.50 |
+
+| Device (sweep) | Value |
+|---|---|
+| Wall time | ~70 minutes for all three lengths |
+| Peak RSS | ~6.1 GiB |
+| Energy | ~28 kJ |
+| Peak temperature | 73.6 °C, no throttle flagged |
+
+#### Task 3 summary (bandwidth and memory, for the handout)
+
+- **Memory:** BF16 weights (~3.8 GiB) plus a growing 16k KV cache (about **112 KiB per token**) leave the server near **6.1 GiB** RSS on these runs—consistent with the board picture in Part 1.
+- **Thermal:** Both finished runs stayed below aggressive throttling; the dashboard lists max temp and energy.
+- **Bandwidth-bound decode (back-of-envelope):** Each decoded token reads the full weight tensor and the KV cache. Decode near **0.5 tok/s** while prefill stays near **1.4 tok/s** matches the handout’s split: prefill is more compute-like, decode is more memory-traffic-limited on this class of SoC. A precise GB/s check can be added in the written report when we pin measured DRAM bandwidth; the sweep gives the tok/s inputs.
+
+#### Historical note: 26 Nov 2026
+
+An earlier in-progress harness saw **~0.53 prefill tok/s** at **93–95 °C** with active throttling—useful as a cautionary snapshot, **not** the baseline we report now.
+
+An abandoned long funding task once moved about **36k tokens** at ~1.4 tok/s (~7 h). That scale is what FP16 and prompt caching are meant to make practical; it is out of scope for the timed BF16 baseline on one evening.
 
 ---
 
@@ -474,6 +504,49 @@ Flash attention stays on its default unless a measurement shows the server actua
 
 ---
 
+### Achieving Week 1 targets
+
+The first presentation asks for: **tool subset, trace set, harness, and baseline characterized on the Pi.** That milestone is **substantially met** with the two runs above on the live dashboard. The handout’s **full** baseline bullet also wants the harness on the **entire held-out test split** before optimizations—that is the main gap before Week 2.
+
+#### 1. Freeze what you present (no new Pi measurements)
+
+- Use the dashboard **Held-out** and **Sweep** tabs as the Week 1 numbers.
+- In this file, keep the **Finished baseline runs** section aligned with those archives.
+- In the talk, state that chats well above **~10,000 tokens processed** per session on stateless BF16 are prohibitively slow (~7 h at ~1.4 tok/s for ~36k tokens); later experiments target that.
+
+#### 2. Week 1 “done” table
+
+| Target | Status |
+|---|---|
+| Tool subset + trace set | Done in repo (`configs/tool_subset.json`, `data/tasks/`) |
+| Harness | Done in code; one full Pi session with per-turn logs |
+| Baseline stack on Pi | BF16, 16k `-c`, thinking on, `cache_prompt: false` |
+| Characterization | Done — 512 / 2048 / 4096 with power and temperature |
+| Presentable story | This document + dashboard |
+
+#### 3. Optional but recommended before Week 2 (not a blocker for calling Week 1 presented)
+
+**Full held-out test split (12 tasks)** — run on the Pi when you have wall-clock time (overnight):
+
+```bash
+tmux new-session -d -s accuracy \
+  'cd ~/g7a1-ai-edge-devices-project && ./scripts/run_test_accuracy.sh 2>&1 | tee -a results/baseline/run_test_accuracy.log'
+```
+
+Then export: `./scripts/run_baseline.sh --only export` (with `git_push: true` in `configs/baseline.yaml`, or commit `docs/data/dashboard.json` manually). Use `--limit N` or `--task-id` while debugging.
+
+**Minimum wording for Week 1 without all 12:** “We measured the harness on the held-out **test** split (`multi_turn_long_context_118`, default `limit: 1`); full-split scoring is scheduled before optimization experiments.”
+
+#### 4. Explicitly not a Week 1 blocker
+
+- **16k–32k `long_extra` session** with functional success — defer until FP16 or prompt caching; tasks and checks exist in data.
+
+#### 5. Week 2 (6 Dec 2026) — next milestone
+
+- Prompt caching, then weight / KV quantization — one knob at a time, same exam, kept vs discarded on the dashboard.
+
+---
+
 ### Checklist
 
 #### Already in place
@@ -486,14 +559,15 @@ Flash attention stays on its default unless a measurement shows the server actua
 - [x] TradingBot's made-up padding cut in the one file both the agent and the checker use
 - [x] A log of watts, degrees, throttle, and server memory for the whole command
 - [x] A website that keeps runs by date
+- [x] Default held-out harness task finished on the Pi (`2026-11-27T09-37-23Z`, 5/5 calls)
+- [x] Three-length prefill/decode sweep with device trace (`2026-11-29T05-25-53Z`)
+- [x] Report reading time, writing time, peak server memory, energy, and throttle status for those runs
 
-#### Still required before the Week 1 talk
+#### Still open (Week 1 polish or pre–Week 2)
 
-- [ ] Finish the default held-out harness task and the three-length speed sweep
-- [ ] Report reading time, writing time, peak server memory, energy, and whether the chip throttled
-- [ ] Do the bandwidth check once those writing speeds exist
-- [ ] Score the 12 exam tasks on the Pi (`./scripts/run_test_accuracy.sh`)
-- [ ] Say in the talk that chats well above about 10,000 tokens are too slow for this starting setup, and are what the later experiments are for
+- [ ] Score all **12** exam tasks on the Pi (`./scripts/run_test_accuracy.sh`) — handout baseline before optimization
+- [ ] One finished **16k–32k** session with functional success, or document deferral until FP16 / caching
+- [ ] Written report subsection with a tighter bandwidth numbers paragraph (optional refinement)
 
 #### After Week 1
 
@@ -516,9 +590,9 @@ Flash attention stays on its default unless a measurement shows the server actua
 5. The request diagram. Walk one turn: harness, server, fake app, and the power log beside it.
 6. The starting settings. Full file, thinking on, Qwen's sampling, no reuse. Mention the funding task: without thinking, the model promised to add money and never called the tool.
 7. The padding story. Digits become tokens. Cutting the padding brings TradingBot back toward the length the handout describes.
-8. The 26 Nov snapshot: about 0.53 token per second while the chip was at 93–95°C and throttled. Do not present it as the finished baseline.
-9. The "what is next" diagram. Stop there. There are no quantization or caching results yet.
-10. The checklist is the backup slide if someone asks what is finished.
+8. The **finished baseline**: dashboard held-out session (~1.4 prefill / ~0.45 decode tok/s, 5/5 calls) plus sweep at 512/2048/4096. Mention the 26 Nov throttled snapshot only as a counterexample.
+9. The "what is next" diagram. Week 2 is FP16 and prompt cache; no optimization results yet.
+10. **Achieving Week 1 targets** or the checklist if someone asks what is finished vs what is before Week 2.
 
 ---
 
