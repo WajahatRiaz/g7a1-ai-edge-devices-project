@@ -333,12 +333,40 @@
       return (run.sessions || []).flatMap((session) => session.turns || []);
     }
 
+    function sweepMeasurements(run) {
+      return (run.characterization && run.characterization.measurements) || [];
+    }
+
     function medianPrefill(run) {
       return median(turnsOf(run).map((turn) => turn.prefill_ms));
     }
 
     function medianDecode(run) {
       return median(turnsOf(run).map((turn) => turn.decode_ms));
+    }
+
+    function medianSweepField(run, field) {
+      return median(sweepMeasurements(run).map((row) => row[field]));
+    }
+
+    function overviewPrefillCell(run, previous) {
+      if (run.kind === "sweep") {
+        const value = medianSweepField(run, "prompt_ms");
+        const prev = previous ? medianSweepField(previous, "prompt_ms") : null;
+        return `${ms(value)}${delta(value, prev, true)}`;
+      }
+      const value = medianPrefill(run);
+      return `${ms(value)}${delta(value, previous && medianPrefill(previous), true)}`;
+    }
+
+    function overviewDecodeCell(run, previous) {
+      if (run.kind === "sweep") {
+        const value = medianSweepField(run, "predicted_ms");
+        const prev = previous ? medianSweepField(previous, "predicted_ms") : null;
+        return `${ms(value)}${delta(value, prev, true)}`;
+      }
+      const value = medianDecode(run);
+      return `${ms(value)}${delta(value, previous && medianDecode(previous), true)}`;
     }
 
     function callStats(run) {
@@ -381,7 +409,54 @@
       </article>`;
     }
 
-    function runStats(run, previous) {
+    function sweepRunStats(run, previous) {
+      const rows = sweepMeasurements(run);
+      const prefillPs = medianSweepField(run, "prompt_per_second");
+      const decodePs = medianSweepField(run, "predicted_per_second");
+      const longest = [...rows].sort((a, b) => (b.requested_tokens_approx || 0) - (a.requested_tokens_approx || 0))[0];
+      const longestPrefill = longest && longest.prompt_ms;
+      const prevLongest = previous && [...sweepMeasurements(previous)].sort(
+        (a, b) => (b.requested_tokens_approx || 0) - (a.requested_tokens_approx || 0)
+      )[0];
+      const energy = run.device && run.device.energy_j;
+      const prevEnergy = previous && previous.device && previous.device.energy_j;
+      const temp = run.device && run.device.temp_c_max;
+      const prevTemp = previous && previous.device && previous.device.temp_c_max;
+      return `<div class="stat-grid">
+        ${statCard(
+          "Median prefill",
+          ratioMultiplier(prefillPs, previous && medianSweepField(previous, "prompt_per_second"), false),
+          vsLine(prefillPs, previous && medianSweepField(previous, "prompt_per_second"), toks)
+        )}
+        ${statCard(
+          "Median decode",
+          ratioMultiplier(decodePs, previous && medianSweepField(previous, "predicted_per_second"), false),
+          vsLine(decodePs, previous && medianSweepField(previous, "predicted_per_second"), toks)
+        )}
+        ${statCard(
+          "Longest prefill",
+          ratioMultiplier(longestPrefill, prevLongest && prevLongest.prompt_ms, true),
+          longest
+            ? `${ms(longestPrefill)} at ~${longest.requested_tokens_approx} tok`
+            : "—"
+        )}
+        ${statCard(
+          "Run energy",
+          ratioMultiplier(energy, prevEnergy, true),
+          vsLine(energy, prevEnergy, joules)
+        )}
+        ${statCard(
+          "Peak temperature",
+          ratioMultiplier(temp, prevTemp, true),
+          vsLine(temp, prevTemp, celsius)
+        )}
+      </div>`;
+    }
+
+    function runStats(run, previous, kind) {
+      if (kind === "sweep" || (sweepMeasurements(run).length && !turnsOf(run).length)) {
+        return sweepRunStats(run, previous);
+      }
       const calls = callStats(run);
       const rate = calls.total ? calls.ok / calls.total : null;
       const prevCalls = previous ? callStats(previous) : null;
@@ -452,12 +527,16 @@
           multiplier = ratioMultiplier(mp, medianPrefill(previous), true);
           detail = vsLine(mp, medianPrefill(previous), ms);
         } else if (run.kind === "sweep") {
-          const rows = (run.characterization && run.characterization.measurements) || [];
-          const peak = rows.reduce((best, row) => Math.max(best, row.predicted_per_second || 0), 0);
-          const prevRows = previous && previous.characterization && previous.characterization.measurements;
-          const prevPeak = prevRows ? prevRows.reduce((best, row) => Math.max(best, row.predicted_per_second || 0), 0) : null;
-          multiplier = ratioMultiplier(peak, prevPeak, false);
-          detail = peak ? `${toks(peak)} peak decode${prevPeak ? ` vs. ${toks(prevPeak)}` : ""}` : "—";
+          const prefillPs = medianSweepField(run, "prompt_per_second");
+          const decodePs = medianSweepField(run, "predicted_per_second");
+          const prevPrefill = previous ? medianSweepField(previous, "prompt_per_second") : null;
+          multiplier = ratioMultiplier(decodePs, previous ? medianSweepField(previous, "predicted_per_second") : null, false);
+          detail = prefillPs != null && decodePs != null
+            ? `${toks(prefillPs)} prefill · ${toks(decodePs)} decode`
+            : "—";
+          if (prevPrefill != null && prefillPs != null) {
+            detail = `${toks(prefillPs)} prefill · ${toks(decodePs)} decode`;
+          }
         }
         return statCard(label, multiplier, detail);
       }).join("");
@@ -650,10 +729,11 @@
 
     function throughputBarRows(rows) {
       if (!rows.length) return "";
-      const max = Math.max(1, ...rows.flatMap((row) => [row.prompt_per_second || 0, row.predicted_per_second || 0]));
+      const maxPrefill = Math.max(1, ...rows.map((row) => row.prompt_per_second || 0));
+      const maxDecode = Math.max(1, ...rows.map((row) => row.predicted_per_second || 0));
       return rows.map((row) => `<div class="bar-row"><div>${esc(row.label || "?")}</div><div>
-        <div class="track"><div class="fill prefill" style="width:${((row.prompt_per_second || 0) / max) * 100}%"><span>${toks(row.prompt_per_second)}</span></div></div>
-        <div class="track" style="margin-top:4px"><div class="fill decode" style="width:${((row.predicted_per_second || 0) / max) * 100}%"><span>${toks(row.predicted_per_second)}</span></div></div>
+        <div class="track"><div class="fill prefill" style="width:${((row.prompt_per_second || 0) / maxPrefill) * 100}%"><span>${toks(row.prompt_per_second)}</span></div></div>
+        <div class="track" style="margin-top:4px"><div class="fill decode" style="width:${((row.predicted_per_second || 0) / maxDecode) * 100}%"><span>${toks(row.predicted_per_second)}</span></div></div>
       </div></div>`).join("");
     }
 
@@ -683,8 +763,8 @@
     }
 
     function sweepBars(run) {
-      const rows = ((run.characterization && run.characterization.measurements) || []).map((row) => ({
-        label: `${row.prompt_n || row.requested_tokens_approx || "?"} tok`,
+      const rows = sweepMeasurements(run).map((row) => ({
+        label: `~${row.requested_tokens_approx ?? "?"} tok`,
         prompt_per_second: row.prompt_per_second || 0,
         predicted_per_second: row.predicted_per_second || 0,
       }));
@@ -693,6 +773,27 @@
         rows,
         "Prefill and decode throughput by prompt length. Source: llama-server timings, cache_prompt false."
       );
+    }
+
+    function sweepMeasurementsTable(run) {
+      const rows = sweepMeasurements(run);
+      if (!rows.length) return "";
+      const body = rows.map((row) => `<tr>
+        <td class="num">~${row.requested_tokens_approx ?? "—"}</td>
+        <td class="num">${row.prompt_n ?? "—"}</td>
+        <td class="num">${ms(row.prompt_ms)}</td>
+        <td class="num">${ms(row.predicted_ms)}</td>
+        <td class="num">${toks(row.prompt_per_second)}</td>
+        <td class="num">${toks(row.predicted_per_second)}</td>
+        <td class="num">${ms((row.wall_s || 0) * 1000)}</td>
+      </tr>`).join("");
+      return `<h3 style="margin:0 0 8px;font-size:0.95rem">Sweep measurements</h3>
+        <table><thead><tr>
+          <th class="num">Target</th><th class="num">Prompt tok</th>
+          <th class="num">Prefill</th><th class="num">Decode</th>
+          <th class="num">Prefill tok/s</th><th class="num">Decode tok/s</th><th class="num">Wall</th>
+        </tr></thead><tbody>${body}</tbody></table>
+        <p class="note">Lengths from <code>characterize_baseline.py</code> (512, 2048, 4096). Prompt token counts include chat template overhead.</p>`;
     }
 
     function sessionThroughputBars(run) {
@@ -770,8 +871,8 @@
           <td>${esc(when(run.started_at))}</td>
           <td>${esc(KIND[run.kind] || run.kind)}</td>
           <td class="num">${calls.total ? `${calls.ok}/${calls.total}` : "—"}${delta(calls.total ? calls.ok / calls.total : null, previous && callStats(previous).total ? callStats(previous).ok / callStats(previous).total : null, false)}</td>
-          <td class="num">${ms(medianPrefill(run))}${delta(medianPrefill(run), previous && medianPrefill(previous), true)}</td>
-          <td class="num">${ms(medianDecode(run))}${delta(medianDecode(run), previous && medianDecode(previous), true)}</td>
+          <td class="num">${overviewPrefillCell(run, previous)}</td>
+          <td class="num">${overviewDecodeCell(run, previous)}</td>
           <td class="num">${joules(run.device && run.device.energy_j)}</td>
           <td class="num">${celsius(run.device && run.device.temp_c_max)}</td>
         </tr>`;
@@ -780,7 +881,7 @@
         ${chart ? `<section class="panel"><h2>Prefill over time</h2>${chart}</section>` : ""}
         <section class="panel"><h2>Every recorded run</h2>
           <table><thead><tr><th>Date</th><th>Tab</th><th class="num">Calls</th><th class="num">Prefill</th><th class="num">Decode</th><th class="num">Energy</th><th class="num">Temp max</th></tr></thead><tbody>${rows}</tbody></table>
-          <p class="note">Percentages compare with the previous run of the same kind. Green means the later run improved.</p>
+          <p class="note">Percentages compare with the previous run of the same kind. Green means the later run improved. Sweep rows use characterization prefill/decode latency; held-out rows use harness turn medians.</p>
         </section>`;
     }
 
@@ -792,14 +893,14 @@
       const previous = prior[run.id];
       const trend = kind === "sweep" ? "" : kindTrend(runs, medianPrefill);
       const body = kind === "sweep"
-        ? `${prefillDecodeBars(run, kind)}${deviceFacts(run.device)}<div style="height:16px"></div>${sweepCompare(runs)}`
+        ? `${prefillDecodeBars(run, kind)}<div style="height:16px"></div>${sweepMeasurementsTable(run)}${deviceFacts(run.device)}<div style="height:16px"></div>${sweepCompare(runs)}`
         : `${prefillDecodeBars(run, kind)}<div style="height:16px"></div>${sessionTable(run)}${deviceFacts(run.device)}`;
       const command = (run.command || []).join(" ");
       return `<section class="panel">
         ${dateStrip(runs, kind)}
         <h2>${esc(when(run.started_at))}</h2>
         <p class="run-meta">${esc(runMeta(run, baseline))}</p>
-        ${runStats(run, previous)}
+        ${runStats(run, previous, kind)}
         ${command ? `<p class="note"><code>${esc(command)}</code></p>` : ""}
         ${body}
         ${trend ? `<div style="height:8px"></div>${trend}` : ""}
