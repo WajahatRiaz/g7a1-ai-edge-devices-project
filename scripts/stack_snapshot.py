@@ -67,10 +67,14 @@ def snapshot_stack(config_path: Path | None = None, root: Path = ROOT) -> dict:
     family = cfg.get("model_family") or "Qwen3"
     size = cfg.get("model_size") or "1.7B"
     weights = weight_label_from_gguf(gguf)
-    return {
+    kv_k = server.get("cache_type_k")
+    kv_v = server.get("cache_type_v")
+    stack = {
         "milestone_week": milestone_week_from_cfg(cfg),
         "config_name": cfg.get("name"),
         "config_path": str(path.relative_to(root)) if path.is_relative_to(root) else str(path),
+        "improvement": cfg.get("improvement"),
+        "parent_baseline": cfg.get("parent_baseline"),
         "model": f"{family}-{size}",
         "model_family": family,
         "model_size": size,
@@ -82,6 +86,10 @@ def snapshot_stack(config_path: Path | None = None, root: Path = ROOT) -> dict:
         "enable_thinking": client.get("enable_thinking"),
         "schemas_in_system_prompt": client.get("schemas_in_system_prompt"),
     }
+    if kv_k or kv_v:
+        stack["cache_type_k"] = kv_k
+        stack["cache_type_v"] = kv_v
+    return stack
 
 
 def legacy_week1_stack() -> dict:

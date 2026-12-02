@@ -1,0 +1,36 @@
+# Week 2 experiments (AI624 A1)
+
+One knob per YAML. The BF16 baseline in `configs/baseline.yaml` is unchanged. Each experiment is a **sibling** config with `parent_baseline: baseline_bf16_stateless` and `dashboard.milestone_week: 2`.
+
+| Config | Change | Server restart |
+|--------|--------|----------------|
+| `prompt_cache.yaml` | `client.cache_prompt: true` | `A1_CONFIG=configs/experiments/prompt_cache.yaml ./scripts/start_server.sh` (same BF16 GGUF) |
+| `fp16_weights.yaml` | `models/qwen3-1.7b-f16.gguf` | Build with `./scripts/convert_fp16.sh`, then start with this `A1_CONFIG` |
+| `weight_q8_0.yaml` | `models/qwen3-1.7b-q8_0.gguf` | `./scripts/quantize_weights.sh Q8_0`, then start with this `A1_CONFIG` |
+| `kv_q8_0.yaml` | `server.cache_type_k/v: q8_0` | BF16 weights + `--cache-type-k q8_0 --cache-type-v q8_0` via `start_server.sh` |
+
+Measure after each restart:
+
+```bash
+./scripts/run_baseline.sh --config configs/experiments/<name>.yaml
+```
+
+Or run the full Week 2 sequence (pauses for server restart unless `WEEK2_SKIP_CONFIRM=1`):
+
+```bash
+./scripts/run_week2.sh
+```
+
+**Phase scripts** (B* scripts restart server in the background, then run `run_baseline` in this terminal):
+
+```bash
+./scripts/week2_phase_a.sh
+./scripts/week2_b1_prompt_cache.sh
+./scripts/week2_b2_fp16_weights.sh
+./scripts/week2_b3_weight_q8_0.sh
+./scripts/week2_b4_kv_q8_0.sh
+```
+
+Server log: `results/baseline/llama-server.log`. Long runs block until `run_baseline` finishes (use your own tmux/screen around the script if needed).
+
+Dashboard compares runs by model, weights, context, threads, `cache_prompt`, and KV cache type when set.

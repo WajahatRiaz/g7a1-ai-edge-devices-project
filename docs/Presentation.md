@@ -4,13 +4,18 @@ AI624 · AI on Edge Devices · Fall 2026
 Track A — Project A1 · 8 GB Raspberry Pi 5
 
 Wajahat Riaz  
-30 Nov 2026
+2 Dec 2026
 
 Live charts: [wajahatriaz.github.io/g7a1-ai-edge-devices-project](https://wajahatriaz.github.io/g7a1-ai-edge-devices-project/)  
 How to run it: [README.md](../README.md)  
 Course handout: [Project_Description_AI624_2026.pdf](Project_Description_AI624_2026.pdf)
 
-This is the talk, written for someone who has not seen the project. It has three parts. **Hardware setup** is the Raspberry Pi itself. **Software setup** is every program we install and the commands that start a run. **The project** is the experiment: a model that calls tools, why long chats are hard, and what we measure. The **baseline numbers** below come from finished Pi runs in late Nov 2026 (held-out harness plus characterization sweep), published on the live dashboard.
+This is the talk, written for someone who has not seen the project. It has three parts. **Hardware setup** is the Raspberry Pi itself. **Software setup** is every program we install and the commands that start a run. **The project** is the experiment: a model that calls tools, why long chats are hard, and what we measure.
+
+**Measured on the Pi and on the dashboard:**
+
+- **Week 1 (baseline):** Nov 2026 — held-out harness + characterization sweep (BF16, `cache_prompt: false`).
+- **Week 2 (optimizations):** 30 Nov – 2 Dec 2026 — four one-knob experiments: prompt cache, FP16 weights, Q8 weights, KV cache q8_0. Each stack has a held-out session and a 512 / 2048 / 4096 sweep (eight new archives under `results/baseline/history/`).
 
 ---
 
@@ -105,7 +110,7 @@ The model weights are not in git. They are downloaded from [Qwen/Qwen3-1.7B](htt
 
 **Qwen3-1.7B** is the model, from Alibaba's Qwen team. "1.7B" means about 1.7 billion learned numbers. Those numbers are the **weights**. The converted file is `models/qwen3-1.7b-bf16.gguf`, about 3.8 GB.
 
-**GGUF** is the file format llama.cpp reads. **BF16** is the 16-bit layout of the starting file. **FP16** is another 16-bit layout this Pi can multiply faster. FP16 is the first later experiment. It does not replace the BF16 file. A smaller GGUF such as Q8 or Q4 is **quantization**: fewer bits per number, smaller and slightly less exact. Those copies are not built yet. The official GGUF published for this model is a Q8 file. That file is not our starting point.
+**GGUF** is the file format llama.cpp reads. **BF16** is the 16-bit layout of the starting file (`models/qwen3-1.7b-bf16.gguf`, ~3.8 GB). **FP16** is another 16-bit layout this Pi can multiply faster (`models/qwen3-1.7b-f16.gguf`); it does **not** replace the BF16 baseline file. **Q8_0** is a quantized copy (`models/qwen3-1.7b-q8_0.gguf`, ~2.1 GB), built with `llama-quantize` via `./scripts/quantize_weights.sh Q8_0`. The official Hugging Face GGUF for this model is also Q8; our path is BF16 baseline → measured FP16 and Q8 experiments on the Pi.
 
 ### How a run is started
 
@@ -155,7 +160,10 @@ The second terminal, once the server says it is listening, runs the measurement:
 | `scripts/start_server.sh` | Start the model and leave it running |
 | `scripts/chat_once.sh` | Ask one question in the terminal. This is not a multi-step tool chat |
 | `scripts/run_harness.py` | Play a saved task: send the chat, run tools, write timings. `run_harness.sh` is the same thing |
-| `scripts/run_baseline.sh` | The Week 1 measurement: one held-out harness task, then a reading-speed sweep, with power logging |
+| `scripts/run_baseline.sh` | One held-out harness task, then a reading-speed sweep, with power logging (`--config` selects the stack) |
+| `scripts/week2_phase_a.sh` | Build FP16 and Q8 GGUF artifacts (Phase A) |
+| `scripts/week2_b1_prompt_cache.sh` … `week2_b4_kv_q8_0.sh` | One Week 2 experiment each: restart server, wait for health, `run_baseline` |
+| `configs/experiments/*.yaml` | Week 2 one-knob settings; `A1_CONFIG=… ./scripts/start_server.sh` |
 | `scripts/characterize_baseline.py` | The sweep alone: dummy prompts of 512, 2,048, and 4,096 tokens |
 | `scripts/sample_device.py` | Read watts, degrees, throttle, and server memory on `device.interval_s` (default 10 minutes). `sample_device.sh` wraps another command with that log |
 | `scripts/export_dashboard.py` | Turn the logs into `docs/data/dashboard.json`. `export_dashboard.sh` is the same thing |
@@ -259,7 +267,7 @@ The handout wants a before-and-after story. First measure the plain setup. Then 
 | When | Due | What "done" means, in plain words |
 |---|---|---|
 | Week 1 | 29 Nov 2026 | The tools, the questions, the harness, and a measured starting run on the Pi |
-| Week 2 | 6 Dec 2026 | Reuse work the model already did, and try smaller copies of the weights |
+| Week 2 | 6 Dec 2026 | Reuse work the model already did, and try smaller copies of the weights — **measured on the Pi (Nov 30 – Dec 2026)** |
 | Final talk and demo | 20 Dec 2026 | One more way to shrink the model, one way to handle long chats, and a live demo |
 | Written report | 24 Dec 2026 | The code and a report that matches the numbers |
 
@@ -473,32 +481,112 @@ An abandoned long funding task once moved about **36k tokens** at ~1.4 tok/s (~7
 
 ---
 
-### What we will try afterwards
+### Finished Week 2 runs (30 Nov – 2 Dec 2026)
 
-None of these have been run. The order follows the handout. FP16 is first because the course note pointed at it as the likely reason the starting speed is low.
+Week 2 followed the handout: **one knob at a time**, same exam task (`multi_turn_long_context_118`, test split, `limit: 1`), same 16k context and thinking-on chat template. Configs live in `configs/experiments/`; measurements use `./scripts/run_baseline.sh --config …` after `./scripts/start_server.sh` with matching `A1_CONFIG`.
+
+#### Summary table
+
+| Experiment | Config | Held-out archive | Wall time | Call validity | Sweep archive | Verdict |
+|---|---|---|---:|---|---|---|
+| **Baseline** (reference) | `configs/baseline.yaml` | `2026-11-27T09-37-23Z` | **12.6 h** | 5/5 | `2026-11-29T05-25-53Z` | Starting point |
+| **Prompt cache** | `prompt_cache.yaml` | `2026-11-30T11-25-16Z` | **2.0 h** | 6/6 | `2026-11-30T13-23-44Z` | **Keep** |
+| **FP16 weights** | `fp16_weights.yaml` | `2026-12-01T05-44-58Z` | **1.4 h** | 6/6 | `2026-12-01T07-07-46Z` | **Keep** |
+| **Q8 weights** | `weight_q8_0.yaml` | `2026-12-01T13-57-18Z` | **1.0 h** | 6/6 | `2026-12-01T14-59-32Z` | **Keep** |
+| **KV cache q8_0** (BF16 weights) | `kv_q8_0.yaml` | `2026-12-01T19-15-19Z` | **12.7 h** | 4/4 | `2026-12-02T07-54-34Z` | **Discard** (for stateless multi-turn) |
+
+**How to read call validity:** schema and required arguments for each tool call the model emitted. **Session success** (`success` in BFCL) is often `null` on long-context tasks here; we still report validity counts. The KV held-out run completed **4/4** valid calls in **9 turns** (fewer turns than other stacks); treat it as weak evidence until a full functional check.
+
+**Median turn timings (held-out harness, indicative):**
+
+| Stack | Median prefill (ms) | Median decode (ms) |
+|---|---:|---:|
+| Baseline BF16 stateless | ~4,112,000 | ~318,000 |
+| Prompt cache + BF16 | ~59,000 | ~239,000 |
+| FP16 stateless | ~234,000 | ~107,000 |
+| Q8 stateless | ~218,000 | ~108,000 |
+| KV q8_0 + BF16 stateless | ~4,527,000 | ~163,000 |
+
+Prompt caching removes almost all of the multi-turn **prefill** cost on later turns. FP16 and Q8 shrink both prefill and decode while keeping the stateless client.
+
+#### Characterization sweeps (512 / 2048 / 4096, tok/s)
+
+Decode at 4096 tokens:
+
+| Stack | Prefill tok/s (≈4096) | Decode tok/s (≈4096) |
+|---|---:|---:|
+| Baseline BF16 | 1.45 | 0.50 |
+| Prompt cache | 1.44 | 0.91 |
+| FP16 | 28.43 | 1.84 |
+| Q8 | 32.25 | 2.55 |
+| KV q8_0 (weights still BF16) | 1.37 | 0.99 |
+
+KV quantization **helps decode on dummy sweeps** but does **not** shorten the stateless harness session, because each turn still resends the full chat and the client keeps `cache_prompt: false`.
+
+#### Device notes (held-out)
+
+| Stack | Peak server RSS | Energy | Peak temp | Throttle |
+|---|---:|---:|---:|---|
+| Baseline | ~6.1 GiB | ~311 kJ | 74.7 °C | none |
+| Prompt cache | ~6.1 GiB | ~44 kJ | 73.6 °C | none |
+| FP16 | ~5.7 GiB | ~37 kJ | 83.4 °C | soft temp limit once |
+| Q8 | ~5.6 GiB | ~30 kJ | 76.8 °C | none |
+| KV q8_0 | ~5.2 GiB | ~313 kJ | 74.1 °C | none |
+
+#### Lineage (kept vs discarded)
 
 ```mermaid
 flowchart TD
-  B[Start here: full BF16 file, thinking on, reread the whole chat, short tasks on the Pi]
-  B --> F[Store the same model as FP16 and time it again]
-  F --> C[Let the server skip text it already read]
-  C --> Q[Make at least two smaller copies of the weights]
-  Q --> K[Also shrink the per-token notes, and check a task that needs an early fact]
-  K --> R[One more way to shrink or adapt the model]
-  R --> X[One way to stop the chat from growing without bound]
-  X --> D[A live demo on a question that was not in the exam]
+  B[Baseline BF16 stateless<br/>12.6 h session]
+  B --> P[Prompt cache<br/>2.0 h — KEEP]
+  B --> F[FP16 weights<br/>1.4 h — KEEP]
+  B --> Q[Q8 weights<br/>1.0 h — KEEP]
+  B --> K[KV q8_0 only<br/>12.7 h — DISCARD alone]
+  P --> N[Final stack candidates:<br/>prompt cache + Q8 or FP16]
+  Q --> N
 ```
 
-What each box means:
+**Recommended serving stack for further work:** **Q8 (or FP16) weights + `cache_prompt: true`** — not measured as a single combined YAML yet; that is a sensible next experiment before the final milestone.
 
-- **FP16.** Same model, different 16-bit packing, which this CPU multiplies faster. The BF16 file stays in the repo as the starting point.
-- **Prompt cache.** Tell the server it may reuse the reading it did for the unchanged start of the chat. Only the new tool result and the new question should be read. The chat template must stay the one used at the start, or the comparison is unfair.
-- **Smaller weight files.** At least two GGUF quantizations. An **importance matrix** (`llama-imatrix`) is a table of which weights the model uses most on our own chats. Quantizing with that table should damage the model less than quantizing with a generic text sample. We report both.
-- **Smaller KV cache.** The per-token notes can be stored with fewer bits too. Q4 and Q8 are the obvious first tries. The course wants something beyond those, checked on a task that fails if an early detail was forgotten. Shrinking the notes is a likely way to forget them.
-- **Thinking versus not thinking, at each size.** Smaller weights are expected to damage the scratchpad more than they damage a short tool call. If "thinking off" survives quantization better, that can be a step, and the talk has to show how much accuracy it gave up relative to this thinking-on start.
-- **One further compression.** The handout allows pruning (deleting parts of the network), distillation (training a smaller model to imitate this one), LoRA (a small add-on trained for tool use), or outlier suppression (special handling for a few unusually large weights). A paper that trains those add-ons for Qwen3-1.7B and Qwen3-4B is listed in the references. If we do that, the training chats should include thinking, because thinking is the mode we are trying to keep.
-- **Context management.** Some policy for long chats: summarize old turns, drop old tool output, or keep only the early fact the later question needs. One such policy is required.
-- **Demo.** A person types into the web page or the terminal, on a question that was not in the 12-task exam or the practice set.
+#### Versus the Week 2 handout
+
+| Handout ask | Status |
+|---|---|
+| Reuse prior reading (prompt cache) | **Done** — large session-time win |
+| Smaller / faster weight copies | **Done** — FP16 and Q8 measured |
+| KV-cache quantization | **Done** — q8_0 measured; **rejected** for our stateless harness until combined with prompt cache |
+| Same exam, one knob, report metrics | **Done** — dashboard + archives |
+| Full **12-task** accuracy on each stack | **Not done** |
+| **imatrix** + second quant tier (e.g. Q4) | **Not done** |
+| Early-fact long task specifically for KV | **Not done** |
+| Thinking on vs off per stack | **Not done** |
+
+---
+
+### What comes next (final milestone, 20–24 Dec 2026)
+
+```mermaid
+flowchart TD
+  W2[Week 2 keeps: prompt cache, FP16, Q8]
+  W2 --> C[Combined stack: Q8 or FP16 + prompt cache]
+  C --> A[Full test split accuracy on baseline vs best stack]
+  C --> L[long_extra 16k–32k session with success checks]
+  W2 --> I[Optional: imatrix + Q4_K_M quant]
+  W2 --> K2[Re-test KV quant with prompt cache on]
+  W2 --> T[Thinking off vs on at best stack]
+  W2 --> X[Context management policy]
+  W2 --> M[Further compression: LoRA / pruning / etc.]
+  X --> D[Live demo on a fresh question]
+  D --> R[Written report 24 Dec 2026]
+```
+
+Priority order for the remaining weeks:
+
+1. **Combined measurement** — one YAML with e.g. Q8 weights and `cache_prompt: true`; same held-out task and sweep.
+2. **`./scripts/run_test_accuracy.sh`** on **baseline** and on the best stack (overnight; 12 exam tasks).
+3. **`long_extra`** — at least one session in the 16k–32k band now that single-task wall time is ~1–2 h instead of ~12 h.
+4. **Report** — Task 3 bandwidth paragraph; Week 2 kept/discarded table (use this document).
+5. **Optional stretch** — `llama-imatrix`, Q4_K_M, KV q8_0 **with** prompt cache, thinking ablation, context policy, demo.
 
 Flash attention stays on its default unless a measurement shows the server actually turned it off.
 
@@ -541,9 +629,18 @@ Then export: `./scripts/run_baseline.sh --only export` (with `git_push: true` in
 
 - **16k–32k `long_extra` session** with functional success — defer until FP16 or prompt caching; tasks and checks exist in data.
 
-#### 5. Week 2 (6 Dec 2026) — next milestone
+#### 5. Week 2 (6 Dec 2026) — milestone status
 
-- Prompt caching, then weight / KV quantization — one knob at a time, same exam, kept vs discarded on the dashboard.
+| Item | Status |
+|---|---|
+| Prompt cache measured | **Done** — `2026-11-30T11-25-16Z` / `13-23-44Z`, **keep** |
+| FP16 weights measured | **Done** — `2026-12-01T05-44-58Z` / `07-07-46Z`, **keep** |
+| Q8 weights measured | **Done** — `2026-12-01T13-57-18Z` / `14-59-32Z`, **keep** |
+| KV q8_0 measured | **Done** — `2026-12-01T19-15-19Z` / `2026-12-02T07-54-34Z`, **discard alone** |
+| Dashboard + device traces | **Done** — compare by model / weights / `cache_prompt` / KV |
+| Presentation narrative | **This section** — deliver on 6 Dec |
+
+**How we ran it:** `./scripts/week2_phase_a.sh`, then `./scripts/week2_b1_prompt_cache.sh` through `week2_b4_kv_q8_0.sh` (or the same steps manually). Artifacts: `models/qwen3-1.7b-f16.gguf`, `models/qwen3-1.7b-q8_0.gguf`.
 
 ---
 
@@ -569,15 +666,27 @@ Then export: `./scripts/run_baseline.sh --only export` (with `git_push: true` in
 - [ ] One finished **16k–32k** session with functional success, or document deferral until FP16 / caching
 - [ ] Written report subsection with a tighter bandwidth numbers paragraph (optional refinement)
 
-#### After Week 1
+#### Week 2 (measured 30 Nov – 2 Dec 2026)
 
-- [ ] FP16, as the first speed comparison
-- [ ] Turn prefix reuse on, with the same chat template
-- [ ] Two or more smaller weight files, an importance matrix from our chats, and a smaller KV cache
-- [ ] At each size, compare thinking on and thinking off against this starting accuracy
-- [ ] One more compression method, and one policy for long chats
-- [ ] A live demo on a fresh question
-- [ ] The written report, due 24 Dec 2026
+- [x] Experiment YAMLs and server helper (`configs/experiments/`, `read_server_config.py`, `start_server.sh` + `A1_CONFIG`)
+- [x] FP16 + Q8 GGUF artifacts on the Pi
+- [x] Prompt cache — held-out + sweep
+- [x] FP16 weights — held-out + sweep
+- [x] Q8 weights — held-out + sweep
+- [x] KV cache q8_0 — held-out + sweep (discarded as a lone knob; see lineage above)
+- [x] Kept vs discarded summary for the talk
+- [ ] Combined stack (e.g. Q8 + `cache_prompt: true`) measured
+- [ ] Full **12-task** accuracy on baseline and best stack
+- [ ] imatrix + additional quant (e.g. Q4_K_M) — optional per handout
+
+#### Final milestone (20–24 Dec 2026)
+
+- [ ] `long_extra` 16k–32k session with functional success
+- [ ] Thinking on vs off at the chosen serving stack
+- [ ] Context management policy
+- [ ] One further compression method (LoRA / pruning / …)
+- [ ] Live demo on a fresh question
+- [ ] Written report, due 24 Dec 2026
 
 ---
 
@@ -590,9 +699,9 @@ Then export: `./scripts/run_baseline.sh --only export` (with `git_push: true` in
 5. The request diagram. Walk one turn: harness, server, fake app, and the power log beside it.
 6. The starting settings. Full file, thinking on, Qwen's sampling, no reuse. Mention the funding task: without thinking, the model promised to add money and never called the tool.
 7. The padding story. Digits become tokens. Cutting the padding brings TradingBot back toward the length the handout describes.
-8. The **finished baseline**: dashboard held-out session (~1.4 prefill / ~0.45 decode tok/s, 5/5 calls) plus sweep at 512/2048/4096. Mention the 26 Nov throttled snapshot only as a counterexample.
-9. The "what is next" diagram. Week 2 is FP16 and prompt cache; no optimization results yet.
-10. **Achieving Week 1 targets** or the checklist if someone asks what is finished vs what is before Week 2.
+8. The **finished baseline**: ~12.6 h session, ~1.45 / ~0.50 tok/s sweep, 5/5 call validity. Mention the 26 Nov throttled snapshot only as a counterexample.
+9. **Week 2 results:** prompt cache **2 h** (keep); FP16 **1.4 h** and Q8 **1 h** (keep); KV q8_0 alone **12.7 h** (discard). Show the sweep table — FP16/Q8 jump prefill/decode; KV helps sweep decode only.
+10. **Lineage and next steps:** combined Q8 + prompt cache, full 12-task accuracy, `long_extra`, then final-milestone items from the checklist.
 
 ---
 

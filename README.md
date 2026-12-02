@@ -86,7 +86,7 @@ Each change is applied on top of the last accepted configuration. Every step is 
 | When | Due | Status | Deliverable |
 |---|---|---|---|
 | Week 1 presentation | 29 Nov 2026 | **Mostly complete** on the Pi | Tool subset, trace set, harness; one held-out session + characterization sweep on dashboard |
-| Week 2 presentation | 6 Dec 2026 | Not started | Prompt caching; weight and KV-cache quantization |
+| Week 2 presentation | 6 Dec 2026 | **Scaffolded** (run on Pi) | Prompt caching; weight and KV-cache quantization — `configs/experiments/`, `./scripts/run_week2.sh` |
 | Final presentation, demo, viva | 20 Dec 2026 | Not started | Further compression, context management, live demo |
 | Code and report | 24 Dec 2026 | Not started | Documented code and written report |
 
@@ -147,12 +147,16 @@ Aligned with [docs/Project_Description_AI624_2026.pdf](docs/Project_Description_
 
 **Week 2 (due 6 Dec 2026)**
 
-4. **Prompt caching** — One knob at a time: enable `cache_prompt` (or server-side prefix reuse) on the **same** test split; compare to stateless baseline on the dashboard.
-5. **Weight / KV quantization** — FP16 or Q-types as experiments; do **not** replace the BF16 baseline file.
+4. **Prompt caching** — `configs/experiments/prompt_cache.yaml` (`cache_prompt: true`). Restart server, then `./scripts/run_baseline.sh --config configs/experiments/prompt_cache.yaml`.
+5. **Weight / KV quantization** — FP16 and Q8 GGUFs stay separate from the baseline file:
+   - `./scripts/convert_fp16.sh` → `configs/experiments/fp16_weights.yaml`
+   - `./scripts/quantize_weights.sh Q8_0` → `configs/experiments/weight_q8_0.yaml`
+   - `configs/experiments/kv_q8_0.yaml` — BF16 weights, KV `q8_0` via `start_server.sh`
+6. **Batch helper** — `./scripts/run_week2.sh` walks experiments in order (you restart `llama-server` with `A1_CONFIG=...` between stacks). See [configs/experiments/README.md](configs/experiments/README.md).
 
 **Later (final milestone)**
 
-6. Long **16k–32k** `long_extra` sessions with success checks, further compression, context management, live demo, written report (24 Dec 2026).
+7. Long **16k–32k** `long_extra` sessions with success checks, further compression, context management, live demo, written report (24 Dec 2026).
 
 **Housekeeping**
 
@@ -318,11 +322,13 @@ Optional: `export HF_TOKEN=...` for higher Hugging Face rate limits.
 
 **Memory:** BF16 weights are about 3.8 GB. One server at the PDF baseline **`-c 16384`** (~1.75 GiB KV). **Do not** use 32768 on 8 GB. `-np 1`. Leave `--long-context` off until a short session has been measured. The filler cap in `setup.sh` is what keeps long-context dumps within the **16k–32k session** targets from the PDF.
 
-**Interactive chat (Web UI):** start the server, then open **http://127.0.0.1:8080/** in a browser. The wrapper picks `models/qwen3-1.7b-bf16.gguf` when present, otherwise `models/qwen3-1.7b-q8_0.gguf` (override with `MODEL=...`).
+**Interactive chat (Web UI):** start the server, then open **http://127.0.0.1:8080/** in a browser. The wrapper reads `configs/baseline.yaml` unless you set **`A1_CONFIG`** (Week 2 experiments). Override the GGUF with `MODEL=...` if needed.
 
 ```bash
 pkill -f llama-server || true
 ./scripts/start_server.sh
+# Week 2 example:
+# A1_CONFIG=configs/experiments/prompt_cache.yaml ./scripts/start_server.sh
 ```
 
 Manual equivalent (BF16 baseline):
@@ -467,11 +473,38 @@ When device tree reports `cooling_fan` **disabled**, add the lines in [docs/pi5-
 ### 7.4 Quantize only after the baseline is characterized
 
 ```bash
+./scripts/quantize_weights.sh Q8_0
+# or other types, e.g. Q4_K_M
+./scripts/quantize_weights.sh Q4_K_M
+```
+
+Manual equivalent:
+
+```bash
 ./build/llama.cpp/bin/llama-quantize \
   models/qwen3-1.7b-bf16.gguf \
   models/qwen3-1.7b-q4_k_m.gguf \
   Q4_K_M
 ```
+
+### 7.5 Week 2 experiments (prompt cache, FP16, Q8, KV quant)
+
+`start_server.sh` reads the stack from **`A1_CONFIG`** (GGUF path, context, threads, `--cache-type-k` / `--cache-type-v` when set). Example:
+
+```bash
+pkill -f llama-server || true
+A1_CONFIG=configs/experiments/prompt_cache.yaml ./scripts/start_server.sh
+./scripts/run_baseline.sh --config configs/experiments/prompt_cache.yaml
+```
+
+Artifact scripts (do not overwrite `models/qwen3-1.7b-bf16.gguf`):
+
+```bash
+./scripts/convert_fp16.sh
+./scripts/quantize_weights.sh Q8_0
+```
+
+Full sequence with prompts between restarts: `./scripts/run_week2.sh` (set `WEEK2_SKIP_CONFIRM=1` in tmux). Experiment YAMLs and order: [configs/experiments/README.md](configs/experiments/README.md).
 
 ---
 
@@ -507,6 +540,7 @@ requirements.txt                      # lean harness deps
 configs/
   tool_subset.json                    # TradingBot + MessageAPI (30 tools)
   baseline.yaml                       # BF16 stack + pi_scenarios defaults
+  experiments/                        # Week 2 one-knob YAMLs + README
 src/a1_agent/                         # client, parser, backends, harness
 scripts/
   start_server.sh                     # llama-server on the Pi
@@ -519,6 +553,10 @@ scripts/
   characterize_baseline.py            # prefill/decode sweep
   prepare_tasks.py                    # BFCL subset + long extras + split
   download_and_convert_baseline.sh    # HF + curl resume + BF16 GGUF
+  convert_fp16.sh                     # Week 2 FP16 GGUF (separate file)
+  quantize_weights.sh                 # Week 2 llama-quantize wrapper
+  run_week2.sh                        # Week 2 experiment batch helper
+  read_server_config.py               # env exports for start_server.sh from YAML
 data/tasks/                           # train / test / long_extra
 docs/
   Presentation.md                     # talk: architecture, checklist, references

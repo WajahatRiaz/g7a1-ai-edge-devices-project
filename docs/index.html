@@ -346,10 +346,19 @@
       };
     }
 
+    function kvStackPart(stack) {
+      const k = stack.cache_type_k;
+      const v = stack.cache_type_v;
+      if (!k && !v) return null;
+      return `KV ${k || "default"}/${v || "default"}`;
+    }
+
     function stackKey(run) {
       const s = stackOf(run);
       const cache = s.cache_prompt === false ? "0" : String(s.cache_prompt);
-      return `${s.model}|${s.weights}|${s.context_size}|${s.threads}|${cache}`;
+      const kv = kvStackPart(s);
+      const kvKey = kv ? `|${s.cache_type_k || ""}:${s.cache_type_v || ""}` : "";
+      return `${s.model}|${s.weights}|${s.context_size}|${s.threads}|${cache}${kvKey}`;
     }
 
     function stackLabel(stack) {
@@ -359,6 +368,7 @@
         stack.weights,
         stack.context_size != null ? `${num(stack.context_size, 0)} ctx` : null,
         stack.threads != null ? `${stack.threads} threads` : null,
+        kvStackPart(stack),
         cache,
       ].filter(Boolean).join(" · ");
     }
@@ -372,13 +382,18 @@
 
     function stackChips(stack) {
       const cache = stack.cache_prompt === false ? "false" : String(stack.cache_prompt);
-      return [
+      const chips = [
         ["Model", stack.model],
         ["Weights", stack.weights],
         ["Context", stack.context_size],
         ["Threads", stack.threads],
         ["cache_prompt", cache],
-      ].map(([label, value]) => `<span class="chip">${esc(label)} <strong>${esc(value ?? "—")}</strong></span>`).join("");
+      ];
+      const kv = kvStackPart(stack);
+      if (kv) chips.splice(4, 0, ["KV cache", kv]);
+      return chips
+        .map(([label, value]) => `<span class="chip">${esc(label)} <strong>${esc(value ?? "—")}</strong></span>`)
+        .join("");
     }
 
     function turnsOf(run) {

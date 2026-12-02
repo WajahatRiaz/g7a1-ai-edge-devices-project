@@ -11,10 +11,25 @@ if [[ ! -x "${SERVER}" ]]; then
   exit 1
 fi
 
+A1_CONFIG="${A1_CONFIG:-${CONFIG:-${ROOT}/configs/baseline.yaml}}"
+NPROC="$(nproc)"
+
+if [[ -f "${A1_CONFIG}" && -x "${ROOT}/.venv/bin/python" ]]; then
+  # shellcheck disable=SC1090
+  eval "$("${ROOT}/.venv/bin/python" "${ROOT}/scripts/read_server_config.py" "${A1_CONFIG}")"
+fi
+
 BF16="${ROOT}/models/qwen3-1.7b-bf16.gguf"
 Q8="${ROOT}/models/qwen3-1.7b-q8_0.gguf"
 if [[ -n "${MODEL:-}" ]]; then
   GGUF="${MODEL}"
+elif [[ -n "${A1_GGUF:-}" ]]; then
+  if [[ ! -f "${A1_GGUF}" ]]; then
+    echo "GGUF from ${A1_CONFIG} not found: ${A1_GGUF}" >&2
+    echo "Build it (e.g. convert_fp16.sh or quantize_weights.sh) or set MODEL=..." >&2
+    exit 1
+  fi
+  GGUF="${A1_GGUF}"
 elif [[ -f "${BF16}" ]]; then
   GGUF="${BF16}"
 elif [[ -f "${Q8}" ]]; then
@@ -25,23 +40,20 @@ else
   exit 1
 fi
 
-HOST="${HOST:-127.0.0.1}"
-PORT="${PORT:-8080}"
-CTX="${CTX:-16384}"
-CTX_MAX="${CTX_MAX:-16384}"
+HOST="${HOST:-${A1_HOST:-127.0.0.1}}"
+PORT="${PORT:-${A1_PORT:-8080}}"
+CTX="${CTX:-${A1_CTX:-16384}}"
+CTX_MAX="${CTX_MAX:-${A1_CTX_MAX:-16384}}"
 if (( CTX > CTX_MAX )); then
   echo "CTX=${CTX} exceeds cap CTX_MAX=${CTX_MAX}. Course A1 baseline is 16k; 32k does not fit 8 GB." >&2
   exit 1
 fi
-NPROC="$(nproc)"
-THREADS="${THREADS:-2}"
+THREADS="${THREADS:-${A1_THREADS:-2}}"
 THREADS_BATCH="${THREADS_BATCH:-${NPROC}}"
-# One slot on 8GB Pi: default `-np auto` reserves 4× n_ctx KV and slows BF16 runs.
-PARALLEL="${PARALLEL:-1}"
+PARALLEL="${PARALLEL:-${A1_PARALLEL:-1}}"
 
-BASELINE_CFG="${ROOT}/configs/baseline.yaml"
-if [[ -z "${SERVER_TIMEOUT:-}" && -f "${BASELINE_CFG}" && -x "${ROOT}/.venv/bin/python" ]]; then
-  SERVER_TIMEOUT="$("${ROOT}/.venv/bin/python" - "${BASELINE_CFG}" <<'PY'
+if [[ -z "${SERVER_TIMEOUT:-}" && -f "${A1_CONFIG}" && -x "${ROOT}/.venv/bin/python" ]]; then
+  SERVER_TIMEOUT="$("${ROOT}/.venv/bin/python" - "${A1_CONFIG}" <<'PY'
 import sys, yaml
 with open(sys.argv[1], encoding="utf-8") as f:
     cfg = yaml.safe_load(f)
@@ -56,10 +68,22 @@ export LLAMA_ARG_TIMEOUT="${SERVER_TIMEOUT}"
 
 export LD_LIBRARY_PATH="${ROOT}/build/llama.cpp/bin:${LD_LIBRARY_PATH:-}"
 
+CACHE_EXTRA=()
+if [[ -n "${A1_CACHE_TYPE_K:-}" ]]; then
+  CACHE_EXTRA+=(--cache-type-k "${A1_CACHE_TYPE_K}")
+fi
+if [[ -n "${A1_CACHE_TYPE_V:-}" ]]; then
+  CACHE_EXTRA+=(--cache-type-v "${A1_CACHE_TYPE_V}")
+fi
+
+echo "Config:  ${A1_CONFIG}"
 echo "Model:   ${GGUF}"
 echo "Listen:  http://${HOST}:${PORT}/"
 echo "CTX=${CTX} parallel=${PARALLEL} threads=${THREADS} threads_batch=${THREADS_BATCH}"
-echo "Timeout: ${SERVER_TIMEOUT}s (llama-server --timeout; see baseline.yaml)"
+if [[ ${#CACHE_EXTRA[@]} -gt 0 ]]; then
+  echo "KV cache: ${A1_CACHE_TYPE_K:-default} / ${A1_CACHE_TYPE_V:-default}"
+fi
+echo "Timeout: ${SERVER_TIMEOUT}s (llama-server --timeout; see YAML)"
 echo "Stop:    pkill -f llama-server"
 exec "${SERVER}" \
   -m "${GGUF}" \
@@ -71,4 +95,5 @@ exec "${SERVER}" \
   -tb "${THREADS_BATCH}" \
   -np "${PARALLEL}" \
   --host "${HOST}" \
-  --port "${PORT}"
+  --port "${PORT}" \
+  "${CACHE_EXTRA[@]}"

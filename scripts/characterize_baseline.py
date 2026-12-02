@@ -87,11 +87,22 @@ def main() -> None:
         default="512,2048,4096",
         help="Approximate prompt token lengths to sweep (stay under server -c)",
     )
-    parser.add_argument("--cache-prompt", action="store_true")
+    parser.add_argument(
+        "--cache-prompt",
+        action=argparse.BooleanOptionalAction,
+        default=None,
+        help="Override client.cache_prompt from the config YAML",
+    )
     args = parser.parse_args()
 
     with open(args.config, encoding="utf-8") as f:
         cfg = yaml.safe_load(f)
+    client_cfg = cfg.get("client") or {}
+    cache_prompt = (
+        args.cache_prompt
+        if args.cache_prompt is not None
+        else bool(client_cfg.get("cache_prompt", False))
+    )
     base_url = args.base_url or (
         f"http://{cfg['server']['host']}:{cfg['server']['port']}"
     )
@@ -104,15 +115,15 @@ def main() -> None:
     rows = []
     for n in lengths:
         prompt = make_prompt(n)
-        print(f"length~{n} cache_prompt={args.cache_prompt} ...", flush=True)
+        print(f"length~{n} cache_prompt={cache_prompt} ...", flush=True)
         row = completion(
             base_url,
             prompt,
-            cache_prompt=args.cache_prompt,
+            cache_prompt=cache_prompt,
             timeout_s=http_timeout_s,
         )
         row["requested_tokens_approx"] = n
-        row["cache_prompt"] = args.cache_prompt
+        row["cache_prompt"] = cache_prompt
         # Filled when characterize runs inside sample_device.sh on the Pi.
         row["peak_memory_bytes"] = None
         row["energy_j"] = None
@@ -132,7 +143,7 @@ def main() -> None:
         json.dump(
             {
                 "pi_note": cfg.get("pi_note"),
-                "cache_prompt": args.cache_prompt,
+                "cache_prompt": cache_prompt,
                 "context_size": cfg["context_size"],
                 "measurements": rows,
             },

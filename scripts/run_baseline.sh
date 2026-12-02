@@ -277,7 +277,7 @@ fi
 if [[ "${RUN_SESSION}" == true ]]; then
   step=$((step + 1))
   session_label="${SESSION_SPLIT}"
-  harness_args=(./scripts/run_harness.sh --split "${SESSION_SPLIT}")
+  harness_args=(./scripts/run_harness.sh --config "${CONFIG}" --split "${SESSION_SPLIT}")
   if [[ -n "${SESSION_TASK}" ]]; then
     session_label="${session_label} / ${SESSION_TASK}"
     harness_args+=(--task-id "${SESSION_TASK}")
