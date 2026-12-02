@@ -1,6 +1,6 @@
 {
   "schema": 3,
-  "updated_at": "2026-12-02T09:11:49.480943+00:00",
+  "updated_at": "2026-12-02T12:37:53.308838+00:00",
   "project": {
     "name": "Long Context Tool-Calling Agent",
     "course": "AI624 \u00b7 AI on Edge Devices \u00b7 Fall 2026",
@@ -22,8 +22,8 @@
     "llama_cpp_commit": "d1eb0debaddc9f9246ee884653ee3a7764f60b77"
   },
   "server": {
-    "model_file": "qwen3-1.7b-bf16.gguf",
-    "model_ftype": "BF16",
+    "model_file": "qwen3-1.7b-q8_0.gguf",
+    "model_ftype": "Q8_0",
     "n_ctx": 16384,
     "total_slots": 1,
     "build_info": "b1-d1eb0de"
@@ -3201,6 +3201,294 @@
             "power_w": 7.04579827925343,
             "temp_c": 74.1,
             "rss_bytes": 5554634752
+          }
+        ]
+      }
+    },
+    {
+      "id": "2026-12-02T12-07-02Z",
+      "started_at": "2026-12-02T12:07:02.108030+00:00",
+      "ended_at": "2026-12-02T12:37:53.108505+00:00",
+      "kind": "held_out",
+      "command": [
+        "./scripts/run_harness.sh",
+        "--config",
+        "configs/experiments/q8_prompt_cache.yaml",
+        "--split",
+        "test",
+        "--limit",
+        "1"
+      ],
+      "exit_code": 0,
+      "stack": {
+        "milestone_week": 2,
+        "config_name": "week2_q8_prompt_cache",
+        "config_path": "configs/experiments/q8_prompt_cache.yaml",
+        "improvement": "q8_prompt_cache",
+        "parent_baseline": "baseline_bf16_stateless",
+        "model": "Qwen3-1.7B",
+        "model_family": "Qwen3",
+        "model_size": "1.7B",
+        "weights": "Q8_0",
+        "gguf": "qwen3-1.7b-q8_0.gguf",
+        "context_size": 16384,
+        "threads": 4,
+        "cache_prompt": true,
+        "enable_thinking": true,
+        "schemas_in_system_prompt": true
+      },
+      "sessions": [
+        {
+          "split": "test",
+          "task_id": "multi_turn_long_context_118",
+          "success": null,
+          "error": null,
+          "n_messages": 21,
+          "calls_ok": 5,
+          "calls_total": 5,
+          "turns": [
+            {
+              "turn_index": 0,
+              "user_chars": 118,
+              "prompt_tokens": 5527,
+              "completion_tokens": 137,
+              "tokens_sent_est": 5527,
+              "tokens_reprocessed": 5527,
+              "prefill_ms": 198861.385,
+              "decode_ms": 72058.674,
+              "tool_ms": 8.672330004628748,
+              "wall_ms": 270956.2093510176,
+              "n_tool_calls": 1,
+              "call_validity": [
+                {
+                  "name": "get_watchlist",
+                  "ok": true,
+                  "existing_tool": true,
+                  "schema_valid": true,
+                  "missing_required": []
+                }
+              ],
+              "cache_prompt": true
+            },
+            {
+              "turn_index": 0,
+              "user_chars": 118,
+              "prompt_tokens": 5693,
+              "completion_tokens": 132,
+              "tokens_sent_est": 166,
+              "tokens_reprocessed": 5693,
+              "prefill_ms": 7787.913,
+              "decode_ms": 71027.083,
+              "tool_ms": null,
+              "wall_ms": 78841.4928339771,
+              "n_tool_calls": 0,
+              "call_validity": [],
+              "cache_prompt": true
+            },
+            {
+              "turn_index": 1,
+              "user_chars": 54,
+              "prompt_tokens": 5644,
+              "completion_tokens": 111,
+              "tokens_sent_est": 0,
+              "tokens_reprocessed": 5644,
+              "prefill_ms": 5769.006,
+              "decode_ms": 59180.869,
+              "tool_ms": 0.23353600408881903,
+              "wall_ms": 64977.25378302857,
+              "n_tool_calls": 1,
+              "call_validity": [
+                {
+                  "name": "remove_stock_from_watchlist",
+                  "ok": true,
+                  "existing_tool": true,
+                  "schema_valid": true,
+                  "missing_required": []
+                }
+              ],
+              "cache_prompt": true
+            },
+            {
+              "turn_index": 1,
+              "user_chars": 54,
+              "prompt_tokens": 5781,
+              "completion_tokens": 125,
+              "tokens_sent_est": 137,
+              "tokens_reprocessed": 5781,
+              "prefill_ms": 7355.601,
+              "decode_ms": 67762.453,
+              "tool_ms": null,
+              "wall_ms": 75146.52940502856,
+              "n_tool_calls": 0,
+              "call_validity": [],
+              "cache_prompt": true
+            },
+            {
+              "turn_index": 2,
+              "user_chars": 184,
+              "prompt_tokens": 5802,
+              "completion_tokens": 1147,
+              "tokens_sent_est": 21,
+              "tokens_reprocessed": 5802,
+              "prefill_ms": 8350.417,
+              "decode_ms": 667054.2,
+              "tool_ms": 0.26499899104237556,
+              "wall_ms": 675433.789651026,
+              "n_tool_calls": 1,
+              "call_validity": [
+                {
+                  "name": "place_order",
+                  "ok": true,
+                  "existing_tool": true,
+                  "schema_valid": true,
+                  "missing_required": []
+                }
+              ],
+              "cache_prompt": true
+            },
+            {
+              "turn_index": 2,
+              "user_chars": 184,
+              "prompt_tokens": 7004,
+              "completion_tokens": 283,
+              "tokens_sent_est": 1202,
+              "tokens_reprocessed": 7004,
+              "prefill_ms": 17622.906,
+              "decode_ms": 178456.267,
+              "tool_ms": null,
+              "wall_ms": 196113.03438001778,
+              "n_tool_calls": 0,
+              "call_validity": [],
+              "cache_prompt": true
+            },
+            {
+              "turn_index": 3,
+              "user_chars": 178,
+              "prompt_tokens": 6061,
+              "completion_tokens": 212,
+              "tokens_sent_est": 0,
+              "tokens_reprocessed": 6061,
+              "prefill_ms": 14044.621,
+              "decode_ms": 119455.844,
+              "tool_ms": 0.25783199816942215,
+              "wall_ms": 133532.12021902436,
+              "n_tool_calls": 1,
+              "call_validity": [
+                {
+                  "name": "get_order_details",
+                  "ok": true,
+                  "existing_tool": true,
+                  "schema_valid": true,
+                  "missing_required": []
+                }
+              ],
+              "cache_prompt": true
+            },
+            {
+              "turn_index": 3,
+              "user_chars": 178,
+              "prompt_tokens": 6334,
+              "completion_tokens": 236,
+              "tokens_sent_est": 273,
+              "tokens_reprocessed": 6334,
+              "prefill_ms": 17322.173,
+              "decode_ms": 138216.528,
+              "tool_ms": null,
+              "wall_ms": 155572.14507902972,
+              "n_tool_calls": 0,
+              "call_validity": [],
+              "cache_prompt": true
+            },
+            {
+              "turn_index": 4,
+              "user_chars": 127,
+              "prompt_tokens": 6286,
+              "completion_tokens": 134,
+              "tokens_sent_est": 0,
+              "tokens_reprocessed": 6286,
+              "prefill_ms": 11876.834,
+              "decode_ms": 77184.945,
+              "tool_ms": 0.22033200366422534,
+              "wall_ms": 89095.03897599643,
+              "n_tool_calls": 1,
+              "call_validity": [
+                {
+                  "name": "cancel_order",
+                  "ok": true,
+                  "existing_tool": true,
+                  "schema_valid": true,
+                  "missing_required": []
+                }
+              ],
+              "cache_prompt": true
+            },
+            {
+              "turn_index": 4,
+              "user_chars": 127,
+              "prompt_tokens": 6449,
+              "completion_tokens": 174,
+              "tokens_sent_est": 163,
+              "tokens_reprocessed": 6449,
+              "prefill_ms": 8558.112,
+              "decode_ms": 102299.875,
+              "tool_ms": null,
+              "wall_ms": 110892.67549302895,
+              "n_tool_calls": 0,
+              "call_validity": [],
+              "cache_prompt": true
+            }
+          ]
+        }
+      ],
+      "characterization": null,
+      "device": {
+        "platform": "Raspberry Pi 5 Model B Rev 1.0",
+        "is_raspberry_pi": true,
+        "report_as": "device",
+        "started_at": "2026-12-02T12:07:02.139955+00:00",
+        "ended_at": "2026-12-02T12:37:02.309579+00:00",
+        "duration_s": 1800.209,
+        "interval_s": 600.0,
+        "n_samples": 4,
+        "marks": [],
+        "peak_memory_bytes": 5313150976,
+        "energy_j": 11229.593637605793,
+        "temp_c_start": 48.8,
+        "temp_c_end": 67.0,
+        "temp_c_max": 67.5,
+        "temp_c_min": 48.8,
+        "throttled": "0x80000",
+        "throttled_now": [],
+        "throttled_during": [],
+        "throttled_since_boot": [
+          "soft_temp_limit_occurred"
+        ],
+        "power_samples": 4,
+        "notes": "No throttle bit was active during the recording. Since boot: soft_temp_limit_occurred.",
+        "series": [
+          {
+            "t_s": 0.033,
+            "power_w": 4.874614749554515,
+            "temp_c": 48.8,
+            "rss_bytes": 5257691136
+          },
+          {
+            "t_s": 600.081,
+            "power_w": 6.34700688449087,
+            "temp_c": 67.5,
+            "rss_bytes": 5288607744
+          },
+          {
+            "t_s": 1200.144,
+            "power_w": 6.732779992310407,
+            "temp_c": 67.5,
+            "rss_bytes": 5310529536
+          },
+          {
+            "t_s": 1800.209,
+            "power_w": 6.394097103157445,
+            "temp_c": 67.0,
+            "rss_bytes": 5313150976
           }
         ]
       }
