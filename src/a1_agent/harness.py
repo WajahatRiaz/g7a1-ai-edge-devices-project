@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import copy
 import json
 import time
 from dataclasses import asdict, dataclass, field
@@ -14,6 +15,7 @@ from a1_agent.parse import parse_tool_calls, validate_call
 from a1_agent.scoring import (
     check_early_detail_used,
     decode_turns,
+    initial_orders,
     score_session,
 )
 from a1_agent.schemas import (
@@ -78,6 +80,7 @@ class AgentHarness:
         self.tool_choice = tool_choice
         self.max_tool_iters = max_tool_iters
         self.last_check_detail: dict[str, Any] | None = None
+        self._orders_before_final: dict[Any, Any] | None = None
 
         self.docs = load_bfcl_tool_docs(backends)
         self.openai_tools = tools_as_openai(self.docs)
@@ -117,8 +120,11 @@ class AgentHarness:
         prev_prompt_tokens = 0
         tools = self._tools_for_task(task["involved_classes"])
 
+        self.last_check_detail = None
+        self._orders_before_final = None
         try:
             for turn_index, user_bundle in enumerate(task["question"]):
+                self._snapshot_orders(task, runtime, turn_index)
                 # BFCL stores each user turn as a list of message dicts.
                 for user_msg in user_bundle:
                     messages.append(
@@ -240,7 +246,6 @@ class AgentHarness:
                     # within the same user turn.
 
             scores = self._score(task, turns)
-            self.last_check_detail = None
             success = self._check_success(task, runtime, turns)
             if success is None and scores and scores.get("scored"):
                 # BFCL tasks have no custom check: use BFCL's state-based
@@ -281,6 +286,20 @@ class AgentHarness:
         except Exception as exc:  # noqa: BLE001 - scoring must not kill a run
             return {"scored": False, "reason": f"scoring error: {exc}"}
 
+    def _snapshot_orders(
+        self, task: dict[str, Any], runtime: ToolRuntime, turn_index: int
+    ) -> None:
+        """Keep the orders as they stand when the check's final turn starts."""
+        check = task.get("success_check") or {}
+        if check.get("type") != "early_detail_used":
+            return
+        if turn_index != int(check["final_turn"]):
+            return
+        bot = runtime.instances.get("TradingBot")
+        self._orders_before_final = (
+            copy.deepcopy(bot.orders) if bot is not None else initial_orders(task)
+        )
+
     def _check_success(
         self,
         task: dict[str, Any],
@@ -308,6 +327,9 @@ class AgentHarness:
                 check,
                 [asdict(t) for t in turns],
                 runtime.instances.get("TradingBot"),
+                self._orders_before_final
+                if self._orders_before_final is not None
+                else initial_orders(task),
             )
             self.last_check_detail = verdict
             return verdict["passed"]

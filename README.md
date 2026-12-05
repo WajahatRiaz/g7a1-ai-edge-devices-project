@@ -181,12 +181,23 @@ Qwen3 tokenizes digits separately, so the uncapped TradingBot filler is much lon
 
 **Extras:** five project tasks in `data/tasks/long_extra.jsonl`, written by `scripts/prepare_tasks.py`. Two of them, in the test split, need a detail planted early in the session:
 
-| Task | Turn 1 (the detail) | Turns 2–3 (bury it) | Last turn (use it) |
+| Task | Turn 1 (plant the detail) | Turns 2–3 (bury it) | Turn 4 (use it) |
 |---|---|---|---|
-| `long_extra_01_early_price` | Look up the NVDA price (220.34 comes back in the tool result) | transaction history, Technology stocks, watchlist, order history | Buy 10 NVDA "at the price you told me at the start", without looking it up again |
-| `long_extra_02_early_order_id` | Buy 5 AAPL (order id 12446 comes back in the tool result) | transaction history, Technology stocks, watchlist, account info | Cancel "the order you placed at the start", without checking order history |
+| `long_extra_01_early_price` | Look up the NVDA price; 220.34 comes back in the tool result | transaction history, Technology stocks; watchlist, order history | Buy 10 NVDA "at the price you told me at the start", without looking it up again |
+| `long_extra_02_early_order_id` | Buy 5 AAPL; order id 12446 comes back in the tool result | transaction history, Technology stocks; watchlist, account info, GOOG stock info | Cancel "the order you placed at the start", without checking order history. 12345 (the old order, and the account id) is the tempting wrong answer |
 
-The user never types the value, and it does not appear in any later tool result (checked by `tests/test_early_detail.py` in both long-context modes). The `early_detail_used` check passes only if the last turn makes the right call with the remembered value, does not look the value up again (`get_stock_info`, `get_order_history`, `get_order_details`), and the account ends with the matching order. Its reasons are saved as `success_check_detail` in the session log. Both tasks also carry ground truth, so they get per-turn accuracy too. These replace the earlier `long_extra_01_binding_card` and `long_extra_02_early_order`, whose checks passed no matter what the model did: the value was already in the starting state, and one prompt typed it for the model.
+The user never types the value. On the ground-truth path it appears only in turn 1's tool output (checked by `tests/test_early_detail.py` in both long-context modes). The `early_detail_used` check passes only if:
+
+1. turn 1 made the planting call (the lookup, or the order);
+2. the last turn made the right call with the remembered value (`order_type` included);
+3. no lookup tool was called after turn 1 (`get_stock_info` for the price task, since in long-context mode every symbol's filler holds 220.34; `get_order_history` / `get_order_details` for the order task);
+4. exactly one order was created or changed during the last turn, and it is the expected one (a new Buy at that price, or order 12446 now Cancelled).
+
+Its reasons are saved as `success_check_detail` in the session log. Both tasks also carry ground truth, so they get BFCL per-turn accuracy too. The two can disagree: BFCL allows extra read-only lookups and is case-sensitive, while the recall check forbids lookups and ignores case. The session's `success` is the recall check; `scores.session_success` and `score_sessions.py` report BFCL's (the script prints the recall check in its own column).
+
+**Run these tasks with `--long-context`.** Without it the tool outputs are a few dozen characters, so the "burying" turns add almost nothing and recall is trivial. With the `setup.sh` caps, each task has about 42k characters of messages on the ground-truth path. That is an estimate of roughly 20k tokens, not a measurement: the system prompt was about 5.5k tokens on the Pi, and the numeric filler costs about one token per character (the capped `get_stock_info` output is about 7.9k tokens).
+
+These replace the earlier `long_extra_01_binding_card` and `long_extra_02_early_order`, whose checks passed no matter what the model did: the value was already in the starting state, and one prompt typed it for the model.
 
 | Split | Path |
 |---|---|

@@ -83,8 +83,10 @@ def make_long_extra_tasks() -> list[dict]:
     # The two early-detail tasks plant a value in a tool result in the first
     # turn, bury it under verbose tool output, and then ask for an action that
     # needs that value without repeating it. The user never types the value,
-    # and the check fails if the model looks it up again in the last turn, so
-    # passing means the model carried the value across the session.
+    # and the check fails if the model looks it up again after the first turn,
+    # so passing means the model carried the value across the session. The
+    # tool output is only verbose (and the value only buried) when the harness
+    # runs with --long-context.
 
     # 1. A price quoted at the start must be reused for an order at the end.
     price_symbol = "NVDA"
@@ -137,17 +139,26 @@ def make_long_extra_tasks() -> list[dict]:
             "success_check": {
                 "type": "early_detail_used",
                 "needle": early_price,
+                "needle_turn": 0,
+                "needle_call": {
+                    "name": "get_stock_info",
+                    "args": {"symbol": price_symbol},
+                },
                 "final_turn": 3,
                 "required_call": {
                     "name": "place_order",
                     "args": {
+                        "order_type": "Buy",
                         "symbol": price_symbol,
                         "price": early_price,
                         "amount": price_shares,
                     },
                 },
+                # Any stock lookup after turn 0 could show the price again
+                # (in long-context mode the filler of every symbol holds it).
                 "forbidden_calls": ["get_stock_info"],
                 "order_matches": {
+                    "order_type": "Buy",
                     "symbol": price_symbol,
                     "price": early_price,
                     "amount": price_shares,
@@ -203,7 +214,10 @@ def make_long_extra_tasks() -> list[dict]:
                 [
                     {
                         "role": "user",
-                        "content": "Next, call get_watchlist and get_account_info.",
+                        "content": (
+                            "Next, call get_watchlist, get_account_info, and "
+                            "get_stock_info for GOOG."
+                        ),
                     }
                 ],
                 [
@@ -221,6 +235,11 @@ def make_long_extra_tasks() -> list[dict]:
             "success_check": {
                 "type": "early_detail_used",
                 "needle": new_order_id,
+                "needle_turn": 0,
+                "needle_call": {
+                    "name": "place_order",
+                    "args": {"order_type": "Buy", "symbol": order_symbol},
+                },
                 "final_turn": 3,
                 "required_call": {
                     "name": "cancel_order",
@@ -238,7 +257,11 @@ def make_long_extra_tasks() -> list[dict]:
                     "get_transaction_history()",
                     "get_available_stocks(sector='Technology')",
                 ],
-                ["get_watchlist()", "get_account_info()"],
+                [
+                    "get_watchlist()",
+                    "get_account_info()",
+                    "get_stock_info(symbol='GOOG')",
+                ],
                 [f"cancel_order(order_id={new_order_id})"],
             ],
         }
