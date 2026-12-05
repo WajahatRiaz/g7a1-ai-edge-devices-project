@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import json
 from typing import Any
 
 from bfcl_eval.eval_checker.multi_turn_eval.multi_turn_utils import (
@@ -11,11 +10,16 @@ from bfcl_eval.eval_checker.multi_turn_eval.multi_turn_utils import (
 
 
 def format_python_call(name: str, arguments: dict[str, Any] | None) -> str:
-    """Turn a parsed tool call into the BFCL `name(arg=...)` string form."""
+    """Turn a parsed tool call into the BFCL `name(arg=...)` string form.
+
+    BFCL runs this string with Python's eval, so values are written as Python
+    literals (repr). JSON would write True/False/None as true/false/null,
+    which Python cannot evaluate.
+    """
     arguments = arguments or {}
     parts = []
     for key, value in arguments.items():
-        parts.append(f"{key}={json.dumps(value)}")
+        parts.append(f"{key}={value!r}")
     return f"{name}({', '.join(parts)})"
 
 

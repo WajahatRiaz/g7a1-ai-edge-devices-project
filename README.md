@@ -530,6 +530,33 @@ git -C third_party/llama.cpp rev-parse HEAD
 
 Also record build flags and GGUF formats.
 
+### 8.1 Accuracy: session success and per-turn accuracy
+
+The harness now scores every BFCL task against its ground truth with BFCL's own multi-turn checks (`src/a1_agent/scoring.py`):
+
+- **Session success** (BFCL's definition): after every user turn, the backend state after the model's calls must match the state after the ground-truth calls (`state_checker`), and every ground-truth call result must appear among the model's results so far (`response_checker`). For BFCL tasks this now fills `success` in the session log instead of `null`. Tasks with a custom `success_check` (the `long_extra_*` tasks) still use it.
+- **Per-turn accuracy**: the same two checks for each turn, without stopping at the first failure. A turn after a failure is judged on the model's own state, so it can fail because of the earlier mistake; `first_failed_turn` shows where things first went wrong.
+- **Call match** (no execution): per turn, do the tool names, and the names plus arguments, match the ground truth (order ignored)? This points at the exact missing or extra call.
+
+Accuracy does not depend on the machine, only on the GGUF and settings, so it can be measured on a laptop with the same model file while speed, energy and temperature stay on the Pi.
+
+Each session log now also keeps, per request, the parsed `tool_calls` with arguments and `tokens_cached` (llama-server's `timings.cache_n`). `tokens_reprocessed` now comes from `timings.prompt_n` (tokens actually evaluated) instead of the full prompt length. The log also records `long_context`, because scoring must replay the backends in the same mode the session ran in.
+
+Score saved logs offline (no server needed):
+
+```bash
+.venv/bin/python scripts/score_sessions.py results/baseline/test --out results/baseline/test/accuracy.json
+```
+
+Logs from before this change have no `tool_calls`, so they are reported as not scorable; rerun those sessions to score them.
+
+Tests (no model needed; a scripted client stands in for llama-server):
+
+```bash
+.venv/bin/pip install pytest
+.venv/bin/python -m pytest tests -q
+```
+
 ---
 
 ## 9. Repository layout

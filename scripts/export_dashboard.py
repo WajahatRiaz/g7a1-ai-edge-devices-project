@@ -69,6 +69,20 @@ def session_from_payload(payload: dict, split: str) -> dict:
         if verdict.get("ok")
     )
     total_calls = sum(len(turn.get("call_validity") or []) for turn in turns)
+    scores = payload.get("scores") or {}
+    accuracy = None
+    if scores.get("scored"):
+        accuracy = {
+            key: scores.get(key)
+            for key in (
+                "session_success",
+                "turns_ok",
+                "turns_total",
+                "per_turn_accuracy",
+                "first_failed_turn",
+                "call_match_rates",
+            )
+        }
     return {
         "split": split,
         "task_id": payload.get("task_id"),
@@ -77,6 +91,8 @@ def session_from_payload(payload: dict, split: str) -> dict:
         "n_messages": payload.get("n_messages"),
         "calls_ok": ok_calls,
         "calls_total": total_calls,
+        "long_context": payload.get("long_context"),
+        "accuracy": accuracy,
         "turns": turns,
     }
 
