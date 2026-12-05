@@ -2,14 +2,14 @@
 """Score saved session logs against BFCL ground truth, offline.
 
 Works on the per-task JSON files run_harness.py writes (for example
-results/test/*.json). It needs no llama-server and no Pi, so it can run on a
+results/baseline/test/*.json). It needs no llama-server and no Pi, so it can run on a
 laptop. Logs written before the harness recorded `tool_calls` cannot be
 scored, because the call arguments were not saved; they are listed as such.
 
 Examples:
-  python scripts/score_sessions.py results/test
-  python scripts/score_sessions.py results/test/multi_turn_long_context_118.json \
-      --out results/test/accuracy.json
+  python scripts/score_sessions.py results/baseline/test
+  python scripts/score_sessions.py results/baseline/test/multi_turn_long_context_118.json \
+      --out results/baseline/test/accuracy.json
 """
 
 from __future__ import annotations
@@ -55,6 +55,10 @@ def session_files(inputs: list[Path]) -> list[Path]:
     return files
 
 
+def _fmt(rate: float | None) -> str:
+    return "  -" if rate is None else f"{rate:.2f}"
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("inputs", nargs="+", type=Path, help="session JSON files or dirs")
@@ -77,8 +81,12 @@ def main() -> None:
     tasks = load_tasks([p for p in args.tasks if p.exists()])
     rows = []
     for path in session_files(args.inputs):
-        with open(path, encoding="utf-8") as f:
-            payload = json.load(f)
+        try:
+            with open(path, encoding="utf-8") as f:
+                payload = json.load(f)
+        except (OSError, json.JSONDecodeError) as exc:
+            rows.append({"file": str(path), "task_id": None, "status": f"unreadable: {exc}"})
+            continue
         task_id = payload.get("task_id")
         task = tasks.get(task_id)
         row = {"file": str(path), "task_id": task_id}
@@ -88,7 +96,12 @@ def main() -> None:
         elif not task.get("ground_truth"):
             row["status"] = "no ground truth (custom success_check only)"
             row["success"] = payload.get("success")
-        elif any("tool_calls" not in t for t in turns) or not turns:
+        elif payload.get("error"):
+            # The session stopped early; missing turns are not model mistakes.
+            row["status"] = f"not scored: session error: {payload['error']}"
+        elif not turns:
+            row["status"] = "not scorable: no turns logged"
+        elif any("tool_calls" not in t for t in turns):
             row["status"] = "not scorable: log has no tool_calls (old harness)"
         else:
             if args.long_context == "auto":
@@ -96,9 +109,12 @@ def main() -> None:
                 long_context = bool(saved) if saved is not None else False
             else:
                 long_context = args.long_context == "on"
-            decoded = decode_turns(turns, len(task["question"]))
-            scores = score_session(task, decoded, long_context=long_context)
-            row.update(status="scored", scores=scores)
+            try:
+                decoded = decode_turns(turns, len(task["question"]))
+                scores = score_session(task, decoded, long_context=long_context)
+                row.update(status="scored", scores=scores)
+            except Exception as exc:  # noqa: BLE001 - one bad log must not stop the rest
+                row["status"] = f"scoring error: {exc}"
         rows.append(row)
 
     scored = [r for r in rows if r["status"] == "scored"]
@@ -112,15 +128,16 @@ def main() -> None:
         print(
             f"{row['task_id']:40s} {str(s['session_success']):8s} "
             f"{s['turns_ok']}/{s['turns_total']:<7} {str(s['first_failed_turn']):10s} "
-            f"{rates['names_exact']:.2f}   {rates['args_exact']:.2f}"
+            f"{_fmt(rates['names_exact'])}   {_fmt(rates['args_exact'])}"
         )
     if scored:
         n_success = sum(1 for r in scored if r["scores"]["session_success"])
         turns_ok = sum(r["scores"]["turns_ok"] for r in scored)
         turns_total = sum(r["scores"]["turns_total"] for r in scored)
+        share = f" ({turns_ok / turns_total:.1%})" if turns_total else ""
         print(
             f"\nsessions: {n_success}/{len(scored)} successful; "
-            f"turns: {turns_ok}/{turns_total} ok ({turns_ok / turns_total:.1%})"
+            f"turns: {turns_ok}/{turns_total} ok{share}"
         )
     if args.out:
         args.out.parent.mkdir(parents=True, exist_ok=True)

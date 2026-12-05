@@ -118,3 +118,22 @@ def test_session_with_messageapi_is_scored(tmp_path):
     log = run(task, replies_for(task["ground_truth"]), tmp_path)
     assert log["success"] is True
     assert log["scores"]["turns_ok"] == log["scores"]["turns_total"] == 5
+
+
+def test_rerun_of_same_task_starts_from_initial_state(tmp_path):
+    """Backends are cached by name inside BFCL; a rerun must not inherit state."""
+    task = load_task("multi_turn_long_context_118")
+    harness = AgentHarness(
+        ScriptedClient(replies_for(task["ground_truth"]) * 2),
+        ["TradingBot", "MessageAPI"],
+        long_context=False,
+    )
+    first = harness.run_task(task)
+    second = harness.run_task(task)
+    watchlists = []
+    for result in (first, second):
+        tool_messages = [m for m in result.messages if m["role"] == "tool"]
+        watchlists.append(tool_messages[0]["content"])
+    assert "NVDA" in watchlists[0]
+    assert watchlists[1] == watchlists[0]
+    assert first.success is True and second.success is True

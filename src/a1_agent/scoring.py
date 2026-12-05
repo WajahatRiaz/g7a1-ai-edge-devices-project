@@ -10,7 +10,10 @@ Two kinds of score are produced for every session:
   BFCL's ``multi_turn_checker`` reports. Unlike that function we keep going
   after the first failure, so per-turn numbers are available for every turn.
   Turns after a failure are judged on the model's own (possibly diverged)
-  state, so they can fail because of an earlier mistake.
+  state, so they can fail because of an earlier mistake. A turn whose ground
+  truth is empty is skipped, as BFCL's checker does; if the model called a
+  tool there anyway it is flagged as ``irrelevance_violation`` but does not
+  change ``session_success``.
 
 * Call match (state independent). Each turn's calls are compared with the
   ground-truth calls for that turn by tool name and by name plus arguments.
@@ -23,12 +26,10 @@ logs written after the harness started recording ``tool_calls`` per request.
 from __future__ import annotations
 
 import ast
-import re
 import uuid
 from collections import Counter
 from typing import Any
 
-from bfcl_eval.eval_checker.multi_turn_eval import multi_turn_utils
 from bfcl_eval.eval_checker.multi_turn_eval.multi_turn_checker import (
     response_checker,
     state_checker,
@@ -38,7 +39,7 @@ from bfcl_eval.eval_checker.multi_turn_eval.multi_turn_utils import (
     is_empty_execute_response,
 )
 
-from a1_agent.backends import format_python_call
+from a1_agent.backends import drop_cached_instances, format_python_call
 
 
 def decode_turns(
@@ -95,7 +96,7 @@ def _literal(node: ast.AST) -> Any:
 def _canonical(value: Any) -> Any:
     """Make a value hashable and compare ints and equal floats alike."""
     if isinstance(value, bool):
-        return value
+        return ("bool", value)  # keep True apart from 1
     if isinstance(value, (int, float)):
         return float(value)
     if isinstance(value, dict):
@@ -103,6 +104,18 @@ def _canonical(value: Any) -> Any:
     if isinstance(value, (list, tuple)):
         return tuple(_canonical(v) for v in value)
     return value
+
+
+def _parse_or_raw(call: str) -> tuple[str, dict[str, Any]]:
+    """Parse a call, or keep the raw text when it is not valid Python.
+
+    A model can name a tool that is not a Python identifier (get-watchlist),
+    which BFCL just records as an execution error. It must not stop scoring.
+    """
+    try:
+        return parse_call_string(call)
+    except (SyntaxError, ValueError):
+        return call, {}
 
 
 def _call_key(name: str, args: dict[str, Any]) -> tuple[str, Any]:
@@ -113,8 +126,8 @@ def match_calls(
     model_calls: list[str], ground_truth_calls: list[str]
 ) -> dict[str, Any]:
     """Compare one turn's calls with the ground truth, ignoring order."""
-    model_parsed = [parse_call_string(c) for c in model_calls]
-    gt_parsed = [parse_call_string(c) for c in ground_truth_calls]
+    model_parsed = [_parse_or_raw(c) for c in model_calls]
+    gt_parsed = [_parse_or_raw(c) for c in ground_truth_calls]
 
     model_names = Counter(name for name, _ in model_parsed)
     gt_names = Counter(name for name, _ in gt_parsed)
@@ -136,13 +149,6 @@ def match_calls(
 def _short(value: Any, limit: int = 300) -> Any:
     text = repr(value)
     return value if len(text) <= limit else text[:limit] + "..."
-
-
-def _drop_instances(prefix: str) -> None:
-    pattern = re.sub(r"[-./:]", "_", prefix)
-    namespace = vars(multi_turn_utils)
-    for key in [k for k in namespace if k.startswith(pattern)]:
-        del namespace[key]
 
 
 def score_session(
@@ -214,12 +220,15 @@ def score_session(
             }
 
             if not gt_calls:
-                # BFCL scores these turns with its irrelevance checker.
+                # BFCL's multi_turn_checker skips these turns. Note a call
+                # here as a diagnostic, without counting the turn either way.
                 record.update(
-                    ok=not model_calls,
+                    ok=None,
+                    skipped=True,
+                    irrelevance_violation=bool(model_calls),
                     state_ok=None,
                     response_ok=None,
-                    error_type=None if not model_calls else "irrelevance",
+                    error_type=None,
                 )
                 turns.append(record)
                 continue
@@ -257,14 +266,18 @@ def score_session(
             )
             turns.append(record)
     finally:
-        _drop_instances(prefix)
+        drop_cached_instances(model_name)
+        drop_cached_instances(gt_name)
 
-    n_turns = len(turns)
-    n_ok = sum(1 for t in turns if t["ok"])
-    first_fail = next((t["turn"] for t in turns if not t["ok"]), None)
+    judged = [t for t in turns if t["ok"] is not None]
+    n_turns = len(judged)
+    n_ok = sum(1 for t in judged if t["ok"])
+    first_fail = next((t["turn"] for t in judged if not t["ok"]), None)
 
-    def rate(key: str) -> float:
-        return sum(1 for t in turns if t["call_match"][key]) / n_turns
+    def rate(key: str) -> float | None:
+        if not judged:
+            return None
+        return sum(1 for t in judged if t["call_match"][key]) / n_turns
 
     return {
         "scored": True,
@@ -273,7 +286,10 @@ def score_session(
         "first_failed_turn": first_fail,
         "turns_ok": n_ok,
         "turns_total": n_turns,
-        "per_turn_accuracy": n_ok / n_turns,
+        "per_turn_accuracy": n_ok / n_turns if n_turns else None,
+        "irrelevance_violations": sum(
+            1 for t in turns if t.get("irrelevance_violation")
+        ),
         "call_match_rates": {
             "names_exact": rate("names_exact"),
             "names_cover": rate("names_cover"),

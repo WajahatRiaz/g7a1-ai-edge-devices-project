@@ -105,14 +105,17 @@ def test_ground_truth_scores_perfect(long_context):
     assert scores["call_match_rates"]["args_exact"] == 1.0
 
 
-def test_every_test_task_ground_truth_passes():
+@pytest.mark.parametrize("long_context", [False, True])
+def test_every_test_task_ground_truth_passes(long_context):
     with open(ROOT / "data/tasks/test.jsonl", encoding="utf-8") as f:
         tasks = [json.loads(line) for line in f if line.strip()]
     scored = 0
     for task in tasks:
         if not task.get("ground_truth"):
             continue
-        scores = score_session(task, ground_truth_as_decoded(task), long_context=False)
+        scores = score_session(
+            task, ground_truth_as_decoded(task), long_context=long_context
+        )
         assert scores["session_success"], (task["id"], scores["turns"])
         scored += 1
     assert scored == 10
@@ -185,3 +188,46 @@ def test_task_without_ground_truth_is_not_scored():
     task = copy.deepcopy(load_task(TASK_118))
     task["ground_truth"] = []
     assert score_session(task, [], long_context=False)["scored"] is False
+
+
+# --- review fixes -------------------------------------------------------------
+
+
+def test_invalid_tool_name_does_not_stop_scoring():
+    """BFCL records a hallucinated name as an execution error and moves on."""
+    task = load_task(TASK_118)
+    decoded = ground_truth_as_decoded(task)
+    decoded[0] = [["get-watchlist()", "get watchlist()"], ["get_watchlist()"]]
+    scores = score_session(task, decoded, long_context=False)
+    assert scores["scored"] is True
+    assert scores["session_success"] is True
+    assert len(scores["turns"][0]["call_match"]["extra_calls"]) == 2
+
+
+def test_keyword_argument_name_is_safe():
+    call = format_python_call("get_stock_info", {"from": "AAPL", "a-b": 1, "symbol": "X"})
+    assert call == "get_stock_info(symbol='X', **{'from': 'AAPL', 'a-b': 1})"
+    compile(call, "<call>", "eval")
+    task = load_task(TASK_118)
+    decoded = ground_truth_as_decoded(task)
+    decoded[0] = [["get_watchlist()", call]]
+    # Runs as an execution error inside BFCL, not as a crash.
+    assert score_session(task, decoded, long_context=False)["session_success"] is True
+
+
+def test_empty_ground_truth_turn_is_skipped_like_bfcl():
+    task = copy.deepcopy(load_task(TASK_118))
+    task["ground_truth"][1] = []  # pretend turn 1 should have no call
+    decoded = ground_truth_as_decoded(task)
+    decoded[1] = [["get_watchlist()"]]  # read-only call anyway
+    scores = score_session(task, decoded, long_context=False)
+    assert scores["session_success"] is True
+    assert scores["turns_total"] == 4
+    assert scores["turns"][1]["skipped"] is True
+    assert scores["irrelevance_violations"] == 1
+
+
+def test_true_does_not_match_one():
+    gt = ["f(x=1)"]
+    assert match_calls(["f(x=True)"], gt)["args_exact"] is False
+    assert match_calls(["f(x=1.0)"], gt)["args_exact"] is True

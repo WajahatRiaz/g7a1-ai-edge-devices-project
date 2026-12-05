@@ -100,7 +100,6 @@ class AgentHarness:
         runtime = ToolRuntime(
             task.get("initial_config") or {},
             task["involved_classes"],
-            model_name="local",
             test_entry_id=task_id,
             long_context=self.long_context,
         )
@@ -256,6 +255,9 @@ class AgentHarness:
                 error=str(exc),
                 long_context=self.long_context,
             )
+        finally:
+            # A rerun of the same task must start from the initial state.
+            runtime.close()
 
     def _score(
         self, task: dict[str, Any], turns: list[TurnMetrics]

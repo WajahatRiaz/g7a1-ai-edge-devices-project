@@ -538,6 +538,10 @@ The harness now scores every BFCL task against its ground truth with BFCL's own 
 - **Per-turn accuracy**: the same two checks for each turn, without stopping at the first failure. A turn after a failure is judged on the model's own state, so it can fail because of the earlier mistake; `first_failed_turn` shows where things first went wrong.
 - **Call match** (no execution): per turn, do the tool names, and the names plus arguments, match the ground truth (order ignored)? This points at the exact missing or extra call.
 
+A turn whose ground truth is empty is skipped, as BFCL's checker does; a call made there is counted as an `irrelevance_violation` only.
+
+Scoring replays the backends in the mode the session ran in (`long_context` in the log). `run_harness.py` defaults to `--no-long-context`, while BFCL always scores these tasks in long-context mode, so numbers from default runs are not comparable with BFCL leaderboard numbers.
+
 Accuracy does not depend on the machine, only on the GGUF and settings, so it can be measured on a laptop with the same model file while speed, energy and temperature stay on the Pi.
 
 Each session log now also keeps, per request, the parsed `tool_calls` with arguments and `tokens_cached` (llama-server's `timings.cache_n`). `tokens_reprocessed` now comes from `timings.prompt_n` (tokens actually evaluated) instead of the full prompt length. The log also records `long_context`, because scoring must replay the backends in the same mode the session ran in.
