@@ -298,3 +298,66 @@ def score_session(
         },
         "turns": turns,
     }
+
+
+def _same_value(actual: Any, expected: Any) -> bool:
+    """Compare an argument with an expected value; numbers within 1e-6."""
+    if isinstance(expected, bool) or isinstance(actual, bool):
+        return actual is expected
+    if isinstance(expected, (int, float)):
+        try:
+            return abs(float(actual) - float(expected)) < 1e-6
+        except (TypeError, ValueError):
+            return False
+    return actual == expected
+
+
+def check_early_detail_used(
+    check: dict[str, Any],
+    turn_records: list[dict[str, Any]],
+    trading_bot: Any | None,
+) -> dict[str, Any]:
+    """Did the model reuse a value it only saw early in the session?
+
+    ``check`` is an ``early_detail_used`` success_check. In the user turn
+    ``final_turn`` the model must make ``required_call`` with the expected
+    arguments, must not call any of ``forbidden_calls`` (that would mean it
+    looked the value up again instead of remembering it), and the backend
+    must end with an order matching ``order_matches``.
+    """
+    final_turn = int(check["final_turn"])
+    calls = [
+        call
+        for record in turn_records
+        if int(record.get("turn_index", -1)) == final_turn
+        for call in record.get("tool_calls") or []
+    ]
+    required = check["required_call"]
+    used_value = any(
+        call.get("name") == required["name"]
+        and all(
+            _same_value((call.get("arguments") or {}).get(key), value)
+            for key, value in required["args"].items()
+        )
+        for call in calls
+    )
+    looked_up_again = sorted(
+        {call.get("name") for call in calls if call.get("name") in check.get("forbidden_calls", [])}
+    )
+    state_ok = True
+    wanted = check.get("order_matches")
+    if wanted:
+        orders = getattr(trading_bot, "orders", {}) or {}
+        state_ok = any(
+            isinstance(order, dict)
+            and all(_same_value(order.get(k), v) for k, v in wanted.items())
+            for order in orders.values()
+        )
+    passed = used_value and not looked_up_again and state_ok
+    return {
+        "passed": passed,
+        "used_early_value": used_value,
+        "looked_up_again": looked_up_again,
+        "state_ok": state_ok,
+        "final_turn_calls": [call.get("name") for call in calls],
+    }

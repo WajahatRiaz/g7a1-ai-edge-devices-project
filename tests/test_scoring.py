@@ -118,7 +118,7 @@ def test_every_test_task_ground_truth_passes(long_context):
         )
         assert scores["session_success"], (task["id"], scores["turns"])
         scored += 1
-    assert scored == 10
+    assert scored == 12  # 10 BFCL tasks + 2 early-detail tasks
 
 
 def test_skipping_price_check_fails_that_turn():

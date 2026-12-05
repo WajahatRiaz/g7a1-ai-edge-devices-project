@@ -179,7 +179,14 @@ Qwen3 tokenizes digits separately, so the uncapped TradingBot filler is much lon
 **BFCL source:** `BFCL_v4_multi_turn_long_context.json`, keeping tasks where  
 `involved_classes ⊆ {TradingBot, MessageAPI}` and TradingBot is present.
 
-**Extras:** five project tasks in `data/tasks/long_extra.jsonl`. At least two need a detail planted early in the session.
+**Extras:** five project tasks in `data/tasks/long_extra.jsonl`, written by `scripts/prepare_tasks.py`. Two of them, in the test split, need a detail planted early in the session:
+
+| Task | Turn 1 (the detail) | Turns 2–3 (bury it) | Last turn (use it) |
+|---|---|---|---|
+| `long_extra_01_early_price` | Look up the NVDA price (220.34 comes back in the tool result) | transaction history, Technology stocks, watchlist, order history | Buy 10 NVDA "at the price you told me at the start", without looking it up again |
+| `long_extra_02_early_order_id` | Buy 5 AAPL (order id 12446 comes back in the tool result) | transaction history, Technology stocks, watchlist, account info | Cancel "the order you placed at the start", without checking order history |
+
+The user never types the value, and it does not appear in any later tool result (checked by `tests/test_early_detail.py` in both long-context modes). The `early_detail_used` check passes only if the last turn makes the right call with the remembered value, does not look the value up again (`get_stock_info`, `get_order_history`, `get_order_details`), and the account ends with the matching order. Its reasons are saved as `success_check_detail` in the session log. Both tasks also carry ground truth, so they get per-turn accuracy too. These replace the earlier `long_extra_01_binding_card` and `long_extra_02_early_order`, whose checks passed no matter what the model did: the value was already in the starting state, and one prompt typed it for the model.
 
 | Split | Path |
 |---|---|
