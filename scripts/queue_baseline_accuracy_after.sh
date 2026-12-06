@@ -10,10 +10,22 @@ MATCH="configs/experiments/q8_prompt_cache.yaml"
 
 echo "=== Queued: full 12-task baseline accuracy (after ${MATCH}) ==="
 
-while pgrep -f "week2_run_experiment.sh ${MATCH}" >/dev/null \
-  || pgrep -f "run_baseline.sh --config ${MATCH}" >/dev/null \
-  || pgrep -f "run_harness.sh --config ${MATCH}" >/dev/null \
-  || pgrep -f "characterize_baseline.py --config.*q8_prompt_cache" >/dev/null; do
+presentation_running() {
+  pgrep -af "run_baseline.sh --config ${MATCH}" 2>/dev/null | grep -qv '^$' && return 0
+  pgrep -af "run_harness.sh --config ${MATCH}" 2>/dev/null | grep -qv '^$' && return 0
+  pgrep -af "characterize_baseline.py --config.*q8_prompt_cache" 2>/dev/null | grep -qv '^$' && return 0
+  # week2_run_experiment only while its bash child is alive (ignore stale tmux parent lines)
+  local p
+  for p in $(pgrep -f "week2_run_experiment.sh ${MATCH}" 2>/dev/null || true); do
+    local cmd
+    cmd="$(ps -p "${p}" -o comm= 2>/dev/null || true)"
+    [[ "${cmd}" == *tmux* ]] && continue
+    return 0
+  done
+  return 1
+}
+
+while presentation_running; do
   echo "$(date -Is) waiting for presentation (q8_prompt_cache) job..."
   sleep 120
 done

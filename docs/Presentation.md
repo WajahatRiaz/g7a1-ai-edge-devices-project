@@ -4,7 +4,7 @@ AI624 · AI on Edge Devices · Fall 2026
 Track A — Project A1 · 8 GB Raspberry Pi 5
 
 Wajahat Riaz  
-2 Dec 2026
+6 Dec 2026
 
 Live charts: [wajahatriaz.github.io/g7a1-ai-edge-devices-project](https://wajahatriaz.github.io/g7a1-ai-edge-devices-project/)  
 How to run it: [README.md](../README.md)  
@@ -15,7 +15,8 @@ This is the talk, written for someone who has not seen the project. It has three
 **Measured on the Pi and on the dashboard:**
 
 - **Week 1 (baseline):** Nov 2026 — held-out harness + characterization sweep (BF16, `cache_prompt: false`).
-- **Week 2 (optimizations):** 30 Nov – 2 Dec 2026 — four one-knob experiments: prompt cache, FP16 weights, Q8 weights, KV cache q8_0. Each stack has a held-out session and a 512 / 2048 / 4096 sweep (eight new archives under `results/baseline/history/`).
+- **Week 2 (optimizations):** 30 Nov – 2 Dec 2026 — four one-knob experiments plus **recommended combined stack** (Q8 weights + `cache_prompt: true`). Ten Week-2-related archives on the dashboard (through `2026-12-02T12-37-57Z`).
+- **Full 12-task accuracy (baseline BF16):** started **6 Dec 2026** on the Pi (`run_test_accuracy.sh`); in progress — not on the dashboard until the harness finishes and export runs.
 
 ---
 
@@ -494,6 +495,7 @@ Week 2 followed the handout: **one knob at a time**, same exam task (`multi_turn
 | **FP16 weights** | `fp16_weights.yaml` | `2026-12-01T05-44-58Z` | **1.4 h** | 6/6 | `2026-12-01T07-07-46Z` | **Keep** |
 | **Q8 weights** | `weight_q8_0.yaml` | `2026-12-01T13-57-18Z` | **1.0 h** | 6/6 | `2026-12-01T14-59-32Z` | **Keep** |
 | **KV cache q8_0** (BF16 weights) | `kv_q8_0.yaml` | `2026-12-01T19-15-19Z` | **12.7 h** | 4/4 | `2026-12-02T07-54-34Z` | **Discard** (for stateless multi-turn) |
+| **Q8 + prompt cache** (combined) | `q8_prompt_cache.yaml` | `2026-12-02T12-07-02Z` | **~31 min** | 5/5 | `2026-12-02T12-37-57Z` | **Keep — primary serving candidate** |
 
 **How to read call validity:** schema and required arguments for each tool call the model emitted. **Session success** (`success` in BFCL) is often `null` on long-context tasks here; we still report validity counts. The KV held-out run completed **4/4** valid calls in **9 turns** (fewer turns than other stacks); treat it as weak evidence until a full functional check.
 
@@ -506,8 +508,9 @@ Week 2 followed the handout: **one knob at a time**, same exam task (`multi_turn
 | FP16 stateless | ~234,000 | ~107,000 |
 | Q8 stateless | ~218,000 | ~108,000 |
 | KV q8_0 + BF16 stateless | ~4,527,000 | ~163,000 |
+| **Q8 + prompt cache** | (see dashboard held-out run) | (see dashboard) |
 
-Prompt caching removes almost all of the multi-turn **prefill** cost on later turns. FP16 and Q8 shrink both prefill and decode while keeping the stateless client.
+Prompt caching removes almost all of the multi-turn **prefill** cost on later turns. FP16 and Q8 shrink both prefill and decode while keeping the stateless client. **Combining Q8 with prompt cache** cuts the same held-out session from **12.6 h** (baseline) to **~31 min** with **5/5** call validity — the strongest Week 2 result.
 
 #### Characterization sweeps (512 / 2048 / 4096, tok/s)
 
@@ -520,8 +523,9 @@ Decode at 4096 tokens:
 | FP16 | 28.43 | 1.84 |
 | Q8 | 32.25 | 2.55 |
 | KV q8_0 (weights still BF16) | 1.37 | 0.99 |
+| **Q8 + prompt cache** | **~27.3** | **~2.4** |
 
-KV quantization **helps decode on dummy sweeps** but does **not** shorten the stateless harness session, because each turn still resends the full chat and the client keeps `cache_prompt: false`.
+KV quantization **helps decode on dummy sweeps** but does **not** shorten the stateless harness session, because each turn still resends the full chat and the client keeps `cache_prompt: false`. The **combined Q8 + cache** stack still wins on **session wall time** (~31 min held-out); the sweep is a short synthetic load, not the multi-turn harness.
 
 #### Device notes (held-out)
 
@@ -532,6 +536,15 @@ KV quantization **helps decode on dummy sweeps** but does **not** shorten the st
 | FP16 | ~5.7 GiB | ~37 kJ | 83.4 °C | soft temp limit once |
 | Q8 | ~5.6 GiB | ~30 kJ | 76.8 °C | none |
 | KV q8_0 | ~5.2 GiB | ~313 kJ | 74.1 °C | none |
+| **Q8 + prompt cache** | **~5.0 GiB** | **~11 kJ** | 67.5 °C | none |
+
+#### Key findings (for the 6 Dec talk)
+
+1. **Biggest win:** `cache_prompt: true` on BF16 (**12.6 h → 2.0 h** on the held-out task).
+2. **Weight format:** FP16 and Q8 further cut session time to **~1.4 h** and **~1.0 h** (stateless).
+3. **Best measured stack:** **Q8 + prompt cache** — **~31 min**, **5/5** validity, **~11 kJ** vs **~311 kJ** on baseline held-out.
+4. **KV q8_0 alone:** Lower RSS and better sweep decode, but **no** session-time win with a stateless client; **discard** as a lone knob (retest with cache is still on the pending runbook).
+5. **Accuracy:** One-task timings are strong; **full 12-task** baseline scoring started **6 Dec 2026** (report when complete).
 
 #### Lineage (kept vs discarded)
 
@@ -542,11 +555,11 @@ flowchart TD
   B --> F[FP16 weights<br/>1.4 h — KEEP]
   B --> Q[Q8 weights<br/>1.0 h — KEEP]
   B --> K[KV q8_0 only<br/>12.7 h — DISCARD alone]
-  P --> N[Final stack candidates:<br/>prompt cache + Q8 or FP16]
-  Q --> N
+  Q --> QC[Q8 + prompt cache<br/>~31 min — KEEP primary]
+  P --> QC
 ```
 
-**Recommended serving stack for further work:** **Q8 (or FP16) weights + `cache_prompt: true`** — not measured as a single combined YAML yet; that is a sensible next experiment before the final milestone.
+**Recommended serving stack:** **`configs/experiments/q8_prompt_cache.yaml`** (measured `2026-12-02T12-07-02Z` / `12-37-57Z`). Next: **12-task accuracy** on baseline (in progress) and on this stack when the baseline run finishes.
 
 #### Versus the Week 2 handout
 
@@ -556,11 +569,12 @@ flowchart TD
 | Smaller / faster weight copies | **Done** — FP16 and Q8 measured |
 | KV-cache quantization | **Done** — q8_0 measured; **rejected** for our stateless harness until combined with prompt cache |
 | Same exam, one knob, report metrics | **Done** — dashboard + archives |
-| Full **12-task** accuracy on each stack | **Queued** — `./scripts/run_test_accuracy.sh --config …` (see runbook) |
+| Full **12-task** accuracy on each stack | **Baseline in progress** (6 Dec); best stack after |
 | **imatrix** + second quant tier (e.g. Q4) | **Queued** — `./scripts/phase_a2_quant_extras.sh` + `q4_k_m*.yaml` |
 | Early-fact long task specifically for KV | **Queued** — `early_fact_kv_q8.yaml` |
 | Thinking on vs off per stack | **Queued** — `thinking_off_q8_cache.yaml` |
-| Combined **Q8 + prompt cache** | **Queued** — `q8_prompt_cache.yaml` |
+| Combined **Q8 + prompt cache** | **Done** — `2026-12-02T12-07-02Z` / `12-37-57Z` |
+| Full **12-task** accuracy (baseline) | **In progress** — started `2026-12-06T07-13-58Z` archive (open) |
 | KV q8 **with** prompt cache | **Queued** — `kv_q8_prompt_cache.yaml` |
 | **long_extra** 16k–32k session | **Queued** — `long_extra_q8_cache.yaml` |
 
@@ -642,8 +656,10 @@ Then export: `./scripts/run_baseline.sh --only export` (with `git_push: true` in
 | FP16 weights measured | **Done** — `2026-12-01T05-44-58Z` / `07-07-46Z`, **keep** |
 | Q8 weights measured | **Done** — `2026-12-01T13-57-18Z` / `14-59-32Z`, **keep** |
 | KV q8_0 measured | **Done** — `2026-12-01T19-15-19Z` / `2026-12-02T07-54-34Z`, **discard alone** |
-| Dashboard + device traces | **Done** — compare by model / weights / `cache_prompt` / KV |
-| Presentation narrative | **This section** — deliver on 6 Dec |
+| Q8 + prompt cache (combined) | **Done** — `2026-12-02T12-07-02Z` / `12-37-57Z`, **primary candidate** |
+| Dashboard + device traces | **Done** — 12 runs live on GitHub Pages (through 2 Dec export) |
+| Full 12-task baseline accuracy | **Running** since 6 Dec 2026 |
+| Presentation narrative | **This section** — deliver 6 Dec 2026 |
 
 **How we ran it:** `./scripts/week2_phase_a.sh`, then `./scripts/week2_b1_prompt_cache.sh` through `week2_b4_kv_q8_0.sh` (or the same steps manually). Artifacts: `models/qwen3-1.7b-f16.gguf`, `models/qwen3-1.7b-q8_0.gguf`.
 
@@ -680,8 +696,8 @@ Then export: `./scripts/run_baseline.sh --only export` (with `git_push: true` in
 - [x] Q8 weights — held-out + sweep
 - [x] KV cache q8_0 — held-out + sweep (discarded as a lone knob; see lineage above)
 - [x] Kept vs discarded summary for the talk
-- [ ] Combined stack (`configs/experiments/q8_prompt_cache.yaml`) — **run on Pi**
-- [ ] Full **12-task** accuracy on baseline (`run_test_accuracy.sh --config configs/baseline.yaml`)
+- [x] Combined stack (`configs/experiments/q8_prompt_cache.yaml`) — measured Dec 2026
+- [ ] Full **12-task** accuracy on baseline — **in progress** (Dec 2026)
 - [ ] Full **12-task** accuracy on Q8 + cache
 - [ ] imatrix + Q4_K_M (`phase_a2_quant_extras.sh`, then `q4_k_m.yaml` / `q4_k_m_imatrix.yaml`)
 - [ ] KV q8 + prompt cache, early-fact KV task, `long_extra` session, thinking-off stack — see PENDING_RUNBOOK
