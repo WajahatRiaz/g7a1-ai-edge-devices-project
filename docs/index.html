@@ -255,6 +255,7 @@
   <script>
     const TABS = [
       ["overview", "Overview"],
+      ["roofline", "Roofline"],
       ["held_out", "Held-out"],
       ["sweep", "Sweep"],
     ];
@@ -467,7 +468,7 @@
           <th class="num">Achieved</th><th class="num">Compute</th>
           <th class="num">% mem roof</th><th class="num">% compute roof</th>
         </tr></thead><tbody>${row("Prefill", pre)}${row("Decode", dec)}</tbody></table>
-        <p class="note">Source: ${esc(rf.source || "—")} at ${esc(ctx)}. Model: 2·params FLOPs/token, weight + KV bytes (${num((assume.kv_bytes_per_token || 0) / 1024, 0)} KiB/token × context for decode). Pi 5 planning roofs: ${esc(String(bw))} GB/s bandwidth, ${esc(String(gf))} GFLOP/s compute (<code>configs/roofline.yaml</code>). Combined plot for every experiment: <strong>Overview</strong> tab → Roofline.</p>
+        <p class="note">Source: ${esc(rf.source || "—")} at ${esc(ctx)}. Model: 2·params FLOPs/token, weight + KV bytes (${num((assume.kv_bytes_per_token || 0) / 1024, 0)} KiB/token × context for decode). Pi 5 planning roofs: ${esc(String(bw))} GB/s bandwidth, ${esc(String(gf))} GFLOP/s compute (<code>configs/roofline.yaml</code>). Combined plot: <strong>Roofline</strong> tab (also on Overview).</p>
       </div>`;
     }
 
@@ -595,6 +596,40 @@
           <div class="legend"><span>◯ prefill</span><span>◆ decode</span><span><i class="swatch" style="background:${CHART.decode}"></i>memory roof (${num(peakBw, 1)} GB/s)</span><span><i class="swatch" style="background:${CHART.prefill}"></i>compute roof (${num(peakCompute, 0)} GFLOP/s)</span></div>
           <p class="note">Points use characterization at ~4096 prompt tokens (<code>configs/roofline.yaml</code>). Ridge at AI ≈ ${num(ridgeAi, 2)} FLOP/byte. Left of the ridge → memory-bound region; shapes show prefill (circle) vs decode (diamond). Hover a point for the stack and binding label.</p>
         </figure></section>`;
+    }
+
+    function rooflineTab(data) {
+      const plot = rooflineCombinedPlot(data);
+      const runs = (data && data.runs) || [];
+      const baseline = (data && data.baseline) || {};
+      const stacks = latestSweepPerStack(runs);
+      const body = stacks.flatMap((run) => {
+        const rf = rooflineOf(run);
+        const label = experimentLabel(run, baseline);
+        return ["prefill", "decode"].map((phase) => {
+          const row = rf && rf[phase];
+          if (!row) return "";
+          return `<tr>
+            <td>${esc(label)}</td>
+            <td>${esc(phase)}</td>
+            <td><strong>${esc(bindingTitle(row.binding))}</strong></td>
+            <td class="num">${toks(row.tok_s)}</td>
+            <td class="num">${num(row.arithmetic_intensity, 2)}</td>
+            <td class="num">${num(row.achieved_gflops, 1)}</td>
+            <td class="num">${num(row.achieved_gbps, 1)}</td>
+          </tr>`;
+        }).join("");
+      }).join("");
+      const table = body
+        ? `<section class="panel"><h2>Experiment points (sweep)</h2>
+          <table><thead><tr>
+            <th>Experiment</th><th>Phase</th><th>Binding</th>
+            <th class="num">tok/s</th><th class="num">AI (F/B)</th>
+            <th class="num">GFLOP/s</th><th class="num">GB/s</th>
+          </tr></thead><tbody>${body}</tbody></table>
+          <p class="note">Latest characterization sweep per stack; same points as the plot above.</p></section>`
+        : "";
+      return plot + table;
     }
 
     function stackChips(stack) {
@@ -1164,7 +1199,7 @@
       return lineChart([{ name: "Median prefill", color: CHART.prefill, points }], "Median prefill", "Same benchmark on later dates. Lower is better.");
     }
 
-    function overview(runs, prior) {
+    function overview(runs, prior, data) {
       const hero = headlineStats(runs, prior);
       const chart = latencyTrend(runs);
       const rows = [...runs].sort(byDate).reverse().map((run) => {
@@ -1189,7 +1224,7 @@
         </tr>`;
       }).join("");
       return `${hero}
-        ${rooflineCombinedPlot(window.__data)}
+        ${rooflineCombinedPlot(data)}
         ${chart ? `<section class="panel"><h2>Prefill over time</h2>${chart}</section>` : ""}
         <section class="panel"><h2>Every recorded run</h2>
           <table><thead><tr><th>Date</th><th>Tab</th><th>Model</th><th>Weights</th><th class="num">Context</th><th class="num">Threads</th><th>cache_prompt</th><th class="num">Calls</th><th class="num">Prefill</th><th class="num">Decode</th><th>Decode roof</th><th class="num">Energy</th><th class="num">Temp max</th></tr></thead><tbody>${rows}</tbody></table>
@@ -1263,7 +1298,8 @@
       const prior = previousOf(runs);
       let body;
       if (!runs.length) body = steps();
-      else if (state.tab === "overview") body = overview(runs, prior) + steps();
+      else if (state.tab === "roofline") body = rooflineTab(data) + steps();
+      else if (state.tab === "overview") body = overview(runs, prior, data) + steps();
       else body = detail(runs.filter((run) => run.kind === state.tab), state.tab, baseline, prior);
       $("main").innerHTML = `${tabs()}${body}<footer>Each run is kept. Export merges <code>results/baseline/history/</code> into <code>docs/data/dashboard.json</code>.</footer>`;
     }
