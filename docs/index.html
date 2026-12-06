@@ -414,8 +414,8 @@
     const DEFAULT_ROOFLINE = {
       model_params: 1700000000,
       kv_bytes_per_token: 114688,
-      peak_bandwidth_gbps: 12.8,
-      peak_compute_gflops: 40,
+      peak_bandwidth_gbps: 17.1,
+      peak_compute_gflops: 76.8,
       weight_gib: { BF16: 3.8, FP16: 3.8, Q8_0: 2.1, Q4_K_M: 1.1, Q4: 1.1, unknown: 3.8 },
       kv_quant_factor: { q8_0: 0.5, default: 1.0 },
     };
@@ -450,11 +450,13 @@
         : weightBytes + kvB * kvScale * contextTokens;
       const flopsPerToken = 2 * modelParams;
       const achievedGbps = (bytesPerToken * tokS) / 1e9;
-      const achievedGflops = (flopsPerToken * tokS) / 1e9;
+      const modeledGflops = (flopsPerToken * tokS) / 1e9;
       const ai = flopsPerToken / bytesPerToken;
       const ridgeAi = peakCompute / peakBw;
+      const envelopeGflops = Math.min(peakCompute, peakBw * ai);
+      const achievedGflops = Math.min(modeledGflops, envelopeGflops);
       let binding = ai >= ridgeAi ? "compute" : "memory";
-      const utilCompute = achievedGflops / peakCompute;
+      const utilCompute = modeledGflops / peakCompute;
       const utilMemory = achievedGbps / peakBw;
       if (utilCompute > utilMemory * 1.05) binding = "compute";
       else if (utilMemory > utilCompute * 1.05) binding = "memory";
@@ -465,6 +467,8 @@
         bytes_per_token: Math.round(bytesPerToken),
         arithmetic_intensity: Math.round(ai * 1000) / 1000,
         achieved_gbps: Math.round(achievedGbps * 100) / 100,
+        modeled_gflops: Math.round(modeledGflops * 100) / 100,
+        roof_envelope_gflops: Math.round(envelopeGflops * 100) / 100,
         achieved_gflops: Math.round(achievedGflops * 100) / 100,
         utilization_vs_roof: {
           memory: Math.round(utilMemory * 1000) / 1000,
@@ -656,9 +660,10 @@
       const runs = (data && data.runs) || [];
       const baseline = (data && data.baseline) || {};
       const constants = rooflineConstants(data);
-      const peakBw = Number(constants.peak_bandwidth_gbps) || 12.8;
-      const peakCompute = Number(constants.peak_compute_gflops) || 40;
+      const peakBw = Number(constants.peak_bandwidth_gbps) || 17.1;
+      const peakCompute = Number(constants.peak_compute_gflops) || 76.8;
       const ridgeAi = peakCompute / peakBw;
+      const roofEnvelope = (ai) => Math.min(peakCompute, peakBw * ai);
       const stacks = latestSweepPerStack(runs, data);
       const palette = ["#1f2937", "#3a843f", "#c2410c", "#2563eb", "#7c3aed", "#0d9488", "#be123c"];
       const points = [];
@@ -668,10 +673,15 @@
         const label = experimentLabel(run, baseline);
         ["prefill", "decode"].forEach((phase) => {
           const row = rf && rf[phase];
-          if (!row || row.arithmetic_intensity == null || row.achieved_gflops == null) return;
+          if (!row || row.arithmetic_intensity == null) return;
+          const ai = row.arithmetic_intensity;
+          const modeled = row.modeled_gflops != null ? row.modeled_gflops : row.achieved_gflops;
+          if (modeled == null) return;
+          const y = Math.min(modeled, roofEnvelope(ai));
           points.push({
-            x: row.arithmetic_intensity,
-            y: row.achieved_gflops,
+            x: ai,
+            y,
+            modeled,
             phase,
             label,
             color,
@@ -692,17 +702,20 @@
       const plotW = width - padL - padR;
       const plotH = height - padT - padB;
       const xMax = Math.max(ridgeAi * 1.35, ...points.map((p) => p.x)) * 1.08;
-      const yMax = Math.max(peakCompute * 1.08, ...points.map((p) => p.y)) * 1.05;
+      const yMax = peakCompute * 1.05;
       const xOf = (x) => padL + (x / xMax) * plotW;
       const yOf = (y) => padT + (1 - y / yMax) * plotH;
       const memX2 = Math.min(xMax, ridgeAi);
-      const memRoof = `M${xOf(0).toFixed(1)},${yOf(0).toFixed(1)} L${xOf(memX2).toFixed(1)},${yOf(peakBw * memX2).toFixed(1)}`;
+      const memRoof = `M${xOf(0).toFixed(1)},${yOf(0).toFixed(1)} L${xOf(memX2).toFixed(1)},${yOf(Math.min(peakCompute, peakBw * memX2)).toFixed(1)}`;
       const compRoof = `M${xOf(ridgeAi).toFixed(1)},${yOf(peakCompute).toFixed(1)} L${xOf(xMax).toFixed(1)},${yOf(peakCompute).toFixed(1)}`;
 
       const dots = points.map((p) => {
         const cx = xOf(p.x);
         const cy = yOf(p.y);
-        const title = `${p.label} · ${p.phase} · ${bindingTitle(p.binding)} · ${num(p.y, 1)} GFLOP/s @ AI ${num(p.x, 2)}`;
+        const clipped = p.modeled > p.y + 0.05;
+        const title = clipped
+          ? `${p.label} · ${p.phase} · ${bindingTitle(p.binding)} · AI ${num(p.x, 2)} · analytical ${num(p.modeled, 1)} GFLOP/s, shown at roof ${num(p.y, 1)} GFLOP/s`
+          : `${p.label} · ${p.phase} · ${bindingTitle(p.binding)} · ${num(p.y, 1)} GFLOP/s @ AI ${num(p.x, 2)}`;
         if (p.phase === "decode") {
           return `<polygon points="${cx},${(cy - 5).toFixed(1)} ${(cx + 5).toFixed(1)},${cy} ${cx},${(cy + 5).toFixed(1)} ${(cx - 5).toFixed(1)},${cy}" fill="${p.color}" stroke="#fff" stroke-width="1"><title>${esc(title)}</title></polygon>`;
         }
@@ -744,8 +757,8 @@
           </svg>
           <p class="figure-caption">One point per experiment sweep (latest per stack)</p>
           <div class="legend">${legend}</div>
-          <div class="legend"><span>◯ prefill</span><span>◆ decode</span><span><i class="swatch" style="background:${CHART.decode}"></i>memory roof (${num(peakBw, 1)} GB/s)</span><span><i class="swatch" style="background:${CHART.prefill}"></i>compute roof (${num(peakCompute, 0)} GFLOP/s)</span></div>
-          <p class="note">Points use characterization at ~4096 prompt tokens (<code>configs/roofline.yaml</code>). Ridge at AI ≈ ${num(ridgeAi, 2)} FLOP/byte. Left of the ridge → memory-bound region; shapes show prefill (circle) vs decode (diamond). Hover a point for the stack and binding label.</p>
+          <div class="legend"><span>◯ prefill</span><span>◆ decode</span><span><i class="swatch" style="background:${CHART.decode}"></i>memory roof (${num(peakBw, 1)} GB/s)</span><span><i class="swatch" style="background:${CHART.prefill}"></i>compute roof (${num(peakCompute, 1)} GFLOP/s)</span></div>
+          <p class="note">Pi 5 planning roofs from <code>configs/roofline.yaml</code> (BCM2712, LPDDR4X-4267 ~${num(peakBw, 1)} GB/s; 4× A76 @ 2.4 GHz ~${num(peakCompute, 1)} GFLOP/s FP32 peak). Points are sweep characterization at ~4096 tokens. Y is min(analytical GFLOP/s, roof envelope)—never above the curves. If the 2·params×tok/s model exceeds the roof, hover shows the raw estimate. Ridge AI ≈ ${num(ridgeAi, 2)} FLOP/byte.</p>
         </figure></section>`;
     }
 

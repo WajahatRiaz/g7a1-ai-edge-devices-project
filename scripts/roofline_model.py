@@ -113,11 +113,23 @@ def _phase_roofline(
         flops_per_token = 2.0 * model_params
 
     achieved_gbps = bytes_per_token * tok_s / 1e9
-    achieved_gflops = flops_per_token * tok_s / 1e9
+    modeled_gflops = flops_per_token * tok_s / 1e9
     arithmetic_intensity = flops_per_token / bytes_per_token if bytes_per_token else None
 
     ridge_ai = peak_compute_gflops / peak_bandwidth_gbps
-    util_compute = achieved_gflops / peak_compute_gflops if peak_compute_gflops else None
+    envelope_gflops = None
+    if arithmetic_intensity is not None:
+        envelope_gflops = min(
+            peak_compute_gflops,
+            peak_bandwidth_gbps * arithmetic_intensity,
+        )
+    achieved_gflops = (
+        min(modeled_gflops, envelope_gflops)
+        if envelope_gflops is not None
+        else modeled_gflops
+    )
+
+    util_compute = modeled_gflops / peak_compute_gflops if peak_compute_gflops else None
     util_memory = achieved_gbps / peak_bandwidth_gbps if peak_bandwidth_gbps else None
 
     # Below the ridge point on the roofline → memory-bound region.
@@ -138,6 +150,8 @@ def _phase_roofline(
         "bytes_per_token": round(bytes_per_token),
         "arithmetic_intensity": round(arithmetic_intensity, 3) if arithmetic_intensity else None,
         "achieved_gbps": round(achieved_gbps, 2),
+        "modeled_gflops": round(modeled_gflops, 2),
+        "roof_envelope_gflops": round(envelope_gflops, 2) if envelope_gflops is not None else None,
         "achieved_gflops": round(achieved_gflops, 2),
         "utilization_vs_roof": {
             "memory": round(util_memory, 3) if util_memory is not None else None,

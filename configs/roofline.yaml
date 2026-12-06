@@ -4,9 +4,18 @@
 model_params: 1700000000
 kv_bytes_per_token: 114688  # 112 KiB per token (project memory model)
 
-# Raspberry Pi 5 · 4× Cortex-A76 · LPDDR4X (planning roofs, not microbenchmarks)
-peak_bandwidth_gbps: 12.8
-peak_compute_gflops: 40.0
+# Raspberry Pi 5 Model B (BCM2712) — standard planning roofs (upper bounds, not STREAM/llama benches)
+# Memory: LPDDR4X-4267, theoretical peak ≈ 17.1 GB/s (Pi 5 product brief / dual 16-bit @ 4267 MT/s)
+# Compute: 4× Cortex-A76 @ 2.4 GHz, peak FP32 NEON FMA 8 FLOPs/cycle/core → 4×2.4×8 ≈ 76.8 GFLOP/s
+peak_bandwidth_gbps: 17.1
+peak_compute_gflops: 76.8
+pi5:
+  soc: BCM2712
+  cpu: "4× Cortex-A76 @ 2.4 GHz"
+  memory: LPDDR4X-4267
+  references:
+    - "https://www.raspberrypi.com/products/raspberry-pi-5/specifications/"
+    - "ARM Cortex-A76 FP32 peak (8 FLOPs/cycle/core, planning roof)"
 
 # GGUF weight tensor sizes on disk (GiB) — match README / measured artifacts
 weight_gib:
