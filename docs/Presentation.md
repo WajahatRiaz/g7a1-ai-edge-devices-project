@@ -561,6 +561,29 @@ flowchart TD
 
 **Recommended serving stack:** **`configs/experiments/q8_prompt_cache.yaml`** (measured `2026-12-02T12-07-02Z` / `12-37-57Z`). Next: **12-task accuracy** on baseline (in progress) and on this stack when the baseline run finishes.
 
+#### Commit `ffaad4e` (6 Dec 2026) — Q4 / imatrix vs the dashboard
+
+Git commit [`ffaad4e`](https://github.com/WajahatRiaz/g7a1-ai-edge-devices-project/commit/ffaad4ee912deb84080540ed8c922228ff37d899) (“Pushing data”) added **repository wiring only**, not new measurement JSON:
+
+| In `ffaad4e` | On the live dashboard / this talk |
+|---|---|
+| `configs/experiments/q4_k_m.yaml`, `q4_k_m_imatrix.yaml` | **No rows yet** — dashboard reads `results/baseline/history/<id>/meta.json` only |
+| `scripts/phase_a2_quant_extras.sh`, `build_imatrix.sh`, `run_manual_pending.sh` | Same — export runs after a finished history folder exists |
+| Presentation wording (“Queued” for Q4/imatrix) | Still **queued on the Pi** until artifacts + sessions exist |
+
+**Pi check (6 Dec):** under `models/` we have BF16, FP16, and Q8 GGUFs only — **no** `qwen3-1.7b-q4_k_m*.gguf` or `.imatrix.gguf`. **13** history folders (12 complete through Q8+cache, plus open baseline 12-task archive `2026-12-06T07-13-58Z` with no `meta.json` yet). Nothing with `improvement: weight_q4_k_m` or `weight_q4_k_m_imatrix` has been exported to `docs/data/dashboard.json`.
+
+**To get Q4 and imatrix on GitHub Pages** (after baseline 12-task accuracy finishes or you stop that server intentionally):
+
+```bash
+./scripts/phase_a2_quant_extras.sh
+./scripts/week2_run_experiment.sh configs/experiments/q4_k_m.yaml
+./scripts/week2_run_experiment.sh configs/experiments/q4_k_m_imatrix.yaml
+./scripts/run_baseline.sh --only export --git-push
+```
+
+Then add two rows to the summary table below (held-out wall time, validity, sweep tok/s, verdict vs Q8).
+
 #### Versus the Week 2 handout
 
 | Handout ask | Status |
@@ -601,11 +624,12 @@ flowchart TD
 
 Priority order for the remaining weeks:
 
-1. **Combined measurement** — one YAML with e.g. Q8 weights and `cache_prompt: true`; same held-out task and sweep.
-2. **`./scripts/run_test_accuracy.sh`** on **baseline** and on the best stack (overnight; 12 exam tasks).
-3. **`long_extra`** — at least one session in the 16k–32k band now that single-task wall time is ~1–2 h instead of ~12 h.
-4. **Report** — Task 3 bandwidth paragraph; Week 2 kept/discarded table (use this document).
-5. **Optional stretch** — `llama-imatrix`, Q4_K_M, KV q8_0 **with** prompt cache, thinking ablation, context policy, demo.
+1. **`./scripts/run_test_accuracy.sh`** on **baseline** (in progress) and on **Q8 + prompt cache**.
+2. **Q4_K_M** and **Q4 + imatrix** — `phase_a2_quant_extras.sh`, then the two `q4_k_m*.yaml` experiments; export dashboard.
+3. **`long_extra`** — at least one session in the 16k–32k band now that single-task wall time can be ~31 min with Q8+cache.
+4. **KV q8_0 with prompt cache**, early-fact KV task, thinking-off stack — see PENDING_RUNBOOK.
+5. **Report** — Task 3 bandwidth paragraph; Week 2 kept/discarded table (use this document).
+6. **Final milestone stretch** — context policy, further compression, live demo.
 
 Flash attention stays on its default unless a measurement shows the server actually turned it off.
 

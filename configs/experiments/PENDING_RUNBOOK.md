@@ -2,6 +2,8 @@
 
 Completes strict handout items after the original Week 2 four-knob sweep. **Expect several days** on the Pi (12-task accuracy alone is long).
 
+**Dashboard note:** Git commit `ffaad4e` added Q4/imatrix YAMLs and scripts here; **GitHub Pages only updates when** `results/baseline/history/<timestamp>/` contains a finished `meta.json` and you run `./scripts/export_dashboard.sh` (or `run_baseline.sh --only export --git-push`). Pushing configs alone does not create dashboard rows.
+
 ## One-time artifacts
 
 ```bash
