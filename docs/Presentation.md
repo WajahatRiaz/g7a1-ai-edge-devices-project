@@ -471,7 +471,7 @@ Prefill/decode at target lengths **512, 2048, 4096** (`cache_prompt: false`).
 
 - **Memory:** BF16 weights (~3.8 GiB) plus a growing 16k KV cache (about **112 KiB per token**) leave the server near **6.1 GiB** RSS on these runs—consistent with the board picture in Part 1.
 - **Thermal:** Both finished runs stayed below aggressive throttling; the dashboard lists max temp and energy.
-- **Bandwidth-bound decode (back-of-envelope):** Each decoded token reads the full weight tensor and the KV cache. Decode near **0.5 tok/s** while prefill stays near **1.4 tok/s** matches the handout’s split: prefill is more compute-like, decode is more memory-traffic-limited on this class of SoC. A precise GB/s check can be added in the written report when we pin measured DRAM bandwidth; the sweep gives the tok/s inputs.
+- **Bandwidth-bound decode (back-of-envelope):** Each decoded token must touch essentially the full **~3.8 GiB** BF16 weight tensor plus growing KV state. With decode ≈ **0.50 tok/s** at 4096 context, that is ≈ **1.9 GiB/s** of weights+KV traffic per second if we assume one full weight pass per token — well below the Pi 5’s theoretical DRAM bandwidth (order of **~15–20 GB/s** shared), so the bottleneck is not “the wire is saturated” but **CPU memory access and kernel efficiency** on a small core count (and long BF16 paths). Prefill at **~1.45 tok/s** is higher because batched prompt processing amortizes memory traffic differently than single-token decode. After Week 2, **Q8** sweeps reach **~2.5 decode tok/s** and **~32 prefill tok/s** at 4096 — consistent with smaller weights and faster FP paths, not a change to DRAM hardware.
 
 #### Historical note: 26 Nov 2026
 
@@ -556,10 +556,15 @@ flowchart TD
 | Smaller / faster weight copies | **Done** — FP16 and Q8 measured |
 | KV-cache quantization | **Done** — q8_0 measured; **rejected** for our stateless harness until combined with prompt cache |
 | Same exam, one knob, report metrics | **Done** — dashboard + archives |
-| Full **12-task** accuracy on each stack | **Not done** |
-| **imatrix** + second quant tier (e.g. Q4) | **Not done** |
-| Early-fact long task specifically for KV | **Not done** |
-| Thinking on vs off per stack | **Not done** |
+| Full **12-task** accuracy on each stack | **Queued** — `./scripts/run_test_accuracy.sh --config …` (see runbook) |
+| **imatrix** + second quant tier (e.g. Q4) | **Queued** — `./scripts/phase_a2_quant_extras.sh` + `q4_k_m*.yaml` |
+| Early-fact long task specifically for KV | **Queued** — `early_fact_kv_q8.yaml` |
+| Thinking on vs off per stack | **Queued** — `thinking_off_q8_cache.yaml` |
+| Combined **Q8 + prompt cache** | **Queued** — `q8_prompt_cache.yaml` |
+| KV q8 **with** prompt cache | **Queued** — `kv_q8_prompt_cache.yaml` |
+| **long_extra** 16k–32k session | **Queued** — `long_extra_q8_cache.yaml` |
+
+**Runbook (Pi):** [configs/experiments/PENDING_RUNBOOK.md](../configs/experiments/PENDING_RUNBOOK.md) and `./scripts/run_manual_pending.sh`.
 
 ---
 
@@ -675,9 +680,11 @@ Then export: `./scripts/run_baseline.sh --only export` (with `git_push: true` in
 - [x] Q8 weights — held-out + sweep
 - [x] KV cache q8_0 — held-out + sweep (discarded as a lone knob; see lineage above)
 - [x] Kept vs discarded summary for the talk
-- [ ] Combined stack (e.g. Q8 + `cache_prompt: true`) measured
-- [ ] Full **12-task** accuracy on baseline and best stack
-- [ ] imatrix + additional quant (e.g. Q4_K_M) — optional per handout
+- [ ] Combined stack (`configs/experiments/q8_prompt_cache.yaml`) — **run on Pi**
+- [ ] Full **12-task** accuracy on baseline (`run_test_accuracy.sh --config configs/baseline.yaml`)
+- [ ] Full **12-task** accuracy on Q8 + cache
+- [ ] imatrix + Q4_K_M (`phase_a2_quant_extras.sh`, then `q4_k_m.yaml` / `q4_k_m_imatrix.yaml`)
+- [ ] KV q8 + prompt cache, early-fact KV task, `long_extra` session, thinking-off stack — see PENDING_RUNBOOK
 
 #### Final milestone (20–24 Dec 2026)
 

@@ -33,6 +33,8 @@ def weight_label_from_gguf(gguf: str) -> str:
         return "FP16"
     if re.search(r"q8[_-]?0", name):
         return "Q8_0"
+    if re.search(r"q4[_-]?k[_-]?m", name):
+        return "Q4_K_M"
     if re.search(r"q4[_-]?[0-9]", name):
         return "Q4"
     if re.search(r"q5[_-]?[0-9]", name):

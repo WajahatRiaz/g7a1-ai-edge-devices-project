@@ -34,3 +34,7 @@ Or run the full Week 2 sequence (pauses for server restart unless `WEEK2_SKIP_CO
 Server log: `results/baseline/llama-server.log`. Long runs block until `run_baseline` finishes (use your own tmux/screen around the script if needed).
 
 Dashboard compares runs by model, weights, context, threads, `cache_prompt`, and KV cache type when set.
+
+## Strict handout items still to run on the Pi
+
+See **[PENDING_RUNBOOK.md](PENDING_RUNBOOK.md)** and `./scripts/run_manual_pending.sh`.

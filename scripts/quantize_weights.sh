@@ -9,6 +9,10 @@ QUANT="${1:-Q8_0}"
 SRC="${2:-${ROOT}/models/qwen3-1.7b-bf16.gguf}"
 QUANTIZER="${ROOT}/build/llama.cpp/bin/llama-quantize"
 slug="$(echo "${QUANT}" | tr '[:upper:]' '[:lower:]')"
+IMATRIX="${IMATRIX:-}"
+if [[ -n "${IMATRIX}" ]]; then
+  slug="${slug}_imatrix"
+fi
 OUT="${3:-${ROOT}/models/qwen3-1.7b-${slug}.gguf}"
 
 if [[ ! -x "${QUANTIZER}" ]]; then
@@ -20,7 +24,16 @@ if [[ ! -f "${SRC}" ]]; then
   exit 1
 fi
 
+EXTRA=()
+if [[ -n "${IMATRIX}" ]]; then
+  if [[ ! -f "${IMATRIX}" ]]; then
+    echo "Missing imatrix: ${IMATRIX}" >&2
+    exit 1
+  fi
+  EXTRA=(--imatrix "${IMATRIX}")
+fi
+
 echo "==> ${SRC} -> ${OUT} (${QUANT})"
-"${QUANTIZER}" "${SRC}" "${OUT}" "${QUANT}"
+"${QUANTIZER}" "${EXTRA[@]}" "${SRC}" "${OUT}" "${QUANT}"
 ls -lh "${OUT}"
 echo "Example: A1_CONFIG=configs/experiments/weight_q8_0.yaml ./scripts/start_server.sh"
