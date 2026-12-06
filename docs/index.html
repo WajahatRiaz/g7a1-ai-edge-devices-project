@@ -411,8 +411,156 @@
       return `${runs.length} run${runs.length === 1 ? "" : "s"} · ${n} stack${n === 1 ? "" : "s"}`;
     }
 
+    const DEFAULT_ROOFLINE = {
+      model_params: 1700000000,
+      kv_bytes_per_token: 114688,
+      peak_bandwidth_gbps: 12.8,
+      peak_compute_gflops: 40,
+      weight_gib: { BF16: 3.8, FP16: 3.8, Q8_0: 2.1, Q4_K_M: 1.1, Q4: 1.1, unknown: 3.8 },
+      kv_quant_factor: { q8_0: 0.5, default: 1.0 },
+    };
+
+    function rooflineConstants(data) {
+      return (data && data.project && data.project.roofline) || DEFAULT_ROOFLINE;
+    }
+
+    function weightBytesForStack(stack, constants) {
+      const table = constants.weight_gib || DEFAULT_ROOFLINE.weight_gib;
+      const gib = table[stack.weights] ?? table.unknown ?? 3.8;
+      return gib * 1024 ** 3;
+    }
+
+    function kvScaleForStack(stack, constants) {
+      const factors = constants.kv_quant_factor || DEFAULT_ROOFLINE.kv_quant_factor;
+      const ctype = stack.cache_type_k || stack.cache_type_v;
+      if (ctype) return factors[ctype] ?? factors.default ?? 1;
+      return factors.default ?? 1;
+    }
+
+    function computePhaseRoofline(tokS, contextTokens, stack, constants, prefill) {
+      if (!tokS || tokS <= 0 || !contextTokens) return null;
+      const modelParams = constants.model_params || DEFAULT_ROOFLINE.model_params;
+      const kvB = constants.kv_bytes_per_token || DEFAULT_ROOFLINE.kv_bytes_per_token;
+      const peakBw = constants.peak_bandwidth_gbps || DEFAULT_ROOFLINE.peak_bandwidth_gbps;
+      const peakCompute = constants.peak_compute_gflops || DEFAULT_ROOFLINE.peak_compute_gflops;
+      const weightBytes = weightBytesForStack(stack, constants);
+      const kvScale = kvScaleForStack(stack, constants);
+      const bytesPerToken = prefill
+        ? weightBytes + kvB * kvScale
+        : weightBytes + kvB * kvScale * contextTokens;
+      const flopsPerToken = 2 * modelParams;
+      const achievedGbps = (bytesPerToken * tokS) / 1e9;
+      const achievedGflops = (flopsPerToken * tokS) / 1e9;
+      const ai = flopsPerToken / bytesPerToken;
+      const ridgeAi = peakCompute / peakBw;
+      let binding = ai >= ridgeAi ? "compute" : "memory";
+      const utilCompute = achievedGflops / peakCompute;
+      const utilMemory = achievedGbps / peakBw;
+      if (utilCompute > utilMemory * 1.05) binding = "compute";
+      else if (utilMemory > utilCompute * 1.05) binding = "memory";
+      else binding = "balanced";
+      return {
+        tok_s: tokS,
+        context_tokens: contextTokens,
+        bytes_per_token: Math.round(bytesPerToken),
+        arithmetic_intensity: Math.round(ai * 1000) / 1000,
+        achieved_gbps: Math.round(achievedGbps * 100) / 100,
+        achieved_gflops: Math.round(achievedGflops * 100) / 100,
+        utilization_vs_roof: {
+          memory: Math.round(utilMemory * 1000) / 1000,
+          compute: Math.round(utilCompute * 1000) / 1000,
+        },
+        binding,
+      };
+    }
+
+    function harnessRooflineThroughput(run) {
+      const turns = turnsOf(run);
+      const prefillRates = [];
+      const decodeRates = [];
+      const promptTokens = [];
+      turns.forEach((turn) => {
+        if (turn.prompt_tokens != null) promptTokens.push(turn.prompt_tokens);
+        if (turn.prefill_ms && turn.prompt_tokens) {
+          prefillRates.push(turn.prompt_tokens / (turn.prefill_ms / 1000));
+        }
+        if (turn.decode_ms && turn.completion_tokens) {
+          decodeRates.push(turn.completion_tokens / (turn.decode_ms / 1000));
+        }
+      });
+      const median = (values) => {
+        const nums = values.filter((v) => typeof v === "number" && Number.isFinite(v)).sort((a, b) => a - b);
+        if (!nums.length) return null;
+        const mid = Math.floor(nums.length / 2);
+        return nums.length % 2 ? nums[mid] : (nums[mid - 1] + nums[mid]) / 2;
+      };
+      return {
+        prefill: median(prefillRates),
+        decode: median(decodeRates),
+        context: promptTokens.length ? Math.max(...promptTokens) : null,
+      };
+    }
+
+    function ensureRoofline(run, data) {
+      if (run.roofline) return run.roofline;
+      const constants = rooflineConstants(data);
+      const stack = stackOf(run, data.baseline);
+      const rows = sweepMeasurements(run);
+      let contextTokens;
+      let prefillTokS;
+      let decodeTokS;
+      let source;
+      let anchor;
+      if (rows.length) {
+        const sweepRow = [...rows].sort(
+          (a, b) => (b.requested_tokens_approx || 0) - (a.requested_tokens_approx || 0)
+        )[0];
+        contextTokens = sweepRow.prompt_n || sweepRow.requested_tokens_approx;
+        prefillTokS = sweepRow.prompt_per_second;
+        decodeTokS = sweepRow.predicted_per_second;
+        source = "characterization_sweep";
+        anchor = sweepRow.requested_tokens_approx;
+      } else {
+        const harness = harnessRooflineThroughput(run);
+        contextTokens = harness.context || stack.context_size || 4096;
+        prefillTokS = harness.prefill;
+        decodeTokS = harness.decode;
+        source = "harness_turns";
+        anchor = contextTokens;
+      }
+      const prefill = computePhaseRoofline(prefillTokS, contextTokens, stack, constants, true);
+      const decode = computePhaseRoofline(decodeTokS, contextTokens, stack, constants, false);
+      if (!prefill && !decode) return null;
+      return {
+        model: "simplified_roofline_v1",
+        source,
+        anchor_context_tokens: anchor,
+        assumptions: {
+          peak_bandwidth_gbps: constants.peak_bandwidth_gbps,
+          peak_compute_gflops: constants.peak_compute_gflops,
+          model_params: constants.model_params,
+          weight_bytes: Math.round(weightBytesForStack(stack, constants)),
+          kv_bytes_per_token: constants.kv_bytes_per_token,
+          kv_scale: kvScaleForStack(stack, constants),
+          flops_per_token: Math.round(2 * (constants.model_params || DEFAULT_ROOFLINE.model_params)),
+        },
+        prefill,
+        decode,
+      };
+    }
+
+    function hydrateRoofline(data) {
+      (data.runs || []).forEach((run) => {
+        if (!run.roofline) {
+          const computed = ensureRoofline(run, data);
+          if (computed) run.roofline = computed;
+        }
+      });
+    }
+
     function rooflineOf(run, data) {
       if (run && run.roofline) return run.roofline;
+      if (run && data) return ensureRoofline(run, data);
       return null;
     }
 
@@ -468,7 +616,7 @@
           <th class="num">Achieved</th><th class="num">Compute</th>
           <th class="num">% mem roof</th><th class="num">% compute roof</th>
         </tr></thead><tbody>${row("Prefill", pre)}${row("Decode", dec)}</tbody></table>
-        <p class="note">Source: ${esc(rf.source || "—")} at ${esc(ctx)}. Model: 2·params FLOPs/token, weight + KV bytes (${num((assume.kv_bytes_per_token || 0) / 1024, 0)} KiB/token × context for decode). Pi 5 planning roofs: ${esc(String(bw))} GB/s bandwidth, ${esc(String(gf))} GFLOP/s compute (<code>configs/roofline.yaml</code>). Combined plot: <strong>Roofline</strong> tab (also on Overview).</p>
+        <p class="note">Source: ${esc(rf.source || "—")} at ${esc(ctx)}. Combined plot is at the top of every dashboard tab.</p>
       </div>`;
     }
 
@@ -490,9 +638,11 @@
       return `${stack.weights || "stack"}${cache}`;
     }
 
-    function latestSweepPerStack(runs) {
+    function latestSweepPerStack(runs, data) {
       const sweeps = runs
-        .filter((run) => run.kind === "sweep" && rooflineOf(run))
+        .filter((run) => run.kind === "sweep" && (
+          run.roofline || sweepMeasurements(run).length
+        ))
         .sort(byDate);
       const byStack = new Map();
       sweeps.forEach((run) => {
@@ -502,17 +652,18 @@
     }
 
     function rooflineCombinedPlot(data) {
+      if (data) hydrateRoofline(data);
       const runs = (data && data.runs) || [];
       const baseline = (data && data.baseline) || {};
-      const constants = (data && data.project && data.project.roofline) || {};
+      const constants = rooflineConstants(data);
       const peakBw = Number(constants.peak_bandwidth_gbps) || 12.8;
       const peakCompute = Number(constants.peak_compute_gflops) || 40;
       const ridgeAi = peakCompute / peakBw;
-      const stacks = latestSweepPerStack(runs);
+      const stacks = latestSweepPerStack(runs, data);
       const palette = ["#1f2937", "#3a843f", "#c2410c", "#2563eb", "#7c3aed", "#0d9488", "#be123c"];
       const points = [];
       stacks.forEach((run, index) => {
-        const rf = rooflineOf(run);
+        const rf = rooflineOf(run, data);
         const color = palette[index % palette.length];
         const label = experimentLabel(run, baseline);
         ["prefill", "decode"].forEach((phase) => {
@@ -602,9 +753,9 @@
       const plot = rooflineCombinedPlot(data);
       const runs = (data && data.runs) || [];
       const baseline = (data && data.baseline) || {};
-      const stacks = latestSweepPerStack(runs);
+      const stacks = latestSweepPerStack(runs, data);
       const body = stacks.flatMap((run) => {
-        const rf = rooflineOf(run);
+        const rf = rooflineOf(run, data);
         const label = experimentLabel(run, baseline);
         return ["prefill", "decode"].map((phase) => {
           const row = rf && rf[phase];
@@ -1224,7 +1375,6 @@
         </tr>`;
       }).join("");
       return `${hero}
-        ${rooflineCombinedPlot(data)}
         ${chart ? `<section class="panel"><h2>Prefill over time</h2>${chart}</section>` : ""}
         <section class="panel"><h2>Every recorded run</h2>
           <table><thead><tr><th>Date</th><th>Tab</th><th>Model</th><th>Weights</th><th class="num">Context</th><th class="num">Threads</th><th>cache_prompt</th><th class="num">Calls</th><th class="num">Prefill</th><th class="num">Decode</th><th>Decode roof</th><th class="num">Energy</th><th class="num">Temp max</th></tr></thead><tbody>${rows}</tbody></table>
@@ -1265,6 +1415,7 @@
 
     function render(data) {
       window.__data = data;
+      hydrateRoofline(data);
       const runs = Array.isArray(data.runs) ? data.runs : [];
       const baseline = data.baseline || {};
       const server = data.server || {};
@@ -1296,12 +1447,15 @@
           ].map(([label, value]) => `<span class="chip">${label} <strong>${esc(value)}</strong></span>`).join("");
 
       const prior = previousOf(runs);
+      const rooflineTop = runs.length && state.tab !== "roofline"
+        ? rooflineCombinedPlot(data)
+        : "";
       let body;
       if (!runs.length) body = steps();
       else if (state.tab === "roofline") body = rooflineTab(data) + steps();
       else if (state.tab === "overview") body = overview(runs, prior, data) + steps();
       else body = detail(runs.filter((run) => run.kind === state.tab), state.tab, baseline, prior);
-      $("main").innerHTML = `${tabs()}${body}<footer>Each run is kept. Export merges <code>results/baseline/history/</code> into <code>docs/data/dashboard.json</code>.</footer>`;
+      $("main").innerHTML = `${rooflineTop}${tabs()}${body}<footer>Each run is kept. Export merges <code>results/baseline/history/</code> into <code>docs/data/dashboard.json</code>.</footer>`;
     }
 
     $("main").addEventListener("click", (event) => {
@@ -1319,7 +1473,20 @@
       }
     });
 
-    fetch(`data/dashboard.json?v=${Date.now()}`, { cache: "no-store" })
+    function syncTabFromHash() {
+      const id = (location.hash || "#overview").slice(1);
+      if (TABS.some(([tabId]) => tabId === id)) state.tab = id;
+      else state.tab = "overview";
+    }
+
+    syncTabFromHash();
+    window.addEventListener("hashchange", () => {
+      syncTabFromHash();
+      if (window.__data) render(window.__data);
+    });
+
+    const dashboardUrl = new URL("data/dashboard.json", window.location.href);
+    fetch(`${dashboardUrl.href}?v=${Date.now()}`, { cache: "no-store" })
       .then((response) => {
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         return response.json();
