@@ -18,6 +18,33 @@ This is the talk, written for someone who has not seen the project. It has three
 - **Week 2 (optimizations):** 30 Nov – 2 Dec 2026 — four one-knob experiments plus **recommended combined stack** (Q8 weights + `cache_prompt: true`). Ten Week-2-related archives on the dashboard (through `2026-12-02T12-37-57Z`).
 - **Full 12-task accuracy (baseline BF16):** started **6 Dec 2026** on the Pi (`run_test_accuracy.sh`); in progress — not on the dashboard until the harness finishes and export runs.
 
+### Week 2 requirements — timeline (done vs incomplete)
+
+Course milestones from the handout and this repo. **Done** items have Pi archives on the [dashboard](https://wajahatriaz.github.io/g7a1-ai-edge-devices-project/) unless noted.
+
+| When | Requirement | Status |
+|---|---|---|
+| **Week 1 · due 29 Nov 2026** | Tool subset, tasks, harness on the Pi | **Done** |
+| | BF16 baseline: one held-out test task + 512/2048/4096 sweep + device trace | **Done** — `2026-11-27T09-37-23Z`, `2026-11-29T05-25-53Z` |
+| | Full **12-task** test split before optimization (PDF baseline) | **Incomplete** — started **6 Dec 2026**, in progress |
+| **Week 2 · due 6 Dec 2026** | Change **one knob** at a time; same exam; keep or discard | **Done** (method + dashboard) |
+| | 1. Prompt caching (`cache_prompt: true`) | **Done** — **keep** (`2026-11-30T11-25-16Z` / `13-23-44Z`) |
+| | 2. FP16 weights | **Done** — **keep** (`2026-12-01T05-44-58Z` / `07-07-46Z`) |
+| | 3. Q8 weights | **Done** — **keep** (`2026-12-01T13-57-18Z` / `14-59-32Z`) |
+| | 4. KV cache `q8_0` (BF16 weights) | **Done** — **discard alone** (`2026-12-01T19-15-19Z` / `2026-12-02T07-54-34Z`) |
+| | 5. Combined stack (Q8 + prompt cache) | **Done** — **primary candidate** (`2026-12-02T12-07-02Z` / `12-37-57Z`) |
+| | 6. Full **12-task** accuracy on baseline | **Incomplete** — same run as Week 1 row above |
+| | 7. Full **12-task** accuracy on best stack (Q8 + cache) | **Incomplete** — after baseline finishes |
+| | 8. imatrix + Q4_K_M | **Incomplete** — configs/scripts in repo; not measured on Pi |
+| | 9. KV q8_0 **with** prompt cache | **Incomplete** — `kv_q8_prompt_cache.yaml` |
+| | 10. Early-fact long-context task (KV experiment) | **Incomplete** — `early_fact_kv_q8.yaml` |
+| | 11. `long_extra` session (16k–32k band) | **Incomplete** — `long_extra_q8_cache.yaml` |
+| | 12. Thinking on vs off at best stack | **Incomplete** — `thinking_off_q8_cache.yaml` |
+| **Final · 20 Dec 2026** | Live demo, extra compression, context policy | **Incomplete** |
+| **Report · 24 Dec 2026** | Written report matching dashboard numbers | **Incomplete** |
+
+**Summary for 6 Dec talk:** items **1–5** under Week 2 are measured and on the dashboard; item **6** is running; items **7–12** are queued in [PENDING_RUNBOOK.md](../configs/experiments/PENDING_RUNBOOK.md).
+
 ---
 
 ## Part 1. Hardware setup
