@@ -20,6 +20,7 @@ ROOT = Path(__file__).resolve().parents[1]
 import sys
 
 sys.path.insert(0, str(ROOT / "scripts"))
+from roofline_model import analyze_run, load_constants  # noqa: E402
 from stack_snapshot import infer_stack  # noqa: E402
 RESULTS = ROOT / "results" / "baseline"
 OUT = ROOT / "docs" / "data" / "dashboard.json"
@@ -170,6 +171,11 @@ def main() -> None:
     port = cfg["server"]["port"]
     base_url = f"http://{host}:{port}"
     runs = load_runs()
+    roofline_constants = load_constants()
+    for run in runs:
+        roof = analyze_run(run, roofline_constants)
+        if roof is not None:
+            run["roofline"] = roof
     payload = {
         "schema": 3,
         "updated_at": datetime.now(timezone.utc).isoformat(),
@@ -177,6 +183,7 @@ def main() -> None:
             "name": "Long Context Tool-Calling Agent",
             "course": "AI624 · AI on Edge Devices · Fall 2026",
             "track": "Track A — Project A1",
+            "roofline": roofline_constants,
         },
         "baseline": {
             "name": cfg.get("name"),

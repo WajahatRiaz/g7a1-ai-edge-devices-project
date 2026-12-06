@@ -58,6 +58,30 @@
       font-weight: 500;
     }
     .chip strong { font-weight: 600; }
+    .chip.roofline-memory {
+      background: color-mix(in srgb, var(--decode) 12%, var(--chip-bg));
+      color: var(--decode-ink);
+    }
+    .chip.roofline-compute {
+      background: color-mix(in srgb, #b45309 14%, var(--chip-bg));
+      color: #7c2d12;
+    }
+    .chip.roofline-balanced {
+      background: color-mix(in srgb, var(--prefill) 14%, var(--chip-bg));
+      color: var(--prefill-ink);
+    }
+    .roofline-panel {
+      margin: 16px 0 0;
+      padding: 12px 14px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: color-mix(in srgb, var(--chip-bg) 60%, transparent);
+    }
+    .roofline-panel h3 {
+      margin: 0 0 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
     .tabs {
       display: inline-flex;
       flex-wrap: wrap;
@@ -380,6 +404,73 @@
       return `${runs.length} run${runs.length === 1 ? "" : "s"} · ${n} stack${n === 1 ? "" : "s"}`;
     }
 
+    function rooflineOf(run, data) {
+      if (run && run.roofline) return run.roofline;
+      return null;
+    }
+
+    function bindingTitle(binding) {
+      if (binding === "compute") return "Compute-bound";
+      if (binding === "balanced") return "Balanced";
+      if (binding === "memory") return "Memory-bound";
+      return "—";
+    }
+
+    function bindingChip(phase, label) {
+      if (!phase || !phase.binding) return "";
+      const cls = phase.binding === "compute"
+        ? "roofline-compute"
+        : phase.binding === "balanced"
+          ? "roofline-balanced"
+          : "roofline-memory";
+      return `<span class="chip ${cls}">${esc(label)} <strong>${bindingTitle(phase.binding)}</strong></span>`;
+    }
+
+    function rooflinePanel(run, data) {
+      const rf = rooflineOf(run, data);
+      if (!rf) return "";
+      const pre = rf.prefill;
+      const dec = rf.decode;
+      const row = (name, phase) => {
+        if (!phase) return "";
+        const util = phase.utilization_vs_roof || {};
+        return `<tr>
+          <td>${esc(name)}</td>
+          <td><strong>${esc(bindingTitle(phase.binding))}</strong></td>
+          <td class="num">${toks(phase.tok_s)}</td>
+          <td class="num">${num(phase.arithmetic_intensity, 2)} F/B</td>
+          <td class="num">${num(phase.achieved_gbps, 1)} GB/s</td>
+          <td class="num">${num(phase.achieved_gflops, 1)} GFLOP/s</td>
+          <td class="num">${util.memory != null ? `${num(util.memory * 100, 0)}%` : "—"}</td>
+          <td class="num">${util.compute != null ? `${num(util.compute * 100, 0)}%` : "—"}</td>
+        </tr>`;
+      };
+      const assume = rf.assumptions || {};
+      const peaks = data && data.project && data.project.roofline;
+      const bw = (peaks && peaks.peak_bandwidth_gbps) || assume.peak_bandwidth_gbps || "—";
+      const gf = (peaks && peaks.peak_compute_gflops) || assume.peak_compute_gflops || "—";
+      const ctx = rf.anchor_context_tokens != null ? `~${rf.anchor_context_tokens} prompt tok` : "harness median";
+      return `<div class="roofline-panel">
+        <h3>Roofline (simplified)</h3>
+        <div class="chips" style="margin-bottom:10px">
+          ${bindingChip(pre, "Prefill")}
+          ${bindingChip(dec, "Decode")}
+        </div>
+        <table><thead><tr>
+          <th>Phase</th><th>Binding</th><th class="num">tok/s</th><th class="num">AI</th>
+          <th class="num">Achieved</th><th class="num">Compute</th>
+          <th class="num">% mem roof</th><th class="num">% compute roof</th>
+        </tr></thead><tbody>${row("Prefill", pre)}${row("Decode", dec)}</tbody></table>
+        <p class="note">Source: ${esc(rf.source || "—")} at ${esc(ctx)}. Model: 2·params FLOPs/token, weight + KV bytes (${num((assume.kv_bytes_per_token || 0) / 1024, 0)} KiB/token × context for decode). Pi 5 planning roofs: ${esc(String(bw))} GB/s bandwidth, ${esc(String(gf))} GFLOP/s compute (<code>configs/roofline.yaml</code>). Labels are comparative across stacks, not kernel profiling.</p>
+      </div>`;
+    }
+
+    function rooflineDecodeCell(run, data) {
+      const dec = rooflineOf(run, data) && rooflineOf(run, data).decode;
+      if (!dec) return "—";
+      return bindingTitle(dec.binding);
+    }
+
     function stackChips(stack) {
       const cache = stack.cache_prompt === false ? "false" : String(stack.cache_prompt);
       const chips = [
@@ -517,6 +608,13 @@
           ratioMultiplier(temp, prevTemp, true),
           vsLine(temp, prevTemp, celsius)
         )}
+        ${(() => {
+          const dec = run.roofline && run.roofline.decode;
+          const pre = run.roofline && run.roofline.prefill;
+          if (!dec && !pre) return "";
+          return statCard("Roofline decode", "", dec ? `${bindingTitle(dec.binding)} · ${toks(dec.tok_s)}` : "—")
+            + statCard("Roofline prefill", "", pre ? `${bindingTitle(pre.binding)} · ${toks(pre.tok_s)}` : "—");
+        })()}
       </div>`;
     }
 
@@ -560,6 +658,13 @@
           ratioMultiplier(temp, prevTemp, true),
           vsLine(temp, prevTemp, celsius)
         )}
+        ${(() => {
+          const dec = run.roofline && run.roofline.decode;
+          const pre = run.roofline && run.roofline.prefill;
+          if (!dec && !pre) return "";
+          return statCard("Roofline decode", "", dec ? `${bindingTitle(dec.binding)} · ${toks(dec.tok_s)}` : "—")
+            + statCard("Roofline prefill", "", pre ? `${bindingTitle(pre.binding)} · ${toks(pre.tok_s)}` : "—");
+        })()}
       </div>`;
     }
 
@@ -952,6 +1057,7 @@
           <td class="num">${calls.total ? `${calls.ok}/${calls.total}` : "—"}${delta(calls.total ? calls.ok / calls.total : null, previous && callStats(previous).total ? callStats(previous).ok / callStats(previous).total : null, false)}</td>
           <td class="num">${overviewPrefillCell(run, previous)}</td>
           <td class="num">${overviewDecodeCell(run, previous)}</td>
+          <td>${esc(rooflineDecodeCell(run, window.__data))}</td>
           <td class="num">${joules(run.device && run.device.energy_j)}</td>
           <td class="num">${celsius(run.device && run.device.temp_c_max)}</td>
         </tr>`;
@@ -959,7 +1065,7 @@
       return `${hero}
         ${chart ? `<section class="panel"><h2>Prefill over time</h2>${chart}</section>` : ""}
         <section class="panel"><h2>Every recorded run</h2>
-          <table><thead><tr><th>Date</th><th>Tab</th><th>Model</th><th>Weights</th><th class="num">Context</th><th class="num">Threads</th><th>cache_prompt</th><th class="num">Calls</th><th class="num">Prefill</th><th class="num">Decode</th><th class="num">Energy</th><th class="num">Temp max</th></tr></thead><tbody>${rows}</tbody></table>
+          <table><thead><tr><th>Date</th><th>Tab</th><th>Model</th><th>Weights</th><th class="num">Context</th><th class="num">Threads</th><th>cache_prompt</th><th class="num">Calls</th><th class="num">Prefill</th><th class="num">Decode</th><th>Decode roof</th><th class="num">Energy</th><th class="num">Temp max</th></tr></thead><tbody>${rows}</tbody></table>
           <p class="note">Deltas compare with the previous run on the same tab and the same stack (model, weights, context, threads, cache_prompt). Sweep rows use characterization latency; held-out rows use harness turn medians.</p>
         </section>`;
     }
@@ -981,6 +1087,7 @@
         <div class="chips" style="margin: 8px 0 12px">${stackChips(stackOf(run, baseline))}</div>
         <p class="run-meta">${esc(runMeta(run, baseline))}</p>
         ${runStats(run, previous, kind)}
+        ${rooflinePanel(run, window.__data)}
         ${command ? `<p class="note"><code>${esc(command)}</code></p>` : ""}
         ${body}
         ${trend ? `<div style="height:8px"></div>${trend}` : ""}

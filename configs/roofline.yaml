@@ -1,0 +1,23 @@
+# Simplified roofline assumptions for Pi 5 + Qwen3-1.7B (dashboard only).
+# See scripts/roofline_model.py and docs/Presentation.md Task 3 notes.
+
+model_params: 1700000000
+kv_bytes_per_token: 114688  # 112 KiB per token (project memory model)
+
+# Raspberry Pi 5 · 4× Cortex-A76 · LPDDR4X (planning roofs, not microbenchmarks)
+peak_bandwidth_gbps: 12.8
+peak_compute_gflops: 40.0
+
+# GGUF weight tensor sizes on disk (GiB) — match README / measured artifacts
+weight_gib:
+  BF16: 3.8
+  FP16: 3.8
+  Q8_0: 2.1
+  Q4_K_M: 1.1
+  Q4: 1.1
+  unknown: 3.8
+
+# KV cache quantization shrinks KV traffic (not weight reads)
+kv_quant_factor:
+  q8_0: 0.5
+  default: 1.0

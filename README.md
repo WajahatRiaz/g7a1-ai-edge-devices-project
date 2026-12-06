@@ -530,6 +530,8 @@ Full sequence with prompts between restarts: `./scripts/run_week2.sh` (set `WEEK
 
 **Every change reports:** session success, call validity, per-turn latency (prefill / decode / tool), cold and warm time to first call, peak memory, energy per session, thermal state.
 
+**Dashboard roofline:** `./scripts/export_dashboard.py` attaches a simplified memory- vs compute-bound label per run (`scripts/roofline_model.py`, assumptions in `configs/roofline.yaml`). Sweep runs use the 4096-token characterization row; held-out runs use harness turn medians. Shown on GitHub Pages under each run and in the overview **Decode roof** column.
+
 `./scripts/sample_device.sh -- <command>` samples the Pi for the whole command (default every 10 minutes; see `device.interval_s` in `configs/baseline.yaml`) and archives the trace under `results/baseline/history/<timestamp>/`. It sums paired PMIC rails (`vcgencmd pmic_read_adc`), reads `measure_temp` and `get_throttled`, and records `llama-server` peak RSS. A run with `throttled_now` set (`freq_capped` or `throttled`) is a throttled run. Sticky `0x80000` (`soft_temp_limit_occurred`) alone is history since boot, not a reason to discard the sample.
 
 Manual equivalents:

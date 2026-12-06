@@ -1,10 +1,28 @@
 {
   "schema": 3,
-  "updated_at": "2026-12-06T07:20:19.530527+00:00",
+  "updated_at": "2026-12-06T07:38:51.965357+00:00",
   "project": {
     "name": "Long Context Tool-Calling Agent",
     "course": "AI624 \u00b7 AI on Edge Devices \u00b7 Fall 2026",
-    "track": "Track A \u2014 Project A1"
+    "track": "Track A \u2014 Project A1",
+    "roofline": {
+      "model_params": 1700000000,
+      "kv_bytes_per_token": 114688,
+      "peak_bandwidth_gbps": 12.8,
+      "peak_compute_gflops": 40.0,
+      "weight_gib": {
+        "BF16": 3.8,
+        "FP16": 3.8,
+        "Q8_0": 2.1,
+        "Q4_K_M": 1.1,
+        "Q4": 1.1,
+        "unknown": 3.8
+      },
+      "kv_quant_factor": {
+        "q8_0": 0.5,
+        "default": 1.0
+      }
+    }
   },
   "baseline": {
     "name": "baseline_bf16_stateless",
@@ -745,6 +763,46 @@
             "rss_bytes": 6112591872
           }
         ]
+      },
+      "roofline": {
+        "model": "simplified_roofline_v1",
+        "source": "harness_turns",
+        "anchor_context_tokens": 6414,
+        "assumptions": {
+          "peak_bandwidth_gbps": 12.8,
+          "peak_compute_gflops": 40.0,
+          "model_params": 1700000000.0,
+          "weight_bytes": 4080218931,
+          "kv_bytes_per_token": 114688.0,
+          "kv_scale": 1.0,
+          "flops_per_token": 3400000000
+        },
+        "prefill": {
+          "tok_s": 1.4361848860770414,
+          "context_tokens": 6414,
+          "bytes_per_token": 4080333619,
+          "arithmetic_intensity": 0.833,
+          "achieved_gbps": 5.86,
+          "achieved_gflops": 4.88,
+          "utilization_vs_roof": {
+            "memory": 0.458,
+            "compute": 0.122
+          },
+          "binding": "memory"
+        },
+        "decode": {
+          "tok_s": 0.4629313903667154,
+          "context_tokens": 6414,
+          "bytes_per_token": 4815827763,
+          "arithmetic_intensity": 0.706,
+          "achieved_gbps": 2.23,
+          "achieved_gflops": 1.57,
+          "utilization_vs_roof": {
+            "memory": 0.174,
+            "compute": 0.039
+          },
+          "binding": "memory"
+        }
       }
     },
     {
@@ -908,6 +966,46 @@
             "rss_bytes": 6580879360
           }
         ]
+      },
+      "roofline": {
+        "model": "simplified_roofline_v1",
+        "source": "characterization_sweep",
+        "anchor_context_tokens": 4096,
+        "assumptions": {
+          "peak_bandwidth_gbps": 12.8,
+          "peak_compute_gflops": 40.0,
+          "model_params": 1700000000.0,
+          "weight_bytes": 4080218931,
+          "kv_bytes_per_token": 114688.0,
+          "kv_scale": 1.0,
+          "flops_per_token": 3400000000
+        },
+        "prefill": {
+          "tok_s": 1.4458805546287354,
+          "context_tokens": 3901,
+          "bytes_per_token": 4080333619,
+          "arithmetic_intensity": 0.833,
+          "achieved_gbps": 5.9,
+          "achieved_gflops": 4.92,
+          "utilization_vs_roof": {
+            "memory": 0.461,
+            "compute": 0.123
+          },
+          "binding": "memory"
+        },
+        "decode": {
+          "tok_s": 0.4976953094866104,
+          "context_tokens": 3901,
+          "bytes_per_token": 4527616819,
+          "arithmetic_intensity": 0.751,
+          "achieved_gbps": 2.25,
+          "achieved_gflops": 1.69,
+          "utilization_vs_roof": {
+            "memory": 0.176,
+            "compute": 0.042
+          },
+          "binding": "memory"
+        }
       }
     },
     {
@@ -1267,6 +1365,46 @@
             "rss_bytes": 6074089472
           }
         ]
+      },
+      "roofline": {
+        "model": "simplified_roofline_v1",
+        "source": "harness_turns",
+        "anchor_context_tokens": 6510,
+        "assumptions": {
+          "peak_bandwidth_gbps": 12.8,
+          "peak_compute_gflops": 40.0,
+          "model_params": 1700000000.0,
+          "weight_bytes": 4080218931,
+          "kv_bytes_per_token": 114688.0,
+          "kv_scale": 1.0,
+          "flops_per_token": 3400000000
+        },
+        "prefill": {
+          "tok_s": 97.28356361914396,
+          "context_tokens": 6510,
+          "bytes_per_token": 4080333619,
+          "arithmetic_intensity": 0.833,
+          "achieved_gbps": 396.95,
+          "achieved_gflops": 330.76,
+          "utilization_vs_roof": {
+            "memory": 31.012,
+            "compute": 8.269
+          },
+          "binding": "memory"
+        },
+        "decode": {
+          "tok_s": 0.7991931205117456,
+          "context_tokens": 6510,
+          "bytes_per_token": 4826837811,
+          "arithmetic_intensity": 0.704,
+          "achieved_gbps": 3.86,
+          "achieved_gflops": 2.72,
+          "utilization_vs_roof": {
+            "memory": 0.301,
+            "compute": 0.068
+          },
+          "binding": "memory"
+        }
       }
     },
     {
@@ -1412,6 +1550,46 @@
             "rss_bytes": 6654115840
           }
         ]
+      },
+      "roofline": {
+        "model": "simplified_roofline_v1",
+        "source": "characterization_sweep",
+        "anchor_context_tokens": 4096,
+        "assumptions": {
+          "peak_bandwidth_gbps": 12.8,
+          "peak_compute_gflops": 40.0,
+          "model_params": 1700000000.0,
+          "weight_bytes": 4080218931,
+          "kv_bytes_per_token": 114688.0,
+          "kv_scale": 1.0,
+          "flops_per_token": 3400000000
+        },
+        "prefill": {
+          "tok_s": 1.4358855849773255,
+          "context_tokens": 1951,
+          "bytes_per_token": 4080333619,
+          "arithmetic_intensity": 0.833,
+          "achieved_gbps": 5.86,
+          "achieved_gflops": 4.88,
+          "utilization_vs_roof": {
+            "memory": 0.458,
+            "compute": 0.122
+          },
+          "binding": "memory"
+        },
+        "decode": {
+          "tok_s": 0.9077745561216686,
+          "context_tokens": 1951,
+          "bytes_per_token": 4303975219,
+          "arithmetic_intensity": 0.79,
+          "achieved_gbps": 3.91,
+          "achieved_gflops": 3.09,
+          "utilization_vs_roof": {
+            "memory": 0.305,
+            "compute": 0.077
+          },
+          "binding": "memory"
+        }
       }
     },
     {
@@ -1768,6 +1946,46 @@
             ]
           }
         ]
+      },
+      "roofline": {
+        "model": "simplified_roofline_v1",
+        "source": "harness_turns",
+        "anchor_context_tokens": 7506,
+        "assumptions": {
+          "peak_bandwidth_gbps": 12.8,
+          "peak_compute_gflops": 40.0,
+          "model_params": 1700000000.0,
+          "weight_bytes": 4080218931,
+          "kv_bytes_per_token": 114688.0,
+          "kv_scale": 1.0,
+          "flops_per_token": 3400000000
+        },
+        "prefill": {
+          "tok_s": 25.009937201834113,
+          "context_tokens": 7506,
+          "bytes_per_token": 4080333619,
+          "arithmetic_intensity": 0.833,
+          "achieved_gbps": 102.05,
+          "achieved_gflops": 85.03,
+          "utilization_vs_roof": {
+            "memory": 7.973,
+            "compute": 2.126
+          },
+          "binding": "memory"
+        },
+        "decode": {
+          "tok_s": 1.4272363844197562,
+          "context_tokens": 7506,
+          "bytes_per_token": 4941067059,
+          "arithmetic_intensity": 0.688,
+          "achieved_gbps": 7.05,
+          "achieved_gflops": 4.85,
+          "utilization_vs_roof": {
+            "memory": 0.551,
+            "compute": 0.121
+          },
+          "binding": "memory"
+        }
       }
     },
     {
@@ -1891,6 +2109,46 @@
             "rss_bytes": 5662654464
           }
         ]
+      },
+      "roofline": {
+        "model": "simplified_roofline_v1",
+        "source": "characterization_sweep",
+        "anchor_context_tokens": 4096,
+        "assumptions": {
+          "peak_bandwidth_gbps": 12.8,
+          "peak_compute_gflops": 40.0,
+          "model_params": 1700000000.0,
+          "weight_bytes": 4080218931,
+          "kv_bytes_per_token": 114688.0,
+          "kv_scale": 1.0,
+          "flops_per_token": 3400000000
+        },
+        "prefill": {
+          "tok_s": 28.429500119675733,
+          "context_tokens": 3901,
+          "bytes_per_token": 4080333619,
+          "arithmetic_intensity": 0.833,
+          "achieved_gbps": 116.0,
+          "achieved_gflops": 96.66,
+          "utilization_vs_roof": {
+            "memory": 9.063,
+            "compute": 2.417
+          },
+          "binding": "memory"
+        },
+        "decode": {
+          "tok_s": 1.835738693848232,
+          "context_tokens": 3901,
+          "bytes_per_token": 4527616819,
+          "arithmetic_intensity": 0.751,
+          "achieved_gbps": 8.31,
+          "achieved_gflops": 6.24,
+          "utilization_vs_roof": {
+            "memory": 0.649,
+            "compute": 0.156
+          },
+          "binding": "memory"
+        }
       }
     },
     {
@@ -2222,6 +2480,46 @@
             "rss_bytes": 5575114752
           }
         ]
+      },
+      "roofline": {
+        "model": "simplified_roofline_v1",
+        "source": "harness_turns",
+        "anchor_context_tokens": 6894,
+        "assumptions": {
+          "peak_bandwidth_gbps": 12.8,
+          "peak_compute_gflops": 40.0,
+          "model_params": 1700000000.0,
+          "weight_bytes": 2254857830,
+          "kv_bytes_per_token": 114688.0,
+          "kv_scale": 1.0,
+          "flops_per_token": 3400000000
+        },
+        "prefill": {
+          "tok_s": 27.601292295462866,
+          "context_tokens": 6894,
+          "bytes_per_token": 2254972518,
+          "arithmetic_intensity": 1.508,
+          "achieved_gbps": 62.24,
+          "achieved_gflops": 93.84,
+          "utilization_vs_roof": {
+            "memory": 4.863,
+            "compute": 2.346
+          },
+          "binding": "memory"
+        },
+        "decode": {
+          "tok_s": 1.8281582881089529,
+          "context_tokens": 6894,
+          "bytes_per_token": 3045516902,
+          "arithmetic_intensity": 1.116,
+          "achieved_gbps": 5.57,
+          "achieved_gflops": 6.22,
+          "utilization_vs_roof": {
+            "memory": 0.435,
+            "compute": 0.155
+          },
+          "binding": "memory"
+        }
       }
     },
     {
@@ -2345,6 +2643,46 @@
             "rss_bytes": 5575114752
           }
         ]
+      },
+      "roofline": {
+        "model": "simplified_roofline_v1",
+        "source": "characterization_sweep",
+        "anchor_context_tokens": 4096,
+        "assumptions": {
+          "peak_bandwidth_gbps": 12.8,
+          "peak_compute_gflops": 40.0,
+          "model_params": 1700000000.0,
+          "weight_bytes": 2254857830,
+          "kv_bytes_per_token": 114688.0,
+          "kv_scale": 1.0,
+          "flops_per_token": 3400000000
+        },
+        "prefill": {
+          "tok_s": 32.250708492509375,
+          "context_tokens": 3901,
+          "bytes_per_token": 2254972518,
+          "arithmetic_intensity": 1.508,
+          "achieved_gbps": 72.72,
+          "achieved_gflops": 109.65,
+          "utilization_vs_roof": {
+            "memory": 5.682,
+            "compute": 2.741
+          },
+          "binding": "memory"
+        },
+        "decode": {
+          "tok_s": 2.554041036683609,
+          "context_tokens": 3901,
+          "bytes_per_token": 2702255718,
+          "arithmetic_intensity": 1.258,
+          "achieved_gbps": 6.9,
+          "achieved_gflops": 8.68,
+          "utilization_vs_roof": {
+            "memory": 0.539,
+            "compute": 0.217
+          },
+          "binding": "memory"
+        }
       }
     },
     {
@@ -3046,6 +3384,46 @@
             "rss_bytes": 5186584576
           }
         ]
+      },
+      "roofline": {
+        "model": "simplified_roofline_v1",
+        "source": "harness_turns",
+        "anchor_context_tokens": 7314,
+        "assumptions": {
+          "peak_bandwidth_gbps": 12.8,
+          "peak_compute_gflops": 40.0,
+          "model_params": 1700000000.0,
+          "weight_bytes": 4080218931,
+          "kv_bytes_per_token": 114688.0,
+          "kv_scale": 0.5,
+          "flops_per_token": 3400000000
+        },
+        "prefill": {
+          "tok_s": 1.2909295683687325,
+          "context_tokens": 7314,
+          "bytes_per_token": 4080276275,
+          "arithmetic_intensity": 0.833,
+          "achieved_gbps": 5.27,
+          "achieved_gflops": 4.39,
+          "utilization_vs_roof": {
+            "memory": 0.412,
+            "compute": 0.11
+          },
+          "binding": "memory"
+        },
+        "decode": {
+          "tok_s": 0.9209101508759827,
+          "context_tokens": 7314,
+          "bytes_per_token": 4499632947,
+          "arithmetic_intensity": 0.756,
+          "achieved_gbps": 4.14,
+          "achieved_gflops": 3.13,
+          "utilization_vs_roof": {
+            "memory": 0.324,
+            "compute": 0.078
+          },
+          "binding": "memory"
+        }
       }
     },
     {
@@ -3213,6 +3591,46 @@
             "rss_bytes": 5554634752
           }
         ]
+      },
+      "roofline": {
+        "model": "simplified_roofline_v1",
+        "source": "characterization_sweep",
+        "anchor_context_tokens": 4096,
+        "assumptions": {
+          "peak_bandwidth_gbps": 12.8,
+          "peak_compute_gflops": 40.0,
+          "model_params": 1700000000.0,
+          "weight_bytes": 4080218931,
+          "kv_bytes_per_token": 114688.0,
+          "kv_scale": 0.5,
+          "flops_per_token": 3400000000
+        },
+        "prefill": {
+          "tok_s": 1.3687058477457368,
+          "context_tokens": 3901,
+          "bytes_per_token": 4080276275,
+          "arithmetic_intensity": 0.833,
+          "achieved_gbps": 5.58,
+          "achieved_gflops": 4.65,
+          "utilization_vs_roof": {
+            "memory": 0.436,
+            "compute": 0.116
+          },
+          "binding": "memory"
+        },
+        "decode": {
+          "tok_s": 0.9896907111173585,
+          "context_tokens": 3901,
+          "bytes_per_token": 4303917875,
+          "arithmetic_intensity": 0.79,
+          "achieved_gbps": 4.26,
+          "achieved_gflops": 3.36,
+          "utilization_vs_roof": {
+            "memory": 0.333,
+            "compute": 0.084
+          },
+          "binding": "memory"
+        }
       }
     },
     {
@@ -3503,6 +3921,46 @@
             "rss_bytes": 5313150976
           }
         ]
+      },
+      "roofline": {
+        "model": "simplified_roofline_v1",
+        "source": "harness_turns",
+        "anchor_context_tokens": 7004,
+        "assumptions": {
+          "peak_bandwidth_gbps": 12.8,
+          "peak_compute_gflops": 40.0,
+          "model_params": 1700000000.0,
+          "weight_bytes": 2254857830,
+          "kv_bytes_per_token": 114688.0,
+          "kv_scale": 1.0,
+          "flops_per_token": 3400000000
+        },
+        "prefill": {
+          "tok_s": 612.0406138751026,
+          "context_tokens": 7004,
+          "bytes_per_token": 2254972518,
+          "arithmetic_intensity": 1.508,
+          "achieved_gbps": 1380.13,
+          "achieved_gflops": 2080.94,
+          "utilization_vs_roof": {
+            "memory": 107.823,
+            "compute": 52.023
+          },
+          "binding": "memory"
+        },
+        "decode": {
+          "tok_s": 1.7554021004208415,
+          "context_tokens": 7004,
+          "bytes_per_token": 3058132582,
+          "arithmetic_intensity": 1.112,
+          "achieved_gbps": 5.37,
+          "achieved_gflops": 5.97,
+          "utilization_vs_roof": {
+            "memory": 0.419,
+            "compute": 0.149
+          },
+          "binding": "memory"
+        }
       }
     },
     {
@@ -3626,6 +4084,46 @@
             "rss_bytes": 5313314816
           }
         ]
+      },
+      "roofline": {
+        "model": "simplified_roofline_v1",
+        "source": "characterization_sweep",
+        "anchor_context_tokens": 4096,
+        "assumptions": {
+          "peak_bandwidth_gbps": 12.8,
+          "peak_compute_gflops": 40.0,
+          "model_params": 1700000000.0,
+          "weight_bytes": 2254857830,
+          "kv_bytes_per_token": 114688.0,
+          "kv_scale": 1.0,
+          "flops_per_token": 3400000000
+        },
+        "prefill": {
+          "tok_s": 27.336480209172976,
+          "context_tokens": 1951,
+          "bytes_per_token": 2254972518,
+          "arithmetic_intensity": 1.508,
+          "achieved_gbps": 61.64,
+          "achieved_gflops": 92.94,
+          "utilization_vs_roof": {
+            "memory": 4.816,
+            "compute": 2.324
+          },
+          "binding": "memory"
+        },
+        "decode": {
+          "tok_s": 2.4280285348179294,
+          "context_tokens": 1951,
+          "bytes_per_token": 2478614118,
+          "arithmetic_intensity": 1.372,
+          "achieved_gbps": 6.02,
+          "achieved_gflops": 8.26,
+          "utilization_vs_roof": {
+            "memory": 0.47,
+            "compute": 0.206
+          },
+          "binding": "memory"
+        }
       }
     }
   ]
