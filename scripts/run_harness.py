@@ -135,6 +135,12 @@ def main() -> None:
             if v.get("ok")
         )
         total_calls = sum(len(turn.call_validity) for turn in result.turns)
+        scores = result.scores or {}
+        per_turn = (
+            f"{scores['turns_ok']}/{scores['turns_total']}"
+            if scores.get("scored")
+            else None
+        )
         summary.append(
             {
                 "task_id": result.task_id,
@@ -142,11 +148,13 @@ def main() -> None:
                 "error": result.error,
                 "n_turns": len(result.turns),
                 "call_validity": f"{ok_calls}/{total_calls}",
+                "per_turn_accuracy": per_turn,
+                "first_failed_turn": scores.get("first_failed_turn"),
             }
         )
         print(
-            f"  success={result.success} calls={ok_calls}/{total_calls} "
-            f"error={result.error}",
+            f"  success={result.success} turns_ok={per_turn} "
+            f"calls={ok_calls}/{total_calls} error={result.error}",
             flush=True,
         )
 
@@ -154,7 +162,9 @@ def main() -> None:
     with open(summary_path, "w", encoding="utf-8") as f:
         json.dump(summary, f, indent=2)
     print(f"wrote {summary_path}")
-    if any(row.get("success") is False for row in summary):
+    # A task the model gets wrong is a measurement, not a crash. Only fail the
+    # script (and stop wrapper chains) when a session raised an error.
+    if any(row.get("error") for row in summary):
         raise SystemExit(1)
 
 

@@ -11,6 +11,7 @@ from typing import Any
 from a1_agent.backends import ToolRuntime
 from a1_agent.client import LlamaServerClient
 from a1_agent.parse import parse_tool_calls, validate_call
+from a1_agent.scoring import decode_turns, score_session
 from a1_agent.schemas import (
     load_bfcl_tool_docs,
     schemas_system_prompt,
@@ -33,6 +34,10 @@ class TurnMetrics:
     n_tool_calls: int
     call_validity: list[dict[str, Any]]
     cache_prompt: bool
+    # Prompt tokens served from llama-server's prefix cache (timings.cache_n).
+    tokens_cached: int | None = None
+    # The parsed calls with their arguments, needed for accuracy scoring.
+    tool_calls: list[dict[str, Any]] = field(default_factory=list)
 
 
 @dataclass
@@ -42,6 +47,9 @@ class SessionResult:
     turns: list[TurnMetrics] = field(default_factory=list)
     messages: list[dict[str, Any]] = field(default_factory=list)
     error: str | None = None
+    long_context: bool | None = None
+    # Accuracy against BFCL ground truth (see a1_agent.scoring).
+    scores: dict[str, Any] | None = None
 
 
 class AgentHarness:
@@ -92,7 +100,6 @@ class AgentHarness:
         runtime = ToolRuntime(
             task.get("initial_config") or {},
             task["involved_classes"],
-            model_name="local",
             test_entry_id=task_id,
             long_context=self.long_context,
         )
@@ -125,12 +132,15 @@ class AgentHarness:
                     timings = resp.get("timings") or {}
                     prompt_tokens = usage.get("prompt_tokens")
                     completion_tokens = usage.get("completion_tokens")
-                    tokens_reprocessed = None
-                    if prompt_tokens is not None:
-                        # Baseline disables prefix cache, so each turn re-prefills
-                        # the entire prompt; the incremental new suffix is estimated
-                        # against the previous prompt length.
+                    # llama-server reports how many prompt tokens it actually
+                    # evaluated (prompt_n) and how many came from its prefix
+                    # cache (cache_n). With cache_prompt off, prompt_n is the
+                    # whole prompt. Fall back to prompt_tokens on servers that
+                    # do not send timings.
+                    tokens_reprocessed = timings.get("prompt_n")
+                    if tokens_reprocessed is None:
                         tokens_reprocessed = prompt_tokens
+                    tokens_cached = timings.get("cache_n")
                     tokens_sent_est = (
                         None
                         if prompt_tokens is None
@@ -206,6 +216,14 @@ class AgentHarness:
                             n_tool_calls=len(calls),
                             call_validity=validity,
                             cache_prompt=self.client.cache_prompt,
+                            tokens_cached=tokens_cached,
+                            tool_calls=[
+                                {
+                                    "name": c.get("name"),
+                                    "arguments": c.get("arguments") or {},
+                                }
+                                for c in calls
+                            ],
                         )
                     )
 
@@ -214,9 +232,19 @@ class AgentHarness:
                     # Continue the inner loop so the model can chain tools
                     # within the same user turn.
 
+            scores = self._score(task, turns)
             success = self._check_success(task, runtime)
+            if success is None and scores and scores.get("scored"):
+                # BFCL tasks have no custom check: use BFCL's state-based
+                # session success instead of leaving it null.
+                success = bool(scores["session_success"])
             return SessionResult(
-                task_id=task_id, success=success, turns=turns, messages=messages
+                task_id=task_id,
+                success=success,
+                turns=turns,
+                messages=messages,
+                long_context=self.long_context,
+                scores=scores,
             )
         except Exception as exc:  # noqa: BLE001 - harness must keep going
             return SessionResult(
@@ -225,7 +253,24 @@ class AgentHarness:
                 turns=turns,
                 messages=messages,
                 error=str(exc),
+                long_context=self.long_context,
             )
+        finally:
+            # A rerun of the same task must start from the initial state.
+            runtime.close()
+
+    def _score(
+        self, task: dict[str, Any], turns: list[TurnMetrics]
+    ) -> dict[str, Any] | None:
+        if not task.get("ground_truth"):
+            return None
+        try:
+            decoded = decode_turns(
+                [asdict(t) for t in turns], len(task["question"])
+            )
+            return score_session(task, decoded, long_context=self.long_context)
+        except Exception as exc:  # noqa: BLE001 - scoring must not kill a run
+            return {"scored": False, "reason": f"scoring error: {exc}"}
 
     def _check_success(self, task: dict[str, Any], runtime: ToolRuntime) -> bool | None:
         check = task.get("success_check")
@@ -266,6 +311,8 @@ def write_session_log(result: SessionResult, path: Path) -> None:
         "task_id": result.task_id,
         "success": result.success,
         "error": result.error,
+        "long_context": result.long_context,
+        "scores": result.scores,
         "turns": [asdict(t) for t in result.turns],
         "n_messages": len(result.messages),
     }
