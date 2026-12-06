@@ -82,6 +82,12 @@
       font-size: 0.95rem;
       font-weight: 600;
     }
+    .roofline-chart svg.trace {
+      width: 100%;
+      max-width: 42rem;
+      height: auto;
+      display: block;
+    }
     .tabs {
       display: inline-flex;
       flex-wrap: wrap;
@@ -461,7 +467,7 @@
           <th class="num">Achieved</th><th class="num">Compute</th>
           <th class="num">% mem roof</th><th class="num">% compute roof</th>
         </tr></thead><tbody>${row("Prefill", pre)}${row("Decode", dec)}</tbody></table>
-        <p class="note">Source: ${esc(rf.source || "—")} at ${esc(ctx)}. Model: 2·params FLOPs/token, weight + KV bytes (${num((assume.kv_bytes_per_token || 0) / 1024, 0)} KiB/token × context for decode). Pi 5 planning roofs: ${esc(String(bw))} GB/s bandwidth, ${esc(String(gf))} GFLOP/s compute (<code>configs/roofline.yaml</code>). Labels are comparative across stacks, not kernel profiling.</p>
+        <p class="note">Source: ${esc(rf.source || "—")} at ${esc(ctx)}. Model: 2·params FLOPs/token, weight + KV bytes (${num((assume.kv_bytes_per_token || 0) / 1024, 0)} KiB/token × context for decode). Pi 5 planning roofs: ${esc(String(bw))} GB/s bandwidth, ${esc(String(gf))} GFLOP/s compute (<code>configs/roofline.yaml</code>). Combined plot for every experiment: <strong>Overview</strong> tab → Roofline.</p>
       </div>`;
     }
 
@@ -469,6 +475,126 @@
       const dec = rooflineOf(run, data) && rooflineOf(run, data).decode;
       if (!dec) return "—";
       return bindingTitle(dec.binding);
+    }
+
+    function experimentLabel(run, baseline) {
+      const stack = stackOf(run, baseline);
+      const imp = stack.improvement;
+      if (imp === "prompt_cache") return "Prompt cache";
+      if (imp === "fp16_weights") return "FP16 weights";
+      if (imp === "weight_q8_0") return "Q8 weights";
+      if (imp === "kv_cache_q8_0") return "KV q8_0";
+      if (imp === "q8_prompt_cache") return "Q8 + prompt cache";
+      const cache = stack.cache_prompt === true ? " + cache" : "";
+      return `${stack.weights || "stack"}${cache}`;
+    }
+
+    function latestSweepPerStack(runs) {
+      const sweeps = runs
+        .filter((run) => run.kind === "sweep" && rooflineOf(run))
+        .sort(byDate);
+      const byStack = new Map();
+      sweeps.forEach((run) => {
+        byStack.set(stackKey(run), run);
+      });
+      return [...byStack.values()].sort(byDate);
+    }
+
+    function rooflineCombinedPlot(data) {
+      const runs = (data && data.runs) || [];
+      const baseline = (data && data.baseline) || {};
+      const constants = (data && data.project && data.project.roofline) || {};
+      const peakBw = Number(constants.peak_bandwidth_gbps) || 12.8;
+      const peakCompute = Number(constants.peak_compute_gflops) || 40;
+      const ridgeAi = peakCompute / peakBw;
+      const stacks = latestSweepPerStack(runs);
+      const palette = ["#1f2937", "#3a843f", "#c2410c", "#2563eb", "#7c3aed", "#0d9488", "#be123c"];
+      const points = [];
+      stacks.forEach((run, index) => {
+        const rf = rooflineOf(run);
+        const color = palette[index % palette.length];
+        const label = experimentLabel(run, baseline);
+        ["prefill", "decode"].forEach((phase) => {
+          const row = rf && rf[phase];
+          if (!row || row.arithmetic_intensity == null || row.achieved_gflops == null) return;
+          points.push({
+            x: row.arithmetic_intensity,
+            y: row.achieved_gflops,
+            phase,
+            label,
+            color,
+            binding: row.binding,
+          });
+        });
+      });
+      if (!points.length) {
+        return `<section class="panel"><h2>Roofline (all experiments)</h2><p class="empty">No sweep roofline points yet. Run export after characterization sweeps.</p></section>`;
+      }
+
+      const width = 720;
+      const height = 400;
+      const padL = 52;
+      const padR = 20;
+      const padT = 24;
+      const padB = 44;
+      const plotW = width - padL - padR;
+      const plotH = height - padT - padB;
+      const xMax = Math.max(ridgeAi * 1.35, ...points.map((p) => p.x)) * 1.08;
+      const yMax = Math.max(peakCompute * 1.08, ...points.map((p) => p.y)) * 1.05;
+      const xOf = (x) => padL + (x / xMax) * plotW;
+      const yOf = (y) => padT + (1 - y / yMax) * plotH;
+      const memX2 = Math.min(xMax, ridgeAi);
+      const memRoof = `M${xOf(0).toFixed(1)},${yOf(0).toFixed(1)} L${xOf(memX2).toFixed(1)},${yOf(peakBw * memX2).toFixed(1)}`;
+      const compRoof = `M${xOf(ridgeAi).toFixed(1)},${yOf(peakCompute).toFixed(1)} L${xOf(xMax).toFixed(1)},${yOf(peakCompute).toFixed(1)}`;
+
+      const dots = points.map((p) => {
+        const cx = xOf(p.x);
+        const cy = yOf(p.y);
+        const title = `${p.label} · ${p.phase} · ${bindingTitle(p.binding)} · ${num(p.y, 1)} GFLOP/s @ AI ${num(p.x, 2)}`;
+        if (p.phase === "decode") {
+          return `<polygon points="${cx},${(cy - 5).toFixed(1)} ${(cx + 5).toFixed(1)},${cy} ${cx},${(cy + 5).toFixed(1)} ${(cx - 5).toFixed(1)},${cy}" fill="${p.color}" stroke="#fff" stroke-width="1"><title>${esc(title)}</title></polygon>`;
+        }
+        return `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="5" fill="${p.color}" stroke="#fff" stroke-width="1"><title>${esc(title)}</title></circle>`;
+      }).join("");
+
+      const ridgeDot = `<circle cx="${xOf(ridgeAi).toFixed(1)}" cy="${yOf(peakCompute).toFixed(1)}" r="3" fill="${CHART.mark}"/>`;
+      const yTicks = [0, yMax * 0.25, yMax * 0.5, yMax * 0.75, yMax];
+      const yGrid = yTicks.map((tick) =>
+        `<line x1="${padL}" y1="${yOf(tick).toFixed(1)}" x2="${padL + plotW}" y2="${yOf(tick).toFixed(1)}" stroke="${CHART.grid}" stroke-dasharray="2 4"/>`
+      ).join("");
+      const yLabels = yTicks.map((tick) =>
+        `<text x="${padL - 6}" y="${yOf(tick).toFixed(1)}" text-anchor="end" dominant-baseline="middle" fill="${CHART.axis}" font-size="10">${num(tick, 0)}</text>`
+      ).join("");
+      const xTicks = [0, ridgeAi, xMax];
+      const xLabels = xTicks.map((tick) =>
+        `<text x="${xOf(tick).toFixed(1)}" y="${height - 10}" text-anchor="middle" fill="${CHART.axis}" font-size="10">${num(tick, 2)}</text>`
+      ).join("");
+
+      const legend = stacks.map((run, index) => {
+        const color = palette[index % palette.length];
+        return `<span><i class="swatch" style="background:${color}"></i>${esc(experimentLabel(run, baseline))}</span>`;
+      }).join("");
+
+      return `<section class="panel roofline-chart"><h2>Roofline — all Week 2 experiments</h2>
+        <figure class="figure">
+          <svg class="trace" viewBox="0 0 ${width} ${height}" role="img" aria-label="Roofline model for all experiment sweeps">
+            ${yGrid}
+            <line x1="${padL}" y1="${padT + plotH}" x2="${padL + plotW}" y2="${padT + plotH}" stroke="${CHART.grid}"/>
+            <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + plotH}" stroke="${CHART.grid}"/>
+            ${yLabels}
+            ${xLabels}
+            <path d="${memRoof}" fill="none" stroke="${CHART.decode}" stroke-width="2" stroke-dasharray="6 4"/>
+            <path d="${compRoof}" fill="none" stroke="${CHART.prefill}" stroke-width="2"/>
+            ${ridgeDot}
+            ${dots}
+            <text x="${padL + 4}" y="${padT + 12}" fill="${CHART.axis}" font-size="11">GFLOP/s</text>
+            <text x="${padL + plotW / 2}" y="${height - 24}" text-anchor="middle" fill="${CHART.axis}" font-size="11">Arithmetic intensity (FLOP / byte)</text>
+          </svg>
+          <p class="figure-caption">One point per experiment sweep (latest per stack)</p>
+          <div class="legend">${legend}</div>
+          <div class="legend"><span>◯ prefill</span><span>◆ decode</span><span><i class="swatch" style="background:${CHART.decode}"></i>memory roof (${num(peakBw, 1)} GB/s)</span><span><i class="swatch" style="background:${CHART.prefill}"></i>compute roof (${num(peakCompute, 0)} GFLOP/s)</span></div>
+          <p class="note">Points use characterization at ~4096 prompt tokens (<code>configs/roofline.yaml</code>). Ridge at AI ≈ ${num(ridgeAi, 2)} FLOP/byte. Left of the ridge → memory-bound region; shapes show prefill (circle) vs decode (diamond). Hover a point for the stack and binding label.</p>
+        </figure></section>`;
     }
 
     function stackChips(stack) {
@@ -1063,6 +1189,7 @@
         </tr>`;
       }).join("");
       return `${hero}
+        ${rooflineCombinedPlot(window.__data)}
         ${chart ? `<section class="panel"><h2>Prefill over time</h2>${chart}</section>` : ""}
         <section class="panel"><h2>Every recorded run</h2>
           <table><thead><tr><th>Date</th><th>Tab</th><th>Model</th><th>Weights</th><th class="num">Context</th><th class="num">Threads</th><th>cache_prompt</th><th class="num">Calls</th><th class="num">Prefill</th><th class="num">Decode</th><th>Decode roof</th><th class="num">Energy</th><th class="num">Temp max</th></tr></thead><tbody>${rows}</tbody></table>
