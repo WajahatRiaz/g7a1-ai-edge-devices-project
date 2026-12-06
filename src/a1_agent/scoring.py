@@ -26,6 +26,7 @@ logs written after the harness started recording ``tool_calls`` per request.
 from __future__ import annotations
 
 import ast
+import copy
 import uuid
 from collections import Counter
 from typing import Any
@@ -297,4 +298,117 @@ def score_session(
             "args_cover": rate("args_cover"),
         },
         "turns": turns,
+    }
+
+
+def _same_value(actual: Any, expected: Any) -> bool:
+    """Compare an argument with an expected value.
+
+    Numbers match within 1e-6 and words match ignoring case (BFCL accepts
+    'buy' as well as 'Buy'). A number given as a string does not match: the
+    backend rejects it, so it cannot have done the job.
+    """
+    if isinstance(expected, bool) or isinstance(actual, bool):
+        return actual is expected
+    if isinstance(expected, (int, float)):
+        if not isinstance(actual, (int, float)):
+            return False
+        return abs(float(actual) - float(expected)) < 1e-6
+    if isinstance(expected, str) and isinstance(actual, str):
+        return actual.lower() == expected.lower()
+    return actual == expected
+
+
+def _call_matches(call: dict[str, Any], wanted: dict[str, Any]) -> bool:
+    arguments = call.get("arguments") or {}
+    return call.get("name") == wanted["name"] and all(
+        _same_value(arguments.get(key), value)
+        for key, value in wanted.get("args", {}).items()
+    )
+
+
+def _calls_in_turn(turn_records: list[dict[str, Any]], turn: int) -> list[dict[str, Any]]:
+    return [
+        call
+        for record in turn_records
+        if int(record.get("turn_index", -1)) == turn
+        for call in record.get("tool_calls") or []
+    ]
+
+
+def initial_orders(task: dict[str, Any]) -> dict[Any, Any]:
+    """The task's starting orders, keyed the way TradingBot keys them."""
+    orders = ((task.get("initial_config") or {}).get("TradingBot") or {}).get(
+        "orders", {}
+    )
+    return {
+        int(k) if isinstance(k, str) and k.isdigit() else k: copy.deepcopy(v)
+        for k, v in orders.items()
+    }
+
+
+def check_early_detail_used(
+    check: dict[str, Any],
+    turn_records: list[dict[str, Any]],
+    trading_bot: Any | None,
+    orders_before_final_turn: dict[Any, Any],
+) -> dict[str, Any]:
+    """Did the model reuse a value it only saw early in the session?
+
+    ``check`` is an ``early_detail_used`` success_check. It passes only if:
+
+    * the value was planted: in ``needle_turn`` the model made ``needle_call``;
+    * the value was used: in ``final_turn`` it made ``required_call`` with the
+      expected arguments;
+    * it was not looked up again: none of ``forbidden_calls`` in any turn
+      after ``needle_turn``;
+    * the action took effect in the final turn: exactly one order was created
+      or changed during that turn (compared with ``orders_before_final_turn``)
+      and it matches ``order_matches``.
+    """
+    needle_turn = int(check.get("needle_turn", 0))
+    final_turn = int(check["final_turn"])
+
+    planted = True
+    if check.get("needle_call"):
+        planted = any(
+            _call_matches(call, check["needle_call"])
+            for call in _calls_in_turn(turn_records, needle_turn)
+        )
+
+    final_calls = _calls_in_turn(turn_records, final_turn)
+    used_value = any(_call_matches(call, check["required_call"]) for call in final_calls)
+
+    forbidden = set(check.get("forbidden_calls", []))
+    looked_up_again = [
+        {"turn": turn, "name": call.get("name")}
+        for turn in range(needle_turn + 1, final_turn + 1)
+        for call in _calls_in_turn(turn_records, turn)
+        if call.get("name") in forbidden
+    ]
+
+    orders_after = getattr(trading_bot, "orders", {}) or {}
+    changed = [
+        order
+        for key, order in orders_after.items()
+        if orders_before_final_turn.get(key) != order
+    ]
+    wanted = check.get("order_matches")
+    state_ok = len(changed) == 1 and (
+        not wanted
+        or (
+            isinstance(changed[0], dict)
+            and all(_same_value(changed[0].get(k), v) for k, v in wanted.items())
+        )
+    )
+
+    passed = planted and used_value and not looked_up_again and state_ok
+    return {
+        "passed": passed,
+        "planted": planted,
+        "used_early_value": used_value,
+        "looked_up_again": looked_up_again,
+        "state_ok": state_ok,
+        "orders_changed_in_final_turn": len(changed),
+        "final_turn_calls": [call.get("name") for call in final_calls],
     }

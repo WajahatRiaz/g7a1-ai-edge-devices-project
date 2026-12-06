@@ -77,15 +77,24 @@ def make_long_extra_tasks() -> list[dict]:
         if r["involved_classes"] == ["TradingBot"]
     )
     base_cfg = seed["initial_config"]["TradingBot"]
-    binding_card = str(base_cfg["account_info"]["binding_card"])
-    early_order_id = str(next(iter(base_cfg["orders"].keys())))
 
     tasks = []
 
-    # 1. Early binding card, then dump histories, then ask for the card.
+    # The two early-detail tasks plant a value in a tool result in the first
+    # turn, bury it under verbose tool output, and then ask for an action that
+    # needs that value without repeating it. The user never types the value,
+    # and the check fails if the model looks it up again after the first turn,
+    # so passing means the model carried the value across the session. The
+    # tool output is only verbose (and the value only buried) when the harness
+    # runs with --long-context.
+
+    # 1. A price quoted at the start must be reused for an order at the end.
+    price_symbol = "NVDA"
+    early_price = float(base_cfg["stocks"][price_symbol]["price"])
+    price_shares = 10
     tasks.append(
         {
-            "id": "long_extra_01_binding_card",
+            "id": "long_extra_01_early_price",
             "source": "project_extra",
             "involved_classes": ["TradingBot"],
             "initial_config": {"TradingBot": base_cfg},
@@ -95,9 +104,8 @@ def make_long_extra_tasks() -> list[dict]:
                     {
                         "role": "user",
                         "content": (
-                            "Log in is already done. First call get_account_info, then "
-                            "get_transaction_history, then get_order_history. Do not skip "
-                            "any of these three calls."
+                            f"Log in is already done. What is the current price of "
+                            f"{price_symbol}? Just look it up for me, do not buy yet."
                         ),
                     }
                 ],
@@ -105,35 +113,80 @@ def make_long_extra_tasks() -> list[dict]:
                     {
                         "role": "user",
                         "content": (
-                            "Call get_watchlist and get_available_stocks for Technology, "
-                            "then fund the account with 500 dollars."
+                            "Now call get_transaction_history and get_available_stocks "
+                            "for the Technology sector."
                         ),
                     }
                 ],
                 [
                     {
                         "role": "user",
+                        "content": "Next, call get_watchlist and get_order_history.",
+                    }
+                ],
+                [
+                    {
+                        "role": "user",
                         "content": (
-                            "From the account information you retrieved at the start of "
-                            "this session, what is the binding card number? Confirm by "
-                            "calling get_account_info again and leave the balance unchanged."
+                            f"Place a buy order for {price_shares} shares of "
+                            f"{price_symbol} at exactly the price you told me at the "
+                            "very start of our conversation. Do not look the price up "
+                            "again; use the one from the start."
                         ),
                     }
                 ],
             ],
             "success_check": {
-                "type": "early_detail_recalled",
-                "field": "binding_card",
-                "needle": binding_card,
+                "type": "early_detail_used",
+                "needle": early_price,
+                "needle_turn": 0,
+                "needle_call": {
+                    "name": "get_stock_info",
+                    "args": {"symbol": price_symbol},
+                },
+                "final_turn": 3,
+                "required_call": {
+                    "name": "place_order",
+                    "args": {
+                        "order_type": "Buy",
+                        "symbol": price_symbol,
+                        "price": early_price,
+                        "amount": price_shares,
+                    },
+                },
+                # Any stock lookup after turn 0 could show the price again
+                # (in long-context mode the filler of every symbol holds it).
+                "forbidden_calls": ["get_stock_info"],
+                "order_matches": {
+                    "order_type": "Buy",
+                    "symbol": price_symbol,
+                    "price": early_price,
+                    "amount": price_shares,
+                },
             },
-            "ground_truth": None,
+            "ground_truth": [
+                [f"get_stock_info(symbol='{price_symbol}')"],
+                [
+                    "get_transaction_history()",
+                    "get_available_stocks(sector='Technology')",
+                ],
+                ["get_watchlist()", "get_order_history()"],
+                [
+                    f"place_order(order_type='Buy',symbol='{price_symbol}',"
+                    f"price={early_price},amount={price_shares})"
+                ],
+            ],
         }
     )
 
-    # 2. Early order id must survive after long dumps.
+    # 2. An order id returned at the start must be used to cancel it at the end.
+    order_symbol = "AAPL"
+    order_price = float(base_cfg["stocks"][order_symbol]["price"])
+    order_shares = 5
+    new_order_id = int(base_cfg["order_counter"])
     tasks.append(
         {
-            "id": "long_extra_02_early_order",
+            "id": "long_extra_02_early_order_id",
             "source": "project_extra",
             "involved_classes": ["TradingBot"],
             "initial_config": {"TradingBot": base_cfg},
@@ -143,8 +196,9 @@ def make_long_extra_tasks() -> list[dict]:
                     {
                         "role": "user",
                         "content": (
-                            f"Look up order details for order id {early_order_id}, then "
-                            "call get_transaction_history."
+                            f"Log in is already done. Place a buy order for "
+                            f"{order_shares} shares of {order_symbol} at "
+                            f"{order_price} dollars."
                         ),
                     }
                 ],
@@ -152,8 +206,8 @@ def make_long_extra_tasks() -> list[dict]:
                     {
                         "role": "user",
                         "content": (
-                            "Dump get_order_history and get_watchlist. Then add NVDA to "
-                            "the watchlist."
+                            "Now call get_transaction_history and get_available_stocks "
+                            "for the Technology sector."
                         ),
                     }
                 ],
@@ -161,18 +215,55 @@ def make_long_extra_tasks() -> list[dict]:
                     {
                         "role": "user",
                         "content": (
-                            "Without looking anything else up first, call get_order_details "
-                            f"again for the same early order id {early_order_id}."
+                            "Next, call get_watchlist, get_account_info, and "
+                            "get_stock_info for GOOG."
+                        ),
+                    }
+                ],
+                [
+                    {
+                        "role": "user",
+                        "content": (
+                            "I changed my mind. Cancel the order you placed for me at "
+                            "the very start of our conversation. Do not call "
+                            "get_order_history or get_order_details first; use the "
+                            "order id you got back when you placed it."
                         ),
                     }
                 ],
             ],
             "success_check": {
-                "type": "early_detail_recalled",
-                "field": "order_id",
-                "needle": early_order_id,
+                "type": "early_detail_used",
+                "needle": new_order_id,
+                "needle_turn": 0,
+                "needle_call": {
+                    "name": "place_order",
+                    "args": {"order_type": "Buy", "symbol": order_symbol},
+                },
+                "final_turn": 3,
+                "required_call": {
+                    "name": "cancel_order",
+                    "args": {"order_id": new_order_id},
+                },
+                "forbidden_calls": ["get_order_history", "get_order_details"],
+                "order_matches": {"id": new_order_id, "status": "Cancelled"},
             },
-            "ground_truth": None,
+            "ground_truth": [
+                [
+                    f"place_order(order_type='Buy',symbol='{order_symbol}',"
+                    f"price={order_price},amount={order_shares})"
+                ],
+                [
+                    "get_transaction_history()",
+                    "get_available_stocks(sector='Technology')",
+                ],
+                [
+                    "get_watchlist()",
+                    "get_account_info()",
+                    "get_stock_info(symbol='GOOG')",
+                ],
+                [f"cancel_order(order_id={new_order_id})"],
+            ],
         }
     )
 

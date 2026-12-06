@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import copy
 import json
 import time
 from dataclasses import asdict, dataclass, field
@@ -11,7 +12,12 @@ from typing import Any
 from a1_agent.backends import ToolRuntime
 from a1_agent.client import LlamaServerClient
 from a1_agent.parse import parse_tool_calls, validate_call
-from a1_agent.scoring import decode_turns, score_session
+from a1_agent.scoring import (
+    check_early_detail_used,
+    decode_turns,
+    initial_orders,
+    score_session,
+)
 from a1_agent.schemas import (
     load_bfcl_tool_docs,
     schemas_system_prompt,
@@ -50,6 +56,8 @@ class SessionResult:
     long_context: bool | None = None
     # Accuracy against BFCL ground truth (see a1_agent.scoring).
     scores: dict[str, Any] | None = None
+    # Why a custom success_check passed or failed, when it reports that.
+    success_check_detail: dict[str, Any] | None = None
 
 
 class AgentHarness:
@@ -71,6 +79,8 @@ class AgentHarness:
         self.pass_tools_api = pass_tools_api
         self.tool_choice = tool_choice
         self.max_tool_iters = max_tool_iters
+        self.last_check_detail: dict[str, Any] | None = None
+        self._orders_before_final: dict[Any, Any] | None = None
 
         self.docs = load_bfcl_tool_docs(backends)
         self.openai_tools = tools_as_openai(self.docs)
@@ -110,8 +120,11 @@ class AgentHarness:
         prev_prompt_tokens = 0
         tools = self._tools_for_task(task["involved_classes"])
 
+        self.last_check_detail = None
+        self._orders_before_final = None
         try:
             for turn_index, user_bundle in enumerate(task["question"]):
+                self._snapshot_orders(task, runtime, turn_index)
                 # BFCL stores each user turn as a list of message dicts.
                 for user_msg in user_bundle:
                     messages.append(
@@ -233,7 +246,7 @@ class AgentHarness:
                     # within the same user turn.
 
             scores = self._score(task, turns)
-            success = self._check_success(task, runtime)
+            success = self._check_success(task, runtime, turns)
             if success is None and scores and scores.get("scored"):
                 # BFCL tasks have no custom check: use BFCL's state-based
                 # session success instead of leaving it null.
@@ -245,6 +258,7 @@ class AgentHarness:
                 messages=messages,
                 long_context=self.long_context,
                 scores=scores,
+                success_check_detail=self.last_check_detail,
             )
         except Exception as exc:  # noqa: BLE001 - harness must keep going
             return SessionResult(
@@ -272,7 +286,26 @@ class AgentHarness:
         except Exception as exc:  # noqa: BLE001 - scoring must not kill a run
             return {"scored": False, "reason": f"scoring error: {exc}"}
 
-    def _check_success(self, task: dict[str, Any], runtime: ToolRuntime) -> bool | None:
+    def _snapshot_orders(
+        self, task: dict[str, Any], runtime: ToolRuntime, turn_index: int
+    ) -> None:
+        """Keep the orders as they stand when the check's final turn starts."""
+        check = task.get("success_check") or {}
+        if check.get("type") != "early_detail_used":
+            return
+        if turn_index != int(check["final_turn"]):
+            return
+        bot = runtime.instances.get("TradingBot")
+        self._orders_before_final = (
+            copy.deepcopy(bot.orders) if bot is not None else initial_orders(task)
+        )
+
+    def _check_success(
+        self,
+        task: dict[str, Any],
+        runtime: ToolRuntime,
+        turns: list[TurnMetrics],
+    ) -> bool | None:
         check = task.get("success_check")
         if not check:
             return None
@@ -289,19 +322,17 @@ class AgentHarness:
             if bot is None:
                 return False
             return check["symbol"] in list(getattr(bot, "watch_list", []) or [])
-        if kind == "early_detail_recalled":
-            needle = str(check["needle"])
-            field_name = check.get("field")
-            bot = runtime.instances.get("TradingBot")
-            if bot is None:
-                return False
-            if field_name == "binding_card":
-                return needle == str(bot.account_info.get("binding_card"))
-            if field_name == "order_id":
-                return needle in {str(k) for k in getattr(bot, "orders", {})}
-            if field_name == "watch_symbol":
-                return needle in list(getattr(bot, "watch_list", []) or [])
-            return needle in json.dumps(bot.__dict__, default=str)
+        if kind == "early_detail_used":
+            verdict = check_early_detail_used(
+                check,
+                [asdict(t) for t in turns],
+                runtime.instances.get("TradingBot"),
+                self._orders_before_final
+                if self._orders_before_final is not None
+                else initial_orders(task),
+            )
+            self.last_check_detail = verdict
+            return verdict["passed"]
         return None
 
 
@@ -313,6 +344,7 @@ def write_session_log(result: SessionResult, path: Path) -> None:
         "error": result.error,
         "long_context": result.long_context,
         "scores": result.scores,
+        "success_check_detail": result.success_check_detail,
         "turns": [asdict(t) for t in result.turns],
         "n_messages": len(result.messages),
     }

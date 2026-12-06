@@ -113,12 +113,21 @@ def main() -> None:
                 decoded = decode_turns(turns, len(task["question"]))
                 scores = score_session(task, decoded, long_context=long_context)
                 row.update(status="scored", scores=scores)
+                if task.get("success_check"):
+                    # The task's own check (e.g. early_detail_used) was run
+                    # live by the harness; it needs backend state, so it is
+                    # read from the log, not recomputed here.
+                    row["custom_success"] = payload.get("success")
+                    row["success_check_detail"] = payload.get("success_check_detail")
             except Exception as exc:  # noqa: BLE001 - one bad log must not stop the rest
                 row["status"] = f"scoring error: {exc}"
         rows.append(row)
 
     scored = [r for r in rows if r["status"] == "scored"]
-    print(f"{'task':40s} {'success':8s} {'turns ok':9s} {'first fail':10s} names  args")
+    print(
+        f"{'task':40s} {'success':8s} {'turns ok':9s} {'first fail':10s} "
+        f"names  args  own check"
+    )
     for row in rows:
         if row["status"] != "scored":
             print(f"{str(row['task_id']):40s} {row['status']}")
@@ -128,13 +137,21 @@ def main() -> None:
         print(
             f"{row['task_id']:40s} {str(s['session_success']):8s} "
             f"{s['turns_ok']}/{s['turns_total']:<7} {str(s['first_failed_turn']):10s} "
-            f"{_fmt(rates['names_exact'])}   {_fmt(rates['args_exact'])}"
+            f"{_fmt(rates['names_exact'])}   {_fmt(rates['args_exact'])}  "
+            f"{'-' if 'custom_success' not in row else row['custom_success']}"
         )
     if scored:
         n_success = sum(1 for r in scored if r["scores"]["session_success"])
         turns_ok = sum(r["scores"]["turns_ok"] for r in scored)
         turns_total = sum(r["scores"]["turns_total"] for r in scored)
         share = f" ({turns_ok / turns_total:.1%})" if turns_total else ""
+        own = [r for r in scored if "custom_success" in r]
+        if own:
+            print(
+                "own checks (early_detail_used etc.): "
+                f"{sum(1 for r in own if r['custom_success'])}/{len(own)} passed; "
+                "'success' above is BFCL's state-based score"
+            )
         print(
             f"\nsessions: {n_success}/{len(scored)} successful; "
             f"turns: {turns_ok}/{turns_total} ok{share}"
