@@ -1,6 +1,6 @@
 {
   "schema": 3,
-  "updated_at": "2026-12-08T10:18:59.181067+00:00",
+  "updated_at": "2026-12-08T10:21:55.943363+00:00",
   "project": {
     "name": "Long Context Tool-Calling Agent",
     "course": "AI624 \u00b7 AI on Edge Devices \u00b7 Fall 2026",
@@ -4556,6 +4556,173 @@
           "utilization_vs_roof": {
             "memory": 0.228,
             "compute": 0.088
+          },
+          "binding": "memory"
+        }
+      }
+    },
+    {
+      "id": "2026-12-08T10-19-04Z",
+      "started_at": "2026-12-08T10:19:04.404269+00:00",
+      "ended_at": "2026-12-08T10:21:55.725804+00:00",
+      "kind": "sweep",
+      "command": [
+        "./scripts/characterize_baseline.sh",
+        "--config",
+        "configs/experiments/q4_k_m.yaml",
+        "--lengths",
+        "512,2048,4096"
+      ],
+      "exit_code": 0,
+      "stack": {
+        "milestone_week": 2,
+        "config_name": "week2_weight_q4_k_m",
+        "config_path": "configs/experiments/q4_k_m.yaml",
+        "improvement": "weight_q4_k_m",
+        "parent_baseline": "baseline_bf16_stateless",
+        "model": "Qwen3-1.7B",
+        "model_family": "Qwen3",
+        "model_size": "1.7B",
+        "weights": "Q4_K_M",
+        "gguf": "qwen3-1.7b-q4_k_m.gguf",
+        "context_size": 16384,
+        "threads": 4,
+        "cache_prompt": false,
+        "enable_thinking": true,
+        "schemas_in_system_prompt": true
+      },
+      "sessions": [],
+      "characterization": {
+        "pi_note": null,
+        "cache_prompt": false,
+        "context_size": 16384,
+        "measurements": [
+          {
+            "wall_s": 12.999815668910742,
+            "tokens_evaluated": 488,
+            "tokens_predicted": 32,
+            "prompt_ms": 9063.164,
+            "prompt_n": 488,
+            "predicted_ms": 3606.893,
+            "predicted_n": 32,
+            "prompt_per_second": 53.84433074365641,
+            "predicted_per_second": 8.594654734698256,
+            "requested_tokens_approx": 512,
+            "cache_prompt": false,
+            "peak_memory_bytes": null,
+            "energy_j": null,
+            "temp_c": null,
+            "throttled": null
+          },
+          {
+            "wall_s": 48.19660110305995,
+            "tokens_evaluated": 1951,
+            "tokens_predicted": 32,
+            "prompt_ms": 41917.588,
+            "prompt_n": 1951,
+            "predicted_ms": 6272.041,
+            "predicted_n": 32,
+            "prompt_per_second": 46.54370857407157,
+            "predicted_per_second": 4.942569731288428,
+            "requested_tokens_approx": 2048,
+            "cache_prompt": false,
+            "peak_memory_bytes": null,
+            "energy_j": null,
+            "temp_c": null,
+            "throttled": null
+          },
+          {
+            "wall_s": 109.91130763897672,
+            "tokens_evaluated": 3901,
+            "tokens_predicted": 32,
+            "prompt_ms": 99018.055,
+            "prompt_n": 3901,
+            "predicted_ms": 10881.336,
+            "predicted_n": 32,
+            "prompt_per_second": 39.396855452270806,
+            "predicted_per_second": 2.8489148758939162,
+            "requested_tokens_approx": 4096,
+            "cache_prompt": false,
+            "peak_memory_bytes": null,
+            "energy_j": null,
+            "temp_c": null,
+            "throttled": null
+          }
+        ]
+      },
+      "device": {
+        "platform": "Raspberry Pi 5 Model B Rev 1.0",
+        "is_raspberry_pi": true,
+        "report_as": "device",
+        "started_at": "2026-12-08T10:19:04.430143+00:00",
+        "ended_at": "2026-12-08T10:19:04.430143+00:00",
+        "duration_s": 0.031,
+        "interval_s": 600.0,
+        "n_samples": 1,
+        "marks": [],
+        "peak_memory_bytes": 4061396992,
+        "energy_j": null,
+        "temp_c_start": 59.8,
+        "temp_c_end": 59.8,
+        "temp_c_max": 59.8,
+        "temp_c_min": 59.8,
+        "throttled": "0x80000",
+        "throttled_now": [],
+        "throttled_during": [],
+        "throttled_since_boot": [
+          "soft_temp_limit_occurred"
+        ],
+        "power_samples": 1,
+        "notes": "No throttle bit was active during the recording. Since boot: soft_temp_limit_occurred.",
+        "series": [
+          {
+            "t_s": 0.031,
+            "power_w": 4.01939938398397,
+            "temp_c": 59.8,
+            "rss_bytes": 4061396992
+          }
+        ]
+      },
+      "roofline": {
+        "model": "simplified_roofline_v1",
+        "source": "characterization_sweep",
+        "anchor_context_tokens": 4096,
+        "assumptions": {
+          "peak_bandwidth_gbps": 17.1,
+          "peak_compute_gflops": 76.8,
+          "model_params": 1700000000.0,
+          "weight_bytes": 1181116006,
+          "kv_bytes_per_token": 114688.0,
+          "kv_scale": 1.0,
+          "flops_per_token": 3400000000
+        },
+        "prefill": {
+          "tok_s": 39.396855452270806,
+          "context_tokens": 3901,
+          "bytes_per_token": 1181230694,
+          "arithmetic_intensity": 2.878,
+          "achieved_gbps": 46.54,
+          "modeled_gflops": 133.95,
+          "roof_envelope_gflops": 49.22,
+          "achieved_gflops": 49.22,
+          "utilization_vs_roof": {
+            "memory": 2.721,
+            "compute": 1.744
+          },
+          "binding": "memory"
+        },
+        "decode": {
+          "tok_s": 2.8489148758939162,
+          "context_tokens": 3901,
+          "bytes_per_token": 1628513894,
+          "arithmetic_intensity": 2.088,
+          "achieved_gbps": 4.64,
+          "modeled_gflops": 9.69,
+          "roof_envelope_gflops": 35.7,
+          "achieved_gflops": 9.69,
+          "utilization_vs_roof": {
+            "memory": 0.271,
+            "compute": 0.126
           },
           "binding": "memory"
         }
