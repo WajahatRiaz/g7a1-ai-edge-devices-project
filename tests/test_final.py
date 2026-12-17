@@ -163,3 +163,21 @@ def test_server_error_text_reaches_the_session_error(monkeypatch):
     monkeypatch.setattr("a1_agent.client.requests.post", lambda url, json, timeout: Reply())
     with pytest.raises(requests.HTTPError, match="exceeds the available context size"):
         LlamaServerClient().chat([])
+
+
+def test_failed_stack_does_not_cancel_the_rest_of_the_queue(monkeypatch, tmp_path):
+    import final_runs
+
+    ran = []
+
+    def run_suite(args, name, cfg):
+        ran.append(name)
+        if name == "a1_q8":
+            raise RuntimeError("context overflow")
+
+    monkeypatch.setattr(final_runs, "run_suite", run_suite)
+    monkeypatch.setattr(sys, "argv", ["final_runs.py", "config", "a1_q8", "a1_q8_filter",
+                                      "--output", str(tmp_path)])
+    with pytest.raises(SystemExit, match="a1_q8"):
+        final_runs.main()
+    assert ran == ["a1_q8", "a1_q8_filter"]
