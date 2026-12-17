@@ -20,6 +20,8 @@ class LlamaServerClient:
         max_tokens: int = 2048,
         timeout_s: float = 1800.0,
         chat_template_kwargs: dict[str, Any] | None = None,
+        seed: int | None = None,
+        check_template: bool = False,
     ) -> None:
         self.base_url = base_url.rstrip("/")
         self.cache_prompt = cache_prompt
@@ -29,6 +31,8 @@ class LlamaServerClient:
         self.max_tokens = max_tokens
         self.timeout_s = timeout_s
         self.chat_template_kwargs = chat_template_kwargs or {}
+        self.seed = seed
+        self.check_template = check_template
 
     def health(self) -> bool:
         try:
@@ -59,6 +63,8 @@ class LlamaServerClient:
             "cache_prompt": self.cache_prompt,
             "stream": False,
         }
+        if self.seed is not None:
+            body["seed"] = self.seed
         if self.chat_template_kwargs:
             body["chat_template_kwargs"] = self.chat_template_kwargs
         if tools is not None:
@@ -66,6 +72,11 @@ class LlamaServerClient:
         if tool_choice is not None:
             body["tool_choice"] = tool_choice
 
+        rendered = None
+        if self.check_template:
+            probe = requests.post(f"{self.base_url}/apply-template", json=body, timeout=self.timeout_s)
+            probe.raise_for_status()
+            rendered = probe.json()["prompt"]
         t0 = time.perf_counter()
         response = requests.post(
             f"{self.base_url}/v1/chat/completions",
@@ -84,4 +95,5 @@ class LlamaServerClient:
             "timings": timings,
             "wall_s": wall_s,
             "raw": payload,
+            "rendered_prompt": rendered,
         }

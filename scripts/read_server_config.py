@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import shlex
 import sys
 from pathlib import Path
 
@@ -30,15 +31,17 @@ def main() -> None:
     ctv = server.get("cache_type_v") or ""
     parallel = int(server.get("parallel") or 1)
     name = str(cfg.get("name") or cfg_path.stem)
-    print(f"export A1_CONFIG_NAME={name!r}")
-    print(f"export A1_GGUF={str(gguf)!r}")
+    print(f"export A1_CONFIG_NAME={shlex.quote(name)}")
+    print(f"export A1_GGUF={shlex.quote(str(gguf))}")
     print(f"export A1_CTX={ctx}")
     print(f"export A1_CTX_MAX={ctx_max}")
     print(f"export A1_THREADS={threads}")
-    print(f"export A1_HOST={host!r}")
+    if server.get("threads_batch"):
+        print(f"export A1_THREADS_BATCH={int(server['threads_batch'])}")
+    print(f"export A1_HOST={shlex.quote(host)}")
     print(f"export A1_PORT={port}")
-    print(f"export A1_CACHE_TYPE_K={ctk!r}")
-    print(f"export A1_CACHE_TYPE_V={ctv!r}")
+    print(f"export A1_CACHE_TYPE_K={shlex.quote(ctk)}")
+    print(f"export A1_CACHE_TYPE_V={shlex.quote(ctv)}")
     print(f"export A1_PARALLEL={parallel}")
 
 

@@ -97,7 +97,7 @@ cmake -S third_party/llama.cpp -B build/llama.cpp \
   -DLLAMA_OPENSSL=ON
 
 cmake --build build/llama.cpp -j "$(nproc)" \
-  --target llama-server llama-cli llama-quantize llama-imatrix
+  --target llama-server llama-cli llama-quantize llama-imatrix llama-bench
 
 echo "llama-server: ${ROOT}/build/llama.cpp/bin/llama-server"
 echo "Python env:  ${ROOT}/.venv"
