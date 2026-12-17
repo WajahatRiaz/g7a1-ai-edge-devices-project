@@ -181,3 +181,19 @@ def test_failed_stack_does_not_cancel_the_rest_of_the_queue(monkeypatch, tmp_pat
     with pytest.raises(SystemExit, match="a1_q8"):
         final_runs.main()
     assert ran == ["a1_q8", "a1_q8_filter"]
+
+
+def test_filter_removes_long_watchlist_padding():
+    # BFCL's watchlist filler ends with Ellipsis, which repr() prints as a bare
+    # name. literal_eval rejected it, so the filter only truncated the padding.
+    from a1_agent.backends import ToolRuntime
+
+    task = load_task("multi_turn_long_context_118")
+    runtime = ToolRuntime(task["initial_config"], task["involved_classes"],
+                          test_entry_id=task["id"], long_context=True)
+    try:
+        raw, = runtime.execute([{"name": "get_watchlist", "arguments": {}}])
+    finally:
+        runtime.close()
+    assert raw.endswith("Ellipsis]")
+    assert json.loads(OutputPolicy("filter", 4000).render("get_watchlist", raw)) == ["NVDA", "TSLA", "GOOG"]
