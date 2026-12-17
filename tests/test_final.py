@@ -146,3 +146,20 @@ def test_buffer_log_and_cache_prefix_diagnostics(tmp_path):
     assert log["cache_check"]["exact"] == len(result.turns) - 1
     assert log["cache_check"]["rendered_pairs"] == 0
     assert log["final_prompt_tokens"] == result.turns[-1].prompt_tokens
+
+
+def test_server_error_text_reaches_the_session_error(monkeypatch):
+    # llama-server explains a 400 (e.g. context overflow) in the body. The
+    # runbook asks to disclose overflows, so the log must keep that text.
+    import requests
+
+    class Reply:
+        status_code = 400
+        text = '{"error":{"type":"exceed_context_size_error","message":"the request exceeds the available context size"}}'
+
+        def raise_for_status(self):
+            raise requests.HTTPError("400 Client Error: Bad Request for url: x", response=self)
+
+    monkeypatch.setattr("a1_agent.client.requests.post", lambda url, json, timeout: Reply())
+    with pytest.raises(requests.HTTPError, match="exceeds the available context size"):
+        LlamaServerClient().chat([])
