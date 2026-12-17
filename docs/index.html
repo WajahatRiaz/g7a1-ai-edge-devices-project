@@ -330,7 +330,7 @@
 
     function sampleEvery(intervalS) {
       const seconds = Number(intervalS);
-      if (!Number.isFinite(seconds) || seconds <= 0) return "10 min";
+      if (!Number.isFinite(seconds) || seconds <= 0) return "unknown";
       if (seconds >= 60) {
         const minutes = seconds / 60;
         return `${num(minutes, minutes >= 10 || Number.isInteger(minutes) ? 0 : 1)} min`;
@@ -445,8 +445,9 @@
       const peakCompute = constants.peak_compute_gflops || DEFAULT_ROOFLINE.peak_compute_gflops;
       const weightBytes = weightBytesForStack(stack, constants);
       const kvScale = kvScaleForStack(stack, constants);
+      const passes = Math.ceil(contextTokens / (constants.prefill_microbatch || 512));
       const bytesPerToken = prefill
-        ? weightBytes + kvB * kvScale
+        ? weightBytes * passes / contextTokens + kvB * kvScale
         : weightBytes + kvB * kvScale * contextTokens;
       const flopsPerToken = 2 * modelParams;
       const achievedGbps = (bytesPerToken * tokS) / 1e9;
@@ -454,7 +455,7 @@
       const ai = flopsPerToken / bytesPerToken;
       const ridgeAi = peakCompute / peakBw;
       const envelopeGflops = Math.min(peakCompute, peakBw * ai);
-      const achievedGflops = Math.min(modeledGflops, envelopeGflops);
+      const achievedGflops = modeledGflops;
       let binding = ai >= ridgeAi ? "compute" : "memory";
       const utilCompute = modeledGflops / peakCompute;
       const utilMemory = achievedGbps / peakBw;
@@ -485,8 +486,9 @@
       const promptTokens = [];
       turns.forEach((turn) => {
         if (turn.prompt_tokens != null) promptTokens.push(turn.prompt_tokens);
-        if (turn.prefill_ms && turn.prompt_tokens) {
-          prefillRates.push(turn.prompt_tokens / (turn.prefill_ms / 1000));
+        const evaluated = turn.tokens_reprocessed ?? turn.prompt_tokens;
+        if (turn.prefill_ms && evaluated) {
+          prefillRates.push(evaluated / (turn.prefill_ms / 1000));
         }
         if (turn.decode_ms && turn.completion_tokens) {
           decodeRates.push(turn.completion_tokens / (turn.decode_ms / 1000));
@@ -506,7 +508,7 @@
     }
 
     function ensureRoofline(run, data) {
-      if (run.roofline) return run.roofline;
+      if (run.roofline?.model === "simplified_roofline_v2") return run.roofline;
       const constants = rooflineConstants(data);
       const stack = stackOf(run, data.baseline);
       const rows = sweepMeasurements(run);
@@ -536,7 +538,7 @@
       const decode = computePhaseRoofline(decodeTokS, contextTokens, stack, constants, false);
       if (!prefill && !decode) return null;
       return {
-        model: "simplified_roofline_v1",
+        model: "simplified_roofline_v2",
         source,
         anchor_context_tokens: anchor,
         assumptions: {
@@ -555,7 +557,7 @@
 
     function hydrateRoofline(data) {
       (data.runs || []).forEach((run) => {
-        if (!run.roofline) {
+        if (run.roofline?.model !== "simplified_roofline_v2") {
           const computed = ensureRoofline(run, data);
           if (computed) run.roofline = computed;
         }
@@ -620,7 +622,7 @@
           <th class="num">Achieved</th><th class="num">Compute</th>
           <th class="num">% mem roof</th><th class="num">% compute roof</th>
         </tr></thead><tbody>${row("Prefill", pre)}${row("Decode", dec)}</tbody></table>
-        <p class="note">Source: ${esc(rf.source || "—")} at ${esc(ctx)}. Combined plot is at the top of every dashboard tab.</p>
+        <p class="note">${esc(rf.source || "—")} at ${esc(ctx)}. Prefill assumes one weight pass per microbatch of up to ${num(peaks?.prefill_microbatch || 512, 0)} tokens. Decode assumes one pass per token. Both labels are estimates.</p>
       </div>`;
     }
 
@@ -663,7 +665,6 @@
       const peakBw = Number(constants.peak_bandwidth_gbps) || 17.1;
       const peakCompute = Number(constants.peak_compute_gflops) || 76.8;
       const ridgeAi = peakCompute / peakBw;
-      const roofEnvelope = (ai) => Math.min(peakCompute, peakBw * ai);
       const stacks = latestSweepPerStack(runs, data);
       const palette = ["#1f2937", "#3a843f", "#c2410c", "#2563eb", "#7c3aed", "#0d9488", "#be123c"];
       const points = [];
@@ -677,7 +678,7 @@
           const ai = row.arithmetic_intensity;
           const modeled = row.modeled_gflops != null ? row.modeled_gflops : row.achieved_gflops;
           if (modeled == null) return;
-          const y = Math.min(modeled, roofEnvelope(ai));
+          const y = modeled;
           points.push({
             x: ai,
             y,
@@ -702,20 +703,21 @@
       const plotW = width - padL - padR;
       const plotH = height - padT - padB;
       const xMax = Math.max(ridgeAi * 1.35, ...points.map((p) => p.x)) * 1.08;
-      const yMax = peakCompute * 1.05;
-      const xOf = (x) => padL + (x / xMax) * plotW;
+      const yMax = Math.max(peakCompute, ...points.map((p) => p.y)) * 1.08;
+      // Spread the narrow decode region beside the much larger prefill intensities.
+      const xOf = (x) => padL + (Math.log1p(x) / Math.log1p(xMax)) * plotW;
       const yOf = (y) => padT + (1 - y / yMax) * plotH;
       const memX2 = Math.min(xMax, ridgeAi);
-      const memRoof = `M${xOf(0).toFixed(1)},${yOf(0).toFixed(1)} L${xOf(memX2).toFixed(1)},${yOf(Math.min(peakCompute, peakBw * memX2)).toFixed(1)}`;
+      const memRoof = Array.from({ length: 51 }, (_, i) => {
+        const x = memX2 * i / 50;
+        return `${i ? "L" : "M"}${xOf(x).toFixed(1)},${yOf(peakBw * x).toFixed(1)}`;
+      }).join(" ");
       const compRoof = `M${xOf(ridgeAi).toFixed(1)},${yOf(peakCompute).toFixed(1)} L${xOf(xMax).toFixed(1)},${yOf(peakCompute).toFixed(1)}`;
 
       const dots = points.map((p) => {
         const cx = xOf(p.x);
         const cy = yOf(p.y);
-        const clipped = p.modeled > p.y + 0.05;
-        const title = clipped
-          ? `${p.label} · ${p.phase} · ${bindingTitle(p.binding)} · AI ${num(p.x, 2)} · analytical ${num(p.modeled, 1)} GFLOP/s, shown at roof ${num(p.y, 1)} GFLOP/s`
-          : `${p.label} · ${p.phase} · ${bindingTitle(p.binding)} · ${num(p.y, 1)} GFLOP/s @ AI ${num(p.x, 2)}`;
+        const title = `${p.label} · ${p.phase} · ${bindingTitle(p.binding)} · ${num(p.y, 1)} GFLOP/s @ AI ${num(p.x, 2)}`;
         if (p.phase === "decode") {
           return `<polygon points="${cx},${(cy - 5).toFixed(1)} ${(cx + 5).toFixed(1)},${cy} ${cx},${(cy + 5).toFixed(1)} ${(cx - 5).toFixed(1)},${cy}" fill="${p.color}" stroke="#fff" stroke-width="1"><title>${esc(title)}</title></polygon>`;
         }
@@ -755,10 +757,10 @@
             <text x="${padL + 4}" y="${padT + 12}" fill="${CHART.axis}" font-size="11">GFLOP/s</text>
             <text x="${padL + plotW / 2}" y="${height - 24}" text-anchor="middle" fill="${CHART.axis}" font-size="11">Arithmetic intensity (FLOP / byte)</text>
           </svg>
-          <p class="figure-caption">One point per experiment sweep (latest per stack)</p>
+          <p class="figure-caption">Prefill and decode for the latest sweep per stack. The horizontal axis uses log(1 + intensity) spacing.</p>
           <div class="legend">${legend}</div>
           <div class="legend"><span>◯ prefill</span><span>◆ decode</span><span><i class="swatch" style="background:${CHART.decode}"></i>memory roof (${num(peakBw, 1)} GB/s)</span><span><i class="swatch" style="background:${CHART.prefill}"></i>compute roof (${num(peakCompute, 1)} GFLOP/s)</span></div>
-          <p class="note">Pi 5 planning roofs from <code>configs/roofline.yaml</code> (BCM2712, LPDDR4X-4267 ~${num(peakBw, 1)} GB/s; 4× A76 @ 2.4 GHz ~${num(peakCompute, 1)} GFLOP/s FP32 peak). Points are sweep characterization at ~4096 tokens. Y is min(analytical GFLOP/s, roof envelope)—never above the curves. If the 2·params×tok/s model exceeds the roof, hover shows the raw estimate. Ridge AI ≈ ${num(ridgeAi, 2)} FLOP/byte.</p>
+          <p class="note">The curves use Pi 5 planning limits. Points estimate effective GFLOP/s from twice the parameter count times tokens/s. Quantized kernels may exceed the FP32 reference. Prefill amortizes weights across each microbatch.</p>
         </figure></section>`;
     }
 

@@ -5,12 +5,19 @@ from __future__ import annotations
 import keyword
 import re
 import uuid
+from functools import lru_cache
 from typing import Any
 
 from bfcl_eval.eval_checker.multi_turn_eval import multi_turn_utils
 from bfcl_eval.eval_checker.multi_turn_eval.multi_turn_utils import (
     execute_multi_turn_func_call,
 )
+from a1_agent.schemas import load_bfcl_tool_docs
+
+
+@lru_cache(maxsize=1)
+def _tool_names() -> set[str]:
+    return {doc["name"] for doc in load_bfcl_tool_docs(["TradingBot", "MessageAPI"])}
 
 
 def format_python_call(name: str, arguments: dict[str, Any] | None) -> str:
@@ -35,6 +42,14 @@ def format_python_call(name: str, arguments: dict[str, Any] | None) -> str:
     if odd:
         parts.append(f"**{odd!r}")
     return f"{name}({', '.join(parts)})"
+
+
+def format_tool_call(call: dict) -> str:
+    # BFCL evaluates the string. Never interpolate an arbitrary model-supplied name.
+    name = call["name"]
+    if not isinstance(name, str) or name not in _tool_names():
+        return "unknown_tool()"
+    return format_python_call(name, call.get("arguments"))
 
 
 def drop_cached_instances(model_name: str) -> None:
@@ -76,9 +91,7 @@ class ToolRuntime:
         self._instances: dict[str, Any] = {}
 
     def execute(self, calls: list[dict[str, Any]]) -> list[str]:
-        call_strings = [
-            format_python_call(c["name"], c.get("arguments") or {}) for c in calls
-        ]
+        call_strings = [format_tool_call(call) for call in calls]
         results, instances = execute_multi_turn_func_call(
             call_strings,
             self.initial_config,

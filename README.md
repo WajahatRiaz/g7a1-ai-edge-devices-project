@@ -86,13 +86,15 @@ Each change is applied on top of the last accepted configuration. Every step is 
 | When | Due | Status | Deliverable |
 |---|---|---|---|
 | Week 1 presentation | 29 Nov 2026 | **Mostly complete** on the Pi | Tool subset, trace set, harness; one held-out session + characterization sweep on dashboard |
-| Week 2 presentation | 6 Dec 2026 | **Scaffolded** (run on Pi) | Prompt caching; weight and KV-cache quantization — `configs/experiments/`, `./scripts/run_week2.sh` |
-| Final presentation, demo, viva | 20 Dec 2026 | Not started | Further compression, context management, live demo |
-| Code and report | 24 Dec 2026 | Not started | Documented code and written report |
+| Week 2 presentation | 6 Dec 2026 | Single-task measurements | Prompt caching, FP16, Q8, Q4 and KV quantization. Only the Q4 archive contains an accuracy score (0/5 turns). |
+| Final presentation, demo, viva | 18 Dec per team plan, 20 Dec in handout | Experiment and CLI code added, measurements pending | Further compression, context management, live demo |
+| Code and report | 24 Dec 2026 | Pending | Documented code and written report |
+
+**Final experiments.** See the [runbook](configs/experiments/PENDING_RUNBOOK.md) and [candidate configurations](configs/final.yaml). The historical BF16 task 118 archive has exit code 1 and missing session accuracy. Its actual decode thread count was unrecorded and may have been two. Treat its timing as historical evidence with these limitations. The current YAML specifies four decode threads. The original harness cut each tool response after 12,000 characters. The new controls expose this as `legacy` alongside `full` and `filter`.
 
 ### 3.1 Week 1 checklist
 
-Legend: `[x]` done · `[ ]` still open. All metrics and accuracy scoring use this Raspberry Pi 5.
+Legend: `[x]` done · `[ ]` still open. Accuracy can run on a host with identical weights and settings. Report device performance from the Pi.
 
 #### Infrastructure
 
@@ -133,7 +135,7 @@ Aligned with [docs/Project_Description_AI624_2026.pdf](docs/Project_Description_
 
 **Before Week 2 experiments (prompt caching, quantization)**
 
-1. **Document Task 3 analysis** — From the held-out run and sweep on the dashboard: peak RSS (~6.1 GiB), thermal summary (no throttle on recorded runs), and a back-of-the-envelope bandwidth argument for decode (~0.5 tok/s vs BF16 weight + KV traffic). Add this to the report or `docs/Presentation.md`.
+1. **Document Task 3 analysis** — Compare the held-out peak RSS (5.69 GiB), sweep peak RSS (6.13 GiB), component buffer sizes and estimated decode traffic with measured copy bandwidth.
 2. **Score the full test split on the Pi** — PDF baseline expectation before optimization:
 
    ```bash
@@ -532,7 +534,7 @@ Full sequence with prompts between restarts: `./scripts/run_week2.sh` (set `WEEK
 
 **Dashboard roofline:** `./scripts/export_dashboard.py` attaches a simplified memory- vs compute-bound label per run (`scripts/roofline_model.py`, assumptions in `configs/roofline.yaml`). Sweep runs use the 4096-token characterization row; held-out runs use harness turn medians. GitHub Pages **Roofline** tab (and Overview) has the combined roofline plot for all experiment sweeps; each run tab has a table and binding chips.
 
-`./scripts/sample_device.sh -- <command>` samples the Pi for the whole command (default every 10 minutes; see `device.interval_s` in `configs/baseline.yaml`) and archives the trace under `results/baseline/history/<timestamp>/`. It sums paired PMIC rails (`vcgencmd pmic_read_adc`), reads `measure_temp` and `get_throttled`, and records `llama-server` peak RSS. A run with `throttled_now` set (`freq_capped` or `throttled`) is a throttled run. Sticky `0x80000` (`soft_temp_limit_occurred`) alone is history since boot, not a reason to discard the sample.
+`./scripts/sample_device.sh -- <command>` samples the Pi for the whole command and archives the trace under `results/baseline/history/<timestamp>/`. New configs set `device.interval_s` to 2 seconds. Historical dashboard runs used 600 seconds. The sampler sums paired PMIC rails (`vcgencmd pmic_read_adc`), reads `measure_temp` and `get_throttled`, and records `llama-server` peak RSS. Use `throttled_during` for the observed window and `throttled_since_boot` for earlier events.
 
 Manual equivalents:
 

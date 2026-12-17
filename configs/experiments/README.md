@@ -1,6 +1,6 @@
 # Week 2 experiments (AI624 A1)
 
-One knob per YAML. The BF16 baseline in `configs/baseline.yaml` is unchanged. Each experiment is a **sibling** config with `parent_baseline: baseline_bf16_stateless` and `dashboard.milestone_week: 2`.
+The Week 2 files are standalone YAMLs. The [final runner](PENDING_RUNBOOK.md) resolves each candidate from its parent in `configs/final.yaml` and saves the complete configuration with the run.
 
 | Config | Change | Server restart |
 |--------|--------|----------------|
@@ -9,7 +9,7 @@ One knob per YAML. The BF16 baseline in `configs/baseline.yaml` is unchanged. Ea
 | `weight_q8_0.yaml` | `models/qwen3-1.7b-q8_0.gguf` | `./scripts/quantize_weights.sh Q8_0`, then start with this `A1_CONFIG` |
 | `kv_q8_0.yaml` | `server.cache_type_k/v: q8_0` | BF16 weights + `--cache-type-k q8_0 --cache-type-v q8_0` via `start_server.sh` |
 | `q8_prompt_cache.yaml` | Q8 GGUF + `cache_prompt: true` | **Measured** Dec 2026 — primary candidate |
-| `q4_k_m.yaml` | `models/qwen3-1.7b-q4_k_m.gguf` | Run `phase_a2_quant_extras.sh` first; **config in repo, not measured yet** |
+| `q4_k_m.yaml` | `models/qwen3-1.7b-q4_k_m.gguf` | Dec 8 archive, task 118, four calls marked valid and 0/5 correct turns |
 | `q4_k_m_imatrix.yaml` | `models/qwen3-1.7b-q4_k_m_imatrix.gguf` | Same artifacts; **not measured yet** |
 
 Measure after each restart:

@@ -29,7 +29,7 @@ for _path in (
     if str(_path) not in sys.path:
         sys.path.insert(0, str(_path))
 
-from a1_agent.scoring import decode_turns, score_session  # noqa: E402
+from a1_agent.scoring import decode_turns, score_isolated_turns, score_session  # noqa: E402
 
 
 def load_tasks(paths: list[Path]) -> dict[str, dict]:
@@ -111,9 +111,10 @@ def main() -> None:
                 long_context = args.long_context == "on"
             try:
                 decoded = decode_turns(turns, len(task["question"]))
-                scores = score_session(task, decoded, long_context=long_context)
+                scorer = score_isolated_turns if payload.get("teacher_forced") else score_session
+                scores = scorer(task, decoded, long_context=long_context)
                 row.update(status="scored", scores=scores)
-                if task.get("success_check"):
+                if task.get("success_check") and not payload.get("teacher_forced"):
                     # The task's own check (e.g. early_detail_used) was run
                     # live by the harness; it needs backend state, so it is
                     # read from the log, not recomputed here.
@@ -141,7 +142,8 @@ def main() -> None:
             f"{'-' if 'custom_success' not in row else row['custom_success']}"
         )
     if scored:
-        n_success = sum(1 for r in scored if r["scores"]["session_success"])
+        sessions = [r for r in scored if r["scores"]["session_success"] is not None]
+        n_success = sum(1 for r in sessions if r["scores"]["session_success"])
         turns_ok = sum(r["scores"]["turns_ok"] for r in scored)
         turns_total = sum(r["scores"]["turns_total"] for r in scored)
         share = f" ({turns_ok / turns_total:.1%})" if turns_total else ""
@@ -152,10 +154,9 @@ def main() -> None:
                 f"{sum(1 for r in own if r['custom_success'])}/{len(own)} passed; "
                 "'success' above is BFCL's state-based score"
             )
-        print(
-            f"\nsessions: {n_success}/{len(scored)} successful; "
-            f"turns: {turns_ok}/{turns_total} ok{share}"
-        )
+        if sessions:
+            print(f"\nSuccessful sessions {n_success}/{len(sessions)}")
+        print(f"Correct turns {turns_ok}/{turns_total}{share}")
     if args.out:
         args.out.parent.mkdir(parents=True, exist_ok=True)
         with open(args.out, "w", encoding="utf-8") as f:
