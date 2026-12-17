@@ -147,7 +147,19 @@ def match_calls(
     }
 
 
+def _plain(value: Any) -> Any:
+    """Turn BFCL sets (e.g. MessageAPI.generated_ids) into lists so logs stay JSON."""
+    if isinstance(value, (set, frozenset)):
+        return sorted((_plain(item) for item in value), key=repr)
+    if isinstance(value, dict):
+        return {key: _plain(item) for key, item in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_plain(item) for item in value]
+    return value
+
+
 def _short(value: Any, limit: int = 300) -> Any:
+    value = _plain(value)
     text = repr(value)
     return value if len(text) <= limit else text[:limit] + "..."
 
