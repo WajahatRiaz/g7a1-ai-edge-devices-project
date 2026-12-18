@@ -8,6 +8,15 @@ from typing import Any
 import requests
 
 
+def _raise_for_status(response: requests.Response) -> None:
+    """Keep llama-server's error text (e.g. context overflow) in the session log."""
+    try:
+        response.raise_for_status()
+    except requests.HTTPError as exc:
+        detail = (response.text or "").strip()[:500]
+        raise requests.HTTPError(f"{exc} | server: {detail}", response=response) from exc
+
+
 class LlamaServerClient:
     def __init__(
         self,
@@ -73,7 +82,7 @@ class LlamaServerClient:
             timeout=self.timeout_s,
         )
         wall_s = time.perf_counter() - t0
-        response.raise_for_status()
+        _raise_for_status(response)
         payload = response.json()
         usage = payload.get("usage") or {}
         timings = payload.get("timings") or {}
