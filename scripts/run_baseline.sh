@@ -253,8 +253,14 @@ publish_dashboard() {
     return 0
   fi
   echo "  → commit and push ${message}"
-  git -C "${ROOT}" commit -m "${message}"
-  git -C "${ROOT}" push origin HEAD
+  if ! git -C "${ROOT}" commit -m "${message}"; then
+    echo "WARNING: git commit failed (merge/conflict?). Dashboard JSON is updated on disk only." >&2
+    git -C "${ROOT}" reset HEAD docs/data/dashboard.json 2>/dev/null || true
+    return 0
+  fi
+  if ! git -C "${ROOT}" push origin HEAD; then
+    echo "WARNING: git push failed (e.g. remote ahead). Local commit kept; pull/rebase and push later." >&2
+  fi
 }
 
 STANDALONE_EXPORT=false

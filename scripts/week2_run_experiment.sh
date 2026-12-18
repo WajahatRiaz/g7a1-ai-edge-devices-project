@@ -72,7 +72,11 @@ if [[ "${ready}" != true ]]; then
 fi
 echo "==> Server OK"
 
-echo "==> Running ./scripts/run_baseline.sh --config ${CONFIG_REL}"
-./scripts/run_baseline.sh --config "${CONFIG_REL}"
+baseline_args=(--config "${CONFIG_REL}")
+if [[ "${A1_NO_GIT_PUBLISH:-}" == 1 ]]; then
+  baseline_args+=(--no-git-push)
+fi
+echo "==> Running ./scripts/run_baseline.sh ${baseline_args[*]}"
+./scripts/run_baseline.sh "${baseline_args[@]}"
 
 echo "==> Done. llama-server is still running; stop with: pkill -f llama-server"

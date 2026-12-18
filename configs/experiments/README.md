@@ -9,7 +9,7 @@ The Week 2 files are standalone YAMLs. The [final runner](PENDING_RUNBOOK.md) re
 | `weight_q8_0.yaml` | `models/qwen3-1.7b-q8_0.gguf` | `./scripts/quantize_weights.sh Q8_0`, then start with this `A1_CONFIG` |
 | `kv_q8_0.yaml` | `server.cache_type_k/v: q8_0` | BF16 weights + `--cache-type-k q8_0 --cache-type-v q8_0` via `start_server.sh` |
 | `q8_prompt_cache.yaml` | Q8 GGUF + `cache_prompt: true` | **Measured** Dec 2026 — primary candidate |
-| `q4_k_m.yaml` | `models/qwen3-1.7b-q4_k_m.gguf` | Dec 8 archive, task 118, four calls marked valid and 0/5 correct turns |
+| `q4_k_m.yaml` | `models/qwen3-1.7b-q4_k_m.gguf` | Measured 8 Dec 2026 (`2026-12-08T09-36-12Z` held-out / `10-19-04Z` sweep) |
 | `q4_k_m_imatrix.yaml` | `models/qwen3-1.7b-q4_k_m_imatrix.gguf` | Same artifacts; **not measured yet** |
 
 Measure after each restart:
