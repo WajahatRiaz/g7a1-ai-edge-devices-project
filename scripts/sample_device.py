@@ -30,7 +30,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_DIR = ROOT / "results" / "baseline"
 DEFAULT_CONFIG = ROOT / "configs" / "baseline.yaml"
-DEFAULT_INTERVAL_S = 2.0
+DEFAULT_INTERVAL_S = 600.0
 
 sys.path.insert(0, str(ROOT / "scripts"))
 from stack_snapshot import config_path_from_command, snapshot_stack  # noqa: E402
@@ -529,9 +529,9 @@ def cmd_wrap(args: argparse.Namespace) -> None:
     if not command:
         raise SystemExit("usage: ./scripts/sample_device.sh -- <command>")
 
-    stamp = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H-%M-%S.%fZ")
+    stamp = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H-%M-%SZ")
     run_dir = Path(args.dir) / "history" / stamp
-    run_dir.mkdir(parents=True)
+    run_dir.mkdir(parents=True, exist_ok=True)
     started = now_iso()
     kind = infer_kind(command)
     stop_event = threading.Event()
@@ -541,27 +541,23 @@ def cmd_wrap(args: argparse.Namespace) -> None:
         t0 = time.perf_counter()
         path = trace_path(run_dir)
         with open(path, "a", encoding="utf-8") as handle, ThreadPoolExecutor(max_workers=3) as pool:
-            while True:
-                # Include a closing sample so the last partial interval contributes to energy.
-                finishing = stop_event.is_set()
+            while not stop_event.is_set():
                 point = sample_once(vcgencmd, pool)
                 point["t_s"] = round(time.perf_counter() - t0, 3)
                 handle.write(json.dumps(point) + "\n")
                 handle.flush()
-                if finishing:
-                    break
-                stop_event.wait(max(0.2, args.interval))
+                deadline = time.perf_counter() + max(0.2, args.interval)
+                while not stop_event.is_set() and time.perf_counter() < deadline:
+                    time.sleep(0.05)
 
     print(f"recording {kind} {stamp}", flush=True)
     worker = threading.Thread(target=loop, name="device-sampler", daemon=True)
     worker.start()
     env = os.environ.copy()
     env["A1_RESULTS_DIR"] = str(run_dir)
-    try:
-        completed = subprocess.run(command, env=env, cwd=str(ROOT))
-    finally:
-        stop_event.set()
-        worker.join(timeout=15)
+    completed = subprocess.run(command, env=env, cwd=str(ROOT))
+    stop_event.set()
+    worker.join(timeout=15)
     rows = load_trace(trace_path(run_dir))
     write_summary(run_dir, rows, args.interval)
     if kind == "power":
@@ -726,8 +722,7 @@ def main() -> None:
 
     args = parser.parse_args()
     if hasattr(args, "interval") and args.interval is None:
-        config = config_path_from_command(args.command) if args.cmd == "wrap" else DEFAULT_CONFIG
-        args.interval = configured_interval_s(config)
+        args.interval = configured_interval_s()
     args.func(args)
 
 

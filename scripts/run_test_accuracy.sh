@@ -21,7 +21,7 @@ if [[ ! -f "${CONFIG}" ]]; then
 fi
 
 REL="${CONFIG#${ROOT}/}"
-OPTIONS=()
+HARNESS=(./scripts/run_harness.sh --config "${REL}" --split test)
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -32,14 +32,14 @@ while [[ $# -gt 0 ]]; do
       else
         REL="$2"
       fi
+      HARNESS=(./scripts/run_harness.sh --config "${REL}" --split test)
       shift 2
       ;;
     *)
-      OPTIONS+=("$1")
+      HARNESS+=("$1")
       shift
       ;;
   esac
 done
 
-exec "${ROOT}/scripts/sample_device.sh" -- ./scripts/run_harness.sh \
-  --config "${REL}" --split test "${OPTIONS[@]}"
+exec "${ROOT}/scripts/sample_device.sh" -- "${HARNESS[@]}"

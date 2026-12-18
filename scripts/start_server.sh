@@ -15,8 +15,8 @@ A1_CONFIG="${A1_CONFIG:-${CONFIG:-${ROOT}/configs/baseline.yaml}}"
 NPROC="$(nproc)"
 
 if [[ -f "${A1_CONFIG}" && -x "${ROOT}/.venv/bin/python" ]]; then
-  settings="$("$ROOT/.venv/bin/python" "$ROOT/scripts/read_server_config.py" "$A1_CONFIG")"
-  eval "$settings"
+  # shellcheck disable=SC1090
+  eval "$("${ROOT}/.venv/bin/python" "${ROOT}/scripts/read_server_config.py" "${A1_CONFIG}")"
 fi
 
 BF16="${ROOT}/models/qwen3-1.7b-bf16.gguf"
@@ -49,7 +49,7 @@ if (( CTX > CTX_MAX )); then
   exit 1
 fi
 THREADS="${THREADS:-${A1_THREADS:-2}}"
-THREADS_BATCH="${THREADS_BATCH:-${A1_THREADS_BATCH:-${NPROC}}}"
+THREADS_BATCH="${THREADS_BATCH:-${NPROC}}"
 PARALLEL="${PARALLEL:-${A1_PARALLEL:-1}}"
 
 if [[ -z "${SERVER_TIMEOUT:-}" && -f "${A1_CONFIG}" && -x "${ROOT}/.venv/bin/python" ]]; then
@@ -85,11 +85,7 @@ if [[ ${#CACHE_EXTRA[@]} -gt 0 ]]; then
 fi
 echo "Timeout: ${SERVER_TIMEOUT}s (llama-server --timeout; see YAML)"
 echo "Stop:    pkill -f llama-server"
-AFFINITY=()
-if [[ -n "${A1_CPU_LIST:-}" ]]; then
-  AFFINITY=(taskset -c "${A1_CPU_LIST}")
-fi
-exec "${AFFINITY[@]}" "${SERVER}" \
+exec "${SERVER}" \
   -m "${GGUF}" \
   -c "${CTX}" \
   --timeout "${SERVER_TIMEOUT}" \

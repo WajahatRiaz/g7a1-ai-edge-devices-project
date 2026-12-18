@@ -33,14 +33,7 @@ if [[ -n "${IMATRIX}" ]]; then
   EXTRA=(--imatrix "${IMATRIX}")
 fi
 
-if [[ "$#" -gt 3 ]]; then
-  EXTRA+=("${@:4}")
-fi
 echo "==> ${SRC} -> ${OUT} (${QUANT})"
-temporary="$OUT.partial.$$"
-"$QUANTIZER" "${EXTRA[@]}" "$SRC" "$temporary" "$QUANT"
-mv -- "$temporary" "$OUT"
-sha256sum "$OUT" > "$OUT.sha256"
-stat -c '%n %s bytes' "$OUT"
+"${QUANTIZER}" "${EXTRA[@]}" "${SRC}" "${OUT}" "${QUANT}"
 ls -lh "${OUT}"
 echo "Example: A1_CONFIG=configs/experiments/weight_q8_0.yaml ./scripts/start_server.sh"

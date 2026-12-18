@@ -73,11 +73,8 @@ def harness_throughput(run: dict[str, Any]) -> tuple[float | None, float | None,
         completion_tok = turn.get("completion_tokens")
         if prompt_tok is not None:
             prompt_tokens.append(int(prompt_tok))
-        evaluated = turn.get("tokens_reprocessed")
-        if evaluated is None:
-            evaluated = prompt_tok
-        if prefill_ms and evaluated:
-            prefill_rates.append(float(evaluated) / (float(prefill_ms) / 1000.0))
+        if prefill_ms and prompt_tok:
+            prefill_rates.append(float(prompt_tok) / (float(prefill_ms) / 1000.0))
         if decode_ms and completion_tok:
             decode_rates.append(float(completion_tok) / (float(decode_ms) / 1000.0))
     return median(prefill_rates), median(decode_rates), max(prompt_tokens) if prompt_tokens else None
@@ -101,15 +98,13 @@ def _phase_roofline(
     peak_bandwidth_gbps: float,
     peak_compute_gflops: float,
     prefill: bool,
-    microbatch: int = 512,
 ) -> dict[str, Any] | None:
     if tok_s is None or tok_s <= 0 or context_tokens <= 0:
         return None
 
     if prefill:
-        # Approximate one weight read per microbatch plus each token's KV write.
-        passes = math.ceil(context_tokens / microbatch)
-        bytes_per_token = weight_bytes * passes / context_tokens + kv_bytes_per_token * kv_scale
+        # Batched prompt: one full weight pass per prompt token (first-order).
+        bytes_per_token = weight_bytes + kv_bytes_per_token * kv_scale
         flops_per_token = 2.0 * model_params
     else:
         # Autoregressive decode: read weights + full KV prefix each step.
@@ -128,7 +123,11 @@ def _phase_roofline(
             peak_compute_gflops,
             peak_bandwidth_gbps * arithmetic_intensity,
         )
-    achieved_gflops = modeled_gflops
+    achieved_gflops = (
+        min(modeled_gflops, envelope_gflops)
+        if envelope_gflops is not None
+        else modeled_gflops
+    )
 
     util_compute = modeled_gflops / peak_compute_gflops if peak_compute_gflops else None
     util_memory = achieved_gbps / peak_bandwidth_gbps if peak_bandwidth_gbps else None
@@ -198,7 +197,6 @@ def analyze_run(run: dict[str, Any], constants: dict[str, Any] | None = None) ->
         peak_bandwidth_gbps=peak_bandwidth_gbps,
         peak_compute_gflops=peak_compute_gflops,
         prefill=True,
-        microbatch=int(constants.get("prefill_microbatch", 512)),
     )
     decode = _phase_roofline(
         tok_s=float(decode_tok_s) if decode_tok_s is not None else None,
@@ -215,13 +213,12 @@ def analyze_run(run: dict[str, Any], constants: dict[str, Any] | None = None) ->
         return None
 
     return {
-        "model": "simplified_roofline_v2",
+        "model": "simplified_roofline_v1",
         "source": source,
         "anchor_context_tokens": anchor,
         "assumptions": {
             "peak_bandwidth_gbps": peak_bandwidth_gbps,
             "peak_compute_gflops": peak_compute_gflops,
-            "prefill_microbatch": constants.get("prefill_microbatch", 512),
             "model_params": model_params,
             "weight_bytes": round(weight_bytes),
             "kv_bytes_per_token": kv_bytes_per_token,

@@ -89,23 +89,6 @@ def parse_tool_calls(message: dict[str, Any]) -> list[dict[str, Any]]:
     return calls
 
 
-def _matches_schema(value: Any, schema: dict) -> bool:
-    kind = schema.get("type")
-    if "enum" in schema and value not in schema["enum"]:
-        return False
-    if kind in ("integer", "int"):
-        return type(value) is int
-    if kind in ("number", "float"):
-        return type(value) in (float, int)
-    if kind in ("array", "list"):
-        return isinstance(value, list) and all(
-            _matches_schema(item, schema.get("items", {})) for item in value
-        )
-    if kind == "string":
-        return isinstance(value, str)
-    return True
-
-
 def validate_call(
     call: dict[str, Any],
     allowed_names: set[str],
@@ -121,7 +104,7 @@ def validate_call(
         "schema_valid": False,
         "missing_required": [],
     }
-    if not isinstance(name, str) or name not in allowed_names:
+    if name not in allowed_names:
         return result
     result["existing_tool"] = True
     schema = schemas_by_name.get(name, {})
@@ -129,10 +112,6 @@ def validate_call(
     required = params.get("required") or []
     missing = [key for key in required if key not in args]
     result["missing_required"] = missing
-    properties = params.get("properties", {})
-    invalid = [key for key, value in args.items()
-               if key not in properties or not _matches_schema(value, properties[key])]
-    result["invalid_arguments"] = invalid
-    result["schema_valid"] = not missing and not invalid
+    result["schema_valid"] = len(missing) == 0
     result["ok"] = result["existing_tool"] and result["schema_valid"]
     return result

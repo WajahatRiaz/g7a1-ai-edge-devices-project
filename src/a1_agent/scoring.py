@@ -40,7 +40,7 @@ from bfcl_eval.eval_checker.multi_turn_eval.multi_turn_utils import (
     is_empty_execute_response,
 )
 
-from a1_agent.backends import drop_cached_instances, format_tool_call
+from a1_agent.backends import drop_cached_instances, format_python_call
 
 
 def decode_turns(
@@ -62,7 +62,7 @@ def decode_turns(
             continue
         calls = record.get("tool_calls") or []
         step = [
-            format_tool_call(c)
+            format_python_call(c["name"], c.get("arguments") or {})
             for c in calls
             if c.get("name")
         ]
@@ -298,29 +298,6 @@ def score_session(
             "args_cover": rate("args_cover"),
         },
         "turns": turns,
-    }
-
-
-def score_isolated_turns(task: dict, decoded: list, *, long_context: bool) -> dict:
-    """Score each prediction after a correct prefix, excluding reference turns."""
-    rows = []
-    reference = task["ground_truth"]
-    for index in range(len(reference)):
-        prefix = [[calls] if calls else [] for calls in reference[:index]]
-        partial = dict(task, ground_truth=reference[:index + 1])
-        scored = score_session(partial, prefix + [decoded[index]], long_context=long_context)
-        rows.append(scored["turns"][-1])
-    judged = [row for row in rows if row["ok"] is not None]
-    correct = sum(row["ok"] for row in judged)
-    return {
-        "scored": True, "teacher_forced": True, "session_success": None,
-        "turns": rows, "turns_ok": correct, "turns_total": len(judged),
-        "per_turn_accuracy": correct / len(judged) if judged else None,
-        "first_failed_turn": next((r["turn"] for r in judged if not r["ok"]), None),
-        "call_match_rates": {
-            key: sum(r["call_match"][key] for r in judged) / len(judged)
-            for key in ("names_exact", "names_cover", "args_exact", "args_cover") if judged
-        },
     }
 
 

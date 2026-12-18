@@ -5,21 +5,17 @@ from __future__ import annotations
 import copy
 import json
 import time
-from collections.abc import Callable
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any
 
 from a1_agent.backends import ToolRuntime
 from a1_agent.client import LlamaServerClient
-from a1_agent.context import OutputPolicy
 from a1_agent.parse import parse_tool_calls, validate_call
-from a1_agent.reference import replay_turn
 from a1_agent.scoring import (
     check_early_detail_used,
     decode_turns,
     initial_orders,
-    score_isolated_turns,
     score_session,
 )
 from a1_agent.schemas import (
@@ -46,11 +42,6 @@ class TurnMetrics:
     cache_prompt: bool
     # Prompt tokens served from llama-server's prefix cache (timings.cache_n).
     tokens_cached: int | None = None
-    previous_prompt_tokens: int | None = None
-    template_prefix_preserved: bool | None = None
-    tool_chars_raw: int = 0
-    tool_chars_sent: int = 0
-    elapsed_ms: float | None = None
     # The parsed calls with their arguments, needed for accuracy scoring.
     tool_calls: list[dict[str, Any]] = field(default_factory=list)
 
@@ -67,10 +58,6 @@ class SessionResult:
     scores: dict[str, Any] | None = None
     # Why a custom success_check passed or failed, when it reports that.
     success_check_detail: dict[str, Any] | None = None
-    teacher_forced: bool = False
-    seed: int | None = None
-    policy: OutputPolicy = field(default_factory=OutputPolicy)
-    wall_ms: float | None = None
 
 
 class AgentHarness:
@@ -84,7 +71,6 @@ class AgentHarness:
         pass_tools_api: bool = True,
         tool_choice: str | None = "auto",
         max_tool_iters: int = 8,
-        policy: OutputPolicy | None = None,
     ) -> None:
         self.client = client
         self.backends = backends
@@ -93,7 +79,6 @@ class AgentHarness:
         self.pass_tools_api = pass_tools_api
         self.tool_choice = tool_choice
         self.max_tool_iters = max_tool_iters
-        self.policy = policy or OutputPolicy()
         self.last_check_detail: dict[str, Any] | None = None
         self._orders_before_final: dict[Any, Any] | None = None
 
@@ -106,11 +91,6 @@ class AgentHarness:
             if put_schemas_in_system
             else "You are a tool-calling agent. Use the provided tools."
         )
-        if not pass_tools_api:
-            self.system_prompt += (
-                '\nFor each call write <tool_call>{"name":"TOOL_NAME","arguments":{}}</tool_call>.'
-                ' Replace TOOL_NAME and supply the required arguments. Wait for the tool result.'
-            )
         # Per-backend OpenAI tool lists (API can expose only involved backends).
         self._tools_by_backend = {
             backend: tools_as_openai(load_bfcl_tool_docs([backend]))
@@ -125,46 +105,25 @@ class AgentHarness:
             tools.extend(self._tools_by_backend.get(cls, []))
         return tools or self.openai_tools
 
-    def _runtime(self, task: dict) -> ToolRuntime:
-        return ToolRuntime(
+    def run_task(self, task: dict[str, Any]) -> SessionResult:
+        task_id = task["id"]
+        runtime = ToolRuntime(
             task.get("initial_config") or {},
             task["involved_classes"],
-            test_entry_id=task["id"],
+            test_entry_id=task_id,
             long_context=self.long_context,
         )
-
-    def run_task(
-        self, task: dict[str, Any], *, teacher_forced: bool = False,
-        on_step: Callable[[TurnMetrics, dict], None] | None = None,
-    ) -> SessionResult:
-        if teacher_forced and not task.get("ground_truth"):
-            raise ValueError("Isolated-turn evaluation requires ground truth")
-        task_id = task["id"]
-        runtime = self._runtime(task)
-        started = time.perf_counter()
         messages: list[dict[str, Any]] = [
             {"role": "system", "content": self.system_prompt}
         ]
         turns: list[TurnMetrics] = []
-        prev_prompt_tokens = None
-        previous_render = None
+        prev_prompt_tokens = 0
         tools = self._tools_for_task(task["involved_classes"])
 
         self.last_check_detail = None
         self._orders_before_final = None
         try:
             for turn_index, user_bundle in enumerate(task["question"]):
-                if teacher_forced and turn_index:
-                    # Discard the prediction and its side effects before the next turn.
-                    runtime.close()
-                    runtime = self._runtime(task)
-                    messages = messages[:1]
-                    for prior in range(turn_index):
-                        messages.extend(replay_turn(
-                            runtime, task, prior, self.schemas_by_name, self.policy
-                        ))
-                    prev_prompt_tokens = None
-                    previous_render = None
                 self._snapshot_orders(task, runtime, turn_index)
                 # BFCL stores each user turn as a list of message dicts.
                 for user_msg in user_bundle:
@@ -179,12 +138,6 @@ class AgentHarness:
                         tools=tools,
                         tool_choice=self.tool_choice if tools else None,
                     )
-                    elapsed_ms = (time.perf_counter() - started) * 1000
-                    rendered = resp.get("rendered_prompt")
-                    preserved = None
-                    if previous_render is not None and rendered is not None:
-                        preserved = rendered[:len(previous_render)] == previous_render
-                    previous_render = rendered
                     message = resp["message"]
                     messages.append(message)
 
@@ -204,8 +157,10 @@ class AgentHarness:
                     tokens_sent_est = (
                         None
                         if prompt_tokens is None
-                        else max(prompt_tokens - (prev_prompt_tokens or 0), 0)
+                        else max(prompt_tokens - prev_prompt_tokens, 0)
                     )
+                    if prompt_tokens is not None:
+                        prev_prompt_tokens = prompt_tokens
 
                     prefill_ms = None
                     decode_ms = None
@@ -219,13 +174,13 @@ class AgentHarness:
                         validate_call(c, self.allowed_names, self.schemas_by_name)
                         for c in calls
                     ]
-                    if on_step is None and calls:
+                    if calls:
                         print(
                             f"  turn {turn_index}: tool_calls="
                             f"{[c.get('name') for c in calls]}",
                             flush=True,
                         )
-                    elif on_step is None:
+                    else:
                         preview = (message.get("content") or "")[:160].replace("\n", " ")
                         print(
                             f"  turn {turn_index}: no tool_calls "
@@ -234,14 +189,23 @@ class AgentHarness:
                         )
 
                     tool_ms = None
-                    raw_chars = sent_chars = 0
                     if calls:
                         t0 = time.perf_counter()
                         results = runtime.execute(calls)
+                        tool_ms = (time.perf_counter() - t0) * 1000.0
                         for call, result in zip(calls, results):
-                            text = self.policy.render(call["name"], result)
-                            raw_chars += len(result)
-                            sent_chars += len(text)
+                            # Keep long dumps out of the next prompt if they would
+                            # explode the context; still execute for side effects.
+                            text = (
+                                result
+                                if isinstance(result, str)
+                                else json.dumps(result)
+                            )
+                            if len(text) > 12000:
+                                text = (
+                                    text[:12000]
+                                    + f"\n...[truncated {len(text) - 12000} chars]"
+                                )
                             messages.append(
                                 {
                                     "role": "tool",
@@ -249,7 +213,6 @@ class AgentHarness:
                                     "content": text,
                                 }
                             )
-                        tool_ms = (time.perf_counter() - t0) * 1000.0
 
                     turns.append(
                         TurnMetrics(
@@ -267,11 +230,6 @@ class AgentHarness:
                             call_validity=validity,
                             cache_prompt=self.client.cache_prompt,
                             tokens_cached=tokens_cached,
-                            previous_prompt_tokens=prev_prompt_tokens,
-                            template_prefix_preserved=preserved,
-                            tool_chars_raw=raw_chars,
-                            tool_chars_sent=sent_chars,
-                            elapsed_ms=elapsed_ms,
                             tool_calls=[
                                 {
                                     "name": c.get("name"),
@@ -282,18 +240,14 @@ class AgentHarness:
                         )
                     )
 
-                    prev_prompt_tokens = prompt_tokens
-                    if on_step is not None:
-                        on_step(turns[-1], message)
                     if not calls:
                         break
                     # Continue the inner loop so the model can chain tools
                     # within the same user turn.
 
-            wall_ms = (time.perf_counter() - started) * 1000
-            scores = self._score(task, turns, teacher_forced)
-            success = None if teacher_forced else self._check_success(task, runtime, turns)
-            if not teacher_forced and success is None and scores and scores.get("scored"):
+            scores = self._score(task, turns)
+            success = self._check_success(task, runtime, turns)
+            if success is None and scores and scores.get("scored"):
                 # BFCL tasks have no custom check: use BFCL's state-based
                 # session success instead of leaving it null.
                 success = bool(scores["session_success"])
@@ -305,8 +259,6 @@ class AgentHarness:
                 long_context=self.long_context,
                 scores=scores,
                 success_check_detail=self.last_check_detail,
-                teacher_forced=teacher_forced, seed=getattr(self.client, "seed", None),
-                policy=self.policy, wall_ms=wall_ms,
             )
         except Exception as exc:  # noqa: BLE001 - harness must keep going
             return SessionResult(
@@ -316,15 +268,13 @@ class AgentHarness:
                 messages=messages,
                 error=str(exc),
                 long_context=self.long_context,
-                teacher_forced=teacher_forced, seed=getattr(self.client, "seed", None),
-                policy=self.policy, wall_ms=(time.perf_counter() - started) * 1000,
             )
         finally:
             # A rerun of the same task must start from the initial state.
             runtime.close()
 
     def _score(
-        self, task: dict[str, Any], turns: list[TurnMetrics], teacher_forced: bool
+        self, task: dict[str, Any], turns: list[TurnMetrics]
     ) -> dict[str, Any] | None:
         if not task.get("ground_truth"):
             return None
@@ -332,8 +282,7 @@ class AgentHarness:
             decoded = decode_turns(
                 [asdict(t) for t in turns], len(task["question"])
             )
-            scorer = score_isolated_turns if teacher_forced else score_session
-            return scorer(task, decoded, long_context=self.long_context)
+            return score_session(task, decoded, long_context=self.long_context)
         except Exception as exc:  # noqa: BLE001 - scoring must not kill a run
             return {"scored": False, "reason": f"scoring error: {exc}"}
 
@@ -389,28 +338,8 @@ class AgentHarness:
 
 def write_session_log(result: SessionResult, path: Path) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    comparisons = [
-        (t.tokens_cached, t.previous_prompt_tokens) for t in result.turns
-        if t.cache_prompt and t.previous_prompt_tokens is not None and t.tokens_cached is not None
-    ]
-    final_tokens = result.turns[-1].prompt_tokens if result.turns else None
     payload = {
         "task_id": result.task_id,
-        "seed": result.seed,
-        "teacher_forced": result.teacher_forced,
-        "context_policy": asdict(result.policy),
-        "wall_ms": result.wall_ms,
-        "first_call_ms": next((t.elapsed_ms for t in result.turns if t.n_tool_calls), None),
-        "final_prompt_tokens": final_tokens,
-        "in_target_band": 16384 <= final_tokens <= 32768 if final_tokens is not None and not result.error else None,
-        "cache_check": {
-            "rendered_pairs": sum(t.template_prefix_preserved is not None for t in result.turns),
-            "rewritten_prefixes": sum(t.template_prefix_preserved is False for t in result.turns),
-            "compared": len(comparisons),
-            "exact": sum(cached == prior for cached, prior in comparisons),
-            "covered": sum(cached >= prior for cached, prior in comparisons),
-            "shortfall_tokens": sum(max(0, prior - cached) for cached, prior in comparisons),
-        },
         "success": result.success,
         "error": result.error,
         "long_context": result.long_context,

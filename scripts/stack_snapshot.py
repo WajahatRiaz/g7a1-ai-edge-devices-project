@@ -3,10 +3,7 @@
 
 from __future__ import annotations
 
-import hashlib
-import os
 import re
-import subprocess
 from pathlib import Path
 
 import yaml
@@ -60,40 +57,6 @@ def milestone_week_from_cfg(cfg: dict) -> int:
     return 1
 
 
-def provenance(root: Path, model: Path) -> dict:
-    def commit(folder):
-        proc = subprocess.run(["git", "-C", str(folder), "rev-parse", "HEAD"],
-                              capture_output=True, text=True)
-        return proc.stdout.strip() or None
-
-    revision = os.environ.get("A1_MODEL_REVISION")
-    if not revision:
-        meta = root / "models/hf/Qwen3-1.7B/.cache/huggingface/download/config.json.metadata"
-        if meta.is_file():
-            revision = meta.read_text(encoding="utf-8").splitlines()[0]
-    cache = root / "build/llama.cpp/CMakeCache.txt"
-    flags = []
-    if cache.is_file():
-        flags = [line for line in cache.read_text(encoding="utf-8").splitlines()
-                 if line.startswith(("GGML_", "LLAMA_", "CMAKE_BUILD_TYPE:", "CMAKE_CXX_FLAGS:"))
-                 and ":INTERNAL=" not in line and ":UNINITIALIZED=" not in line]
-    digest = hashlib.sha256()
-    with model.open("rb") as handle:
-        for block in iter(lambda: handle.read(4 * 1024 * 1024), b""):
-            digest.update(block)
-    return {
-        "gguf_sha256": digest.hexdigest(), "gguf_bytes": model.stat().st_size,
-        "test_sha256": hashlib.sha256((root / "data/tasks/test.jsonl").read_bytes()).hexdigest(),
-        "filler_sha256": hashlib.sha256((
-            root / "third_party/gorilla/berkeley-function-call-leaderboard/bfcl_eval/"
-            "eval_checker/multi_turn_eval/func_source_code/long_context.py"
-        ).read_bytes()).hexdigest(),
-        "project_commit": commit(root), "llama_cpp_commit": commit(root / "third_party/llama.cpp"),
-        "gorilla_commit": commit(root / "third_party/gorilla"), "build_flags": flags,
-        "model_revision": revision,
-    }
-
-
 def snapshot_stack(config_path: Path | None = None, root: Path = ROOT) -> dict:
     path = config_path or DEFAULT_CONFIG
     if not path.is_file():
@@ -121,10 +84,6 @@ def snapshot_stack(config_path: Path | None = None, root: Path = ROOT) -> dict:
         "gguf": Path(gguf).name if gguf else None,
         "context_size": cfg.get("context_size"),
         "threads": server.get("threads"),
-        "threads_batch": server.get("threads_batch"),
-        "long_context": client.get("long_context", False),
-        "context_policy": client.get("context_policy", "legacy"),
-        "output_budget": client.get("output_budget", 12000),
         "cache_prompt": client.get("cache_prompt"),
         "enable_thinking": client.get("enable_thinking"),
         "schemas_in_system_prompt": client.get("schemas_in_system_prompt"),

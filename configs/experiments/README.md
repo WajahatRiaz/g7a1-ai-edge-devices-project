@@ -1,6 +1,6 @@
 # Week 2 experiments (AI624 A1)
 
-The Week 2 files are standalone YAMLs. The [final runner](PENDING_RUNBOOK.md) resolves each candidate from its parent in `configs/final.yaml` and saves the complete configuration with the run.
+One knob per YAML. The BF16 baseline in `configs/baseline.yaml` is unchanged. Each experiment is a **sibling** config with `parent_baseline: baseline_bf16_stateless` and `dashboard.milestone_week: 2`.
 
 | Config | Change | Server restart |
 |--------|--------|----------------|
