@@ -2,6 +2,7 @@
 
 import ast
 import json
+import re
 from dataclasses import dataclass
 
 from bfcl_eval.eval_checker.multi_turn_eval.func_source_code import long_context
@@ -15,7 +16,9 @@ def _remove_padding(name: str, text: str) -> str:
         if name != "get_watchlist":
             return text
         try:
-            data = ast.literal_eval(text)
+            # The filler ends with the Ellipsis object, which repr() writes as a
+            # bare name that literal_eval rejects. Quoted symbols are untouched.
+            data = ast.literal_eval(re.sub(r"(?<=[\[,\s])Ellipsis(?=\s*[\],])", "...", text))
         except (ValueError, SyntaxError):
             return text
 
@@ -38,7 +41,7 @@ def _remove_padding(name: str, text: str) -> str:
         if isinstance(items, list) and items[-len(extension):] == extension:
             del items[-len(extension):]
             break
-    return json.dumps(data, ensure_ascii=False, separators=(",", ":"))
+    return json.dumps(data, ensure_ascii=False, separators=(",", ":"), default=repr)
 
 
 @dataclass(frozen=True)

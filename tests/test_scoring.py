@@ -231,3 +231,14 @@ def test_true_does_not_match_one():
     gt = ["f(x=1)"]
     assert match_calls(["f(x=True)"], gt)["args_exact"] is False
     assert match_calls(["f(x=1.0)"], gt)["args_exact"] is True
+
+
+def test_message_state_mismatch_is_json_serializable():
+    # MessageAPI.generated_ids is a set. A wrong send_message put it in
+    # state_differences and write_session_log crashed the whole split.
+    task = load_task("multi_turn_long_context_145")
+    decoded = ground_truth_as_decoded(task)
+    decoded[3] = [["send_message(receiver_id='USR999',message='hi')"]]
+    scores = score_session(task, decoded, long_context=True)
+    assert scores["turns"][3]["error_type"] == "instance_state_mismatch"
+    json.dumps(scores)

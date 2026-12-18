@@ -166,8 +166,17 @@ def main():
         parser.error("Choose stacks from configs/final.yaml")
     if args.mode == "threads" and args.stacks not in (["baseline"], ["a1_baseline"]):
         parser.error("Use threads baseline for the four-thread 512-token check")
+    failed = []
     for name in args.stacks:
-        run_suite(args, name, resolve_stack(name, recipes))
+        # One failed stack (context overflow, missing GGUF, ...) must not cancel
+        # the rest of an overnight queue. It gets no completed.json.
+        try:
+            run_suite(args, name, resolve_stack(name, recipes))
+        except Exception as exc:  # noqa: BLE001
+            print(f"FAILED {name} / {args.mode}: {exc}", file=sys.stderr, flush=True)
+            failed.append(name)
+    if failed:
+        sys.exit(f"Failed stacks, no completed.json written: {' '.join(failed)}")
 
 
 if __name__ == "__main__":
