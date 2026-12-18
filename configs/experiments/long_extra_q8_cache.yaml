@@ -14,7 +14,10 @@ server:
 client:
   cache_prompt: true
   long_context: true
-  context_policy: full
+  # full policy blew past -c 32768 on turn 1 (~34.5k tokens → HTTP 400). filter keeps
+  # turn-0 facts (e.g. NVDA price) while trimming padded tool JSON.
+  context_policy: filter
+  output_budget: 8000
   temperature: 0.6
   top_p: 0.95
   top_k: 20
@@ -53,4 +56,4 @@ pi_scenarios:
 pi_token_budget: 10000
 flash_attn: auto
 parent_baseline: week2_q8_prompt_cache
-improvement: long_extra_q8_cache
+improvement: long_extra_q8_cache_filter

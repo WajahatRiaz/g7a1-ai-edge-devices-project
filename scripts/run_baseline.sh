@@ -83,15 +83,15 @@ while [[ $# -gt 0 ]]; do
       esac
       shift 2
       ;;
-    --session) RUN_SESSION=true ;;
-    --no-session) RUN_SESSION=false ;;
-    --characterize) RUN_CHARACTERIZE=true ;;
-    --no-characterize) RUN_CHARACTERIZE=false ;;
-    --export) RUN_EXPORT=true ;;
-    --no-export) RUN_EXPORT=false ;;
-    --git-push) RUN_GIT_PUSH=true ;;
-    --no-git-push) RUN_GIT_PUSH=false ;;
-    --no-device) FORCE_NO_DEVICE=true ;;
+    --session) RUN_SESSION=true; shift ;;
+    --no-session) RUN_SESSION=false; shift ;;
+    --characterize) RUN_CHARACTERIZE=true; shift ;;
+    --no-characterize) RUN_CHARACTERIZE=false; shift ;;
+    --export) RUN_EXPORT=true; shift ;;
+    --no-export) RUN_EXPORT=false; shift ;;
+    --git-push) RUN_GIT_PUSH=true; shift ;;
+    --no-git-push) RUN_GIT_PUSH=false; shift ;;
+    --no-device) FORCE_NO_DEVICE=true; shift ;;
     --split)
       [[ $# -ge 2 ]] || { echo "Missing value for --split" >&2; exit 2; }
       SPLIT_OVERRIDE="$2"

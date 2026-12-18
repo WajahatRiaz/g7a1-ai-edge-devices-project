@@ -588,6 +588,15 @@ flowchart TD
 
 **Recommended serving stack:** **`configs/experiments/q8_prompt_cache.yaml`** (measured `2026-12-02T12-07-02Z` / `12-37-57Z`). Next: **12-task accuracy** on baseline (in progress) and on this stack when the baseline run finishes.
 
+#### Long-extra context overflow (18 Dec 2026) — report failure + filter rerun
+
+| Run | Policy | Outcome |
+|-----|--------|---------|
+| `2026-12-18T09-17-59.443145Z` | `full`, `-c 32768` | **Failed** at turn 1: `llama-server` rejected **~34.5k** tokens (> 32 768). **5/5** valid calls on completed requests; `final_prompt_tokens` ≈ **30 484**. Peak RSS ≈ **7.3 GiB** — enlarging context on 8 GB is risky. |
+| (rerun) `long_extra_q8_cache_filter` | `filter`, `output_budget=8000` | **In progress** — same task `long_extra_01_early_price`, Q8 + prompt cache. |
+
+**Lineage:** `full` long dumps at 32k → **discarded** for this hardware budget → **filter** as Task 7 mitigation. See `docs/data/decisions.csv`.
+
 #### Commit `ffaad4e` (6 Dec 2026) — Q4 / imatrix vs the dashboard
 
 Git commit [`ffaad4e`](https://github.com/WajahatRiaz/g7a1-ai-edge-devices-project/commit/ffaad4ee912deb84080540ed8c922228ff37d899) (“Pushing data”) added **repository wiring only**, not new measurement JSON:
