@@ -12,6 +12,10 @@ host with identical weights) passed as --accuracy CONFIG_NAME=RESULTS_DIR.
 
   python scripts/pareto.py
   python scripts/pareto.py --accuracy week2_q8_prompt_cache=/content/results/q8_prompt_cache
+
+  python scripts/pareto.py --host-accuracy docs/data/host_accuracy/colab_t4_2026-12-18.json
+
+With --accuracy or --host-accuracy, stacks without a split run show no accuracy (one source per plot).
 """
 
 from __future__ import annotations
@@ -78,6 +82,23 @@ def load_split_accuracy(results_dir: Path) -> dict:
     if not total:
         raise SystemExit(f"No scored session logs under {results_dir}")
     return {"accuracy": ok / total, "sessions": f"{success}/{n}", "accuracy_source": f"{n}-task split (host)"}
+
+
+def load_host_accuracy(path: Path) -> dict[str, dict]:
+    """docs/data/host_accuracy/*.json -> {config_name: accuracy fields}, names read from each YAML."""
+    import yaml
+
+    data = json.loads(path.read_text(encoding="utf-8"))
+    cols = data["columns"]
+    out = {}
+    for cfg_path, tasks in data["configs"].items():
+        name = yaml.safe_load((ROOT / cfg_path).read_text(encoding="utf-8"))["name"]
+        rows = [dict(zip(cols, row)) for row in tasks.values()]
+        ok = sum(r["turns_ok"] for r in rows)
+        total = sum(r["turns_total"] for r in rows)
+        out[name] = {"accuracy": ok / total, "sessions": f"{sum(bool(r['success']) for r in rows)}/{len(rows)}",
+                     "accuracy_source": f"{len(rows)}-task split (host)"}
+    return out
 
 
 def pareto_front(points: list[dict], cost: str, gain: str = "accuracy") -> list[dict]:
@@ -154,16 +175,26 @@ def main() -> None:
     parser.add_argument("--task", default="multi_turn_long_context_118", help="Held-out task for Pi cost")
     parser.add_argument("--accuracy", action="append", default=[], metavar="CONFIG=DIR",
                         help="Override accuracy with a split run (session logs under DIR)")
+    parser.add_argument("--host-accuracy", type=Path, metavar="JSON",
+                        help="Split accuracy file, e.g. docs/data/host_accuracy/colab_t4_2026-12-18.json")
     parser.add_argument("--out", type=Path, default=ROOT / "docs/figures/pareto")
     parser.add_argument("--no-plots", action="store_true", help="Write the CSV only")
     args = parser.parse_args()
 
     stacks = load_stacks(json.loads(args.dashboard.read_text(encoding="utf-8")), args.task)
+    overrides = load_host_accuracy(args.host_accuracy) if args.host_accuracy else {}
+    for name in overrides:
+        if name not in stacks:
+            raise SystemExit(f"{name}: no held-out Pi run of {args.task} in the dashboard")
     for item in args.accuracy:
         name, _, folder = item.partition("=")
         if name not in stacks:
             raise SystemExit(f"{name}: no held-out Pi run of {args.task} in the dashboard ({', '.join(stacks)})")
-        stacks[name].update(load_split_accuracy(Path(folder)))
+        overrides[name] = load_split_accuracy(Path(folder))
+    if overrides:
+        # One accuracy source per plot: a single held-out task is not comparable to a split.
+        for name, stack in stacks.items():
+            stack.update(overrides.get(name) or {"accuracy": None, "sessions": "", "accuracy_source": ""})
     rows = sorted(stacks.values(), key=lambda s: s["wall_min"])
     args.out.mkdir(parents=True, exist_ok=True)
     write_table(rows, args.out / "pareto.csv")

@@ -80,3 +80,25 @@ def test_csv_marks_front_rows(tmp_path):
     assert "front_wall_min" in text
     lines = text.strip().splitlines()[1:]
     assert lines[0].endswith("True,True,True") and lines[1].endswith("False,False,False")
+
+
+def test_split_accuracy_replaces_held_out_for_all_stacks(tmp_path, monkeypatch):
+    dash = tmp_path / "dash.json"
+    dash.write_text(json.dumps({"runs": [run("r1", "q8", acc=(2, 5)), run("r2", "kv", acc=(2, 5))]}))
+    split = tmp_path / "q8" / "test"
+    split.mkdir(parents=True)
+    (split / "a.json").write_text(json.dumps({"scores": {"turns_ok": 7, "turns_total": 10, "session_success": False}}))
+    out = tmp_path / "out"
+    monkeypatch.setattr("sys.argv", ["pareto.py", "--dashboard", str(dash), "--out", str(out), "--no-plots",
+                                     "--accuracy", f"q8={tmp_path / 'q8'}"])
+    pareto.main()
+    rows = {r.split(",")[0]: r for r in (out / "pareto.csv").read_text().splitlines()[1:]}
+    assert ",0.7," in rows["q8"] and "split" in rows["q8"]
+    assert rows["kv"].split(",")[2] == ""  # held-out accuracy dropped when a split is given
+
+
+def test_host_accuracy_file_maps_yaml_names():
+    acc = pareto.load_host_accuracy(ROOT / "docs/data/host_accuracy/colab_t4_2026-12-18.json")
+    assert acc["week2_q8_prompt_cache"]["accuracy"] == 0.7
+    assert acc["baseline_bf16_stateless"]["accuracy"] == 0.58
+    assert acc["week2_q8_prompt_cache"]["sessions"] == "5/12"
