@@ -76,7 +76,7 @@ Held-out **118** unless noted. Tok/s = prefill / decode @ 4096 from sweep. Updat
 | **5a** | tok/s ↑, RSS ↓ | Q8 vs BF16 (see Presentation) | Accuracy on Q8 |
 | **5b** | Q4 accuracy vs generic | Not run | imatrix + remeasure |
 | **5c** | RSS ↓ | KV alone: RSS ↓, **wall worse** | Only with cache (failed accuracy) |
-| **5d** | early-detail accuracy | **Not started** | After 5b |
+| **5d** | early-detail accuracy | **Partial** | `run_task5d_early_detail_kv.sh` (in progress) |
 | **5e** | table in report | Partial | Pareto vs **3f** |
 | **6** | accuracy-neutral compression | **Not started** | Must pass metric gate |
 | **7** | long context without OOM; accuracy | `long_extra` **PASS** on Q8+cache | Filter policy TBD |
