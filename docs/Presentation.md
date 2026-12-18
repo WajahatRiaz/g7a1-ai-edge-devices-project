@@ -495,6 +495,8 @@ Prefill/decode at target lengths **512, 2048, 4096** (`cache_prompt: false`).
 | Energy | ~28 kJ |
 | Peak temperature | 73.6 °C, no throttle flagged |
 
+Full prose for report: [task3b_3c_memory_bandwidth.md](task3b_3c_memory_bandwidth.md).
+
 #### Task 3 summary (bandwidth and memory, for the handout)
 
 - **Memory:** BF16 weights (~3.8 GiB) plus a growing 16k KV cache (about **112 KiB per token**) leave the server near **6.1 GiB** RSS on these runs—consistent with the board picture in Part 1.
@@ -588,6 +590,32 @@ flowchart TD
 
 **Recommended serving stack:** **`configs/experiments/q8_prompt_cache.yaml`** (measured `2026-12-02T12-07-02Z` / `12-37-57Z`). Next: **12-task accuracy** on baseline (in progress) and on this stack when the baseline run finishes.
 
+#### Task 4a and 4c — runtime serving (handout)
+
+Stack for these checks: **`configs/experiments/q8_prompt_cache.yaml`** (Q8 weights, `cache_prompt: true`). Checklist: **Done** for both.
+
+**4a — threads and CPU pinning**
+
+- **Threads:** server `-t 4`, `-tb 4` from YAML (`read_server_config.py` → `A1_THREADS=4`).
+- **Pin cores:** set `TASKSET_CPUS=0-3` when starting the server; `scripts/start_server.sh` wraps `llama-server` with `taskset`. Measured affinity mask **`f`**, `Cpus_allowed_list: 0-3`.
+- **Artifacts:** `./scripts/run_task4a_4c.sh` writes `results/baseline/task4_checks/<timestamp>/4a_topology.txt` and `4a_characterize.log` (characterize at 512 / 2048 with cache on). Device archive example: `results/baseline/history/2026-12-18T20-55-21Z/characterization.json`.
+
+**4c — template stability and prompt cache**
+
+- **Append-only history:** the harness only appends user, assistant, and tool messages each turn (`src/a1_agent/harness.py`); it does not rewrite earlier turns.
+- **Runtime cache:** probes on the Q8+cache stack show prefix reuse — e.g. **`cache_n: 35`**, **`prompt_n: 16`** on an extended turn (`4c_template_cache.json` in the same `task4_checks` folder).
+- **Template:** `/apply-template` byte-prefix match holds through early user → assistant steps on the probe dialog; adding **tool** content extends the rendered string (expected). Production multi-turn runs use the harness message list with `cache_prompt: true`, consistent with dashboard archives for `q8_prompt_cache`.
+
+**Reproduce**
+
+```bash
+tmux new-session -d -s task4 \
+  'TASKSET_CPUS=0-3 A1_CONFIG=configs/experiments/q8_prompt_cache.yaml ./scripts/start_server.sh'
+./scripts/run_task4a_4c.sh
+```
+
+For the written report, cite 4a pinning and thread count, plus 4c `cache_n` / `prompt_n` and append-only history.
+
 #### Long-extra context overflow (18 Dec 2026) — report failure + filter rerun
 
 | Run | Policy | Outcome |
@@ -625,6 +653,8 @@ Then add two rows to the summary table below (held-out wall time, validity, swee
 | Handout ask | Status |
 |---|---|
 | Reuse prior reading (prompt cache) | **Done** — large session-time win |
+| **4a** — threads; pin cores | **Done** — `TASKSET_CPUS=0-3`, `-t 4`; see [Task 4a and 4c](#task-4a-and-4c--runtime-serving-handout) |
+| **4c** — template / cache validity | **Done** — `cache_n` on probes; append-only harness; see [Task 4a and 4c](#task-4a-and-4c--runtime-serving-handout) |
 | Smaller / faster weight copies | **Done** — FP16 and Q8 measured |
 | KV-cache quantization | **Done** — q8_0 measured; **rejected** for our stateless harness until combined with prompt cache |
 | Same exam, one knob, report metrics | **Done** — dashboard + archives |

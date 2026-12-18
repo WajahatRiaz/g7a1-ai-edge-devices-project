@@ -8,6 +8,7 @@ One knob per YAML. The BF16 baseline in `configs/baseline.yaml` is unchanged. Ea
 | `fp16_weights.yaml` | `models/qwen3-1.7b-f16.gguf` | Build with `./scripts/convert_fp16.sh`, then start with this `A1_CONFIG` |
 | `weight_q8_0.yaml` | `models/qwen3-1.7b-q8_0.gguf` | `./scripts/quantize_weights.sh Q8_0`, then start with this `A1_CONFIG` |
 | `kv_q8_0.yaml` | `server.cache_type_k/v: q8_0` | BF16 weights + `--cache-type-k q8_0 --cache-type-v q8_0` via `start_server.sh` |
+| Task **5d** | early-detail ×2 + KV q8₀ | `./scripts/run_task5d_early_detail_kv.sh` (both `long_extra_01_early_price`, `long_extra_02_early_order_id`) |
 | `q8_prompt_cache.yaml` | Q8 GGUF + `cache_prompt: true` | **Measured** Dec 2026 — primary candidate |
 | `q4_k_m.yaml` | `models/qwen3-1.7b-q4_k_m.gguf` | Measured 8 Dec 2026 (`2026-12-08T09-36-12Z` held-out / `10-19-04Z` sweep) |
 | `q4_k_m_imatrix.yaml` | `models/qwen3-1.7b-q4_k_m_imatrix.gguf` | Same artifacts; **not measured yet** |
