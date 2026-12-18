@@ -38,12 +38,37 @@ Tell me how to download them and give an `scp` one-liner to copy them to my Pi a
 
 ---
 
+## Download from the Cloud Agent (API)
+
+Cloud agent id (imatrix build): `bc-b905653b-9560-505d-83bd-92ccdf453dcd`.
+
+1. Create a **User API key** at [Cursor Dashboard → Integrations](https://cursor.com/dashboard/integrations).
+2. On a machine with the key (laptop is fine):
+
+```bash
+export CURSOR_API_KEY='cursor_…'   # do not commit or paste into chat logs
+cd g7a1-ai-edge-devices-project
+chmod +x scripts/download_cursor_agent_artifacts.sh
+./scripts/download_cursor_agent_artifacts.sh
+```
+
+This lists artifacts via `GET …/artifacts`, then downloads each `.gguf` with a 15-minute presigned URL.
+
+Manual check:
+
+```bash
+curl -sf -u "$CURSOR_API_KEY:" \
+  "https://api.cursor.com/v1/agents/bc-b905653b-9560-505d-83bd-92ccdf453dcd/artifacts" | jq .
+```
+
 ## After download: copy to the Pi
 
 ```bash
-scp qwen3-1.7b.imatrix.gguf qwen3-1.7b-q4_k_m_imatrix.gguf \
-  wajahat@YOUR_PI:~/g7a1-ai-edge-devices-project/models/
+scp models/qwen3-1.7b.imatrix.gguf models/qwen3-1.7b-q4_k_m_imatrix.gguf \
+  wajahat@g7a1-machine:~/g7a1-ai-edge-devices-project/models/
 ```
+
+(If you only downloaded on the laptop, `scp` from that machine’s `models/` paths.)
 
 ## Pi measurement (run on the Pi, not in Cloud)
 

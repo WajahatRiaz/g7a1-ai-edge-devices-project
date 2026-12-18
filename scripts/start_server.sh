@@ -85,15 +85,23 @@ if [[ ${#CACHE_EXTRA[@]} -gt 0 ]]; then
 fi
 echo "Timeout: ${SERVER_TIMEOUT}s (llama-server --timeout; see YAML)"
 echo "Stop:    pkill -f llama-server"
-exec "${SERVER}" \
-  -m "${GGUF}" \
-  -c "${CTX}" \
-  --timeout "${SERVER_TIMEOUT}" \
-  --jinja \
-  --webui \
-  -t "${THREADS}" \
-  -tb "${THREADS_BATCH}" \
-  -np "${PARALLEL}" \
-  --host "${HOST}" \
-  --port "${PORT}" \
+if [[ -n "${TASKSET_CPUS:-}" ]]; then
+  echo "CPU pin: taskset -c ${TASKSET_CPUS}"
+fi
+SERVER_ARGS=(
+  -m "${GGUF}"
+  -c "${CTX}"
+  --timeout "${SERVER_TIMEOUT}"
+  --jinja
+  --webui
+  -t "${THREADS}"
+  -tb "${THREADS_BATCH}"
+  -np "${PARALLEL}"
+  --host "${HOST}"
+  --port "${PORT}"
   "${CACHE_EXTRA[@]}"
+)
+if [[ -n "${TASKSET_CPUS:-}" ]]; then
+  exec taskset -c "${TASKSET_CPUS}" "${SERVER}" "${SERVER_ARGS[@]}"
+fi
+exec "${SERVER}" "${SERVER_ARGS[@]}"
