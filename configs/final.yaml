@@ -71,9 +71,11 @@ drop4:
 recovered:
   parent: drop2
   gguf: models/qwen3-1.7b-drop2-recovered-q8_0.gguf
-# Same settings as scripts/run_local_tasks.py (Q8 + cache, 32k, f16 KV, filter), for matching Pi runs.
+# Same settings as scripts/run_local_tasks.py (Q8 + cache, 16k, f16 KV, filter), for matching Pi runs.
 local_q8_filter:
   parent: long_f16
+  context_size: 16384
+  context_size_max: 16384
   client.context_policy: filter
   client.output_budget: 4000
 local_recovered:

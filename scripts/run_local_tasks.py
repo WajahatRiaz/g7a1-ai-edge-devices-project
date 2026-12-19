@@ -21,7 +21,10 @@ import yaml
 from managed_server import local_server
 from run_harness import ROOT, make_harness
 
+from a1_agent.scoring import decode_turns, score_isolated_turns, score_session
+
 BASE = ROOT / "configs/experiments/q8_prompt_cache.yaml"
+CONTEXT = 16384  # The Pi window. 32k leaves too little of its 8 GB free.
 Q8 = "models/qwen3-1.7b-q8_0.gguf"
 FILTER = {"context_policy": "filter", "output_budget": 4000}
 # name: (gguf, long-context backends, context policy, teacher forced)
@@ -48,7 +51,7 @@ TASKS = {
 def config_for(name, port):
     gguf, long_context, policy, _ = CONDITIONS[name]
     cfg = yaml.safe_load(BASE.read_text(encoding="utf-8"))
-    cfg.update(name=name, gguf=gguf, context_size=32768, context_size_max=32768)
+    cfg.update(name=name, gguf=gguf, context_size=CONTEXT, context_size_max=CONTEXT)
     cfg["client"].update(policy, long_context=long_context)
     cfg["server"]["port"] = port
     cfg["pi_scenarios"]["export"]["git_push"] = False
@@ -99,19 +102,35 @@ def load(folder, split):
             if p.name != "summary.json"]
 
 
+def finished_scores(session, task):
+    """Scores for the turns a session finished. An error leaves its turn and later ones out."""
+    if not session["error"]:
+        return (session["scores"] or {}).get("turns") or []
+    if not task.get("ground_truth"):
+        return []
+    records = session["turns"]
+    # A last request that made calls was waiting for the reply that failed.
+    cut = (records[-1]["turn_index"] + (not records[-1]["n_tool_calls"])) if records else 0
+    kept = [t for t in records if t["turn_index"] < cut]
+    scorer = score_isolated_turns if session["teacher_forced"] else score_session
+    scored = scorer(task, decode_turns(kept, len(task["question"])), long_context=bool(session["long_context"]))
+    return [t for t in scored["turns"] if t["turn"] < cut]
+
+
 def seed_stats(sessions):
-    """Errored sessions count as failures, and their unreached turns as wrong."""
+    """Errored sessions count as failures. Turns they finished are scored; the rest are wrong."""
     tasks = {json.loads(line)["id"]: json.loads(line) for split in ("test", "long_extra")
              for line in (ROOT / f"data/tasks/{split}.jsonl").read_text(encoding="utf-8").splitlines() if line}
-    ok = total = clean_ok = clean_n = after_ok = after_n = valid = calls = success = 0
+    reached = ok = total = clean_ok = clean_n = after_ok = after_n = valid = calls = success = 0
     for s in sessions:
         judged = sum(bool(g) for g in tasks[s["task_id"]].get("ground_truth") or [])
         scores = s["scores"] or {}
         total += judged
         failed = False
-        for turn in scores.get("turns") or []:
+        for turn in finished_scores(s, tasks[s["task_id"]]):
             if turn["ok"] is None:
                 continue
+            reached += 1
             ok += turn["ok"]
             if failed:
                 after_n, after_ok = after_n + 1, after_ok + turn["ok"]
@@ -127,6 +146,8 @@ def seed_stats(sessions):
     return {
         "session_success": None if forced else success / len(sessions),
         "turn_accuracy": ok / total if total else None,
+        "turns_finished": reached / total if total else None,
+        "accuracy_on_finished_turns": ok / reached if reached else None,
         "turn_accuracy_before_first_error": None if forced or not clean_n else clean_ok / clean_n,
         "turn_accuracy_after_first_error": None if forced or not after_n else after_ok / after_n,
         "call_validity": valid / calls if calls else None,
@@ -160,7 +181,7 @@ def summarize(out):
                 for s in extras if s["task_id"] == t] for t in sorted({s["task_id"] for s in extras})}
         report[name] = row
     (out / "summary.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
-    keys = ["session_success", "turn_accuracy", "call_validity", "errors", "mean_final_prompt_tokens",
+    keys = ["session_success", "turn_accuracy", "turns_finished", "accuracy_on_finished_turns", "call_validity", "errors", "mean_final_prompt_tokens",
             "max_prompt_tokens", "prompt_tokens_processed"]
     lines = ["| condition | seeds | " + " | ".join(keys) + " |", "|---" * (len(keys) + 2) + "|"]
     for name, row in report.items():

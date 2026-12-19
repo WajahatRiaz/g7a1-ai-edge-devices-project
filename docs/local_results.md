@@ -1,38 +1,49 @@
-# Local results for tasks 3e, 5b, 6 and 7
+# Local results for tasks 3e, 5b, 6 and 7 (16k window)
 
 Accuracy only, measured on a laptop GPU (RTX 5080, llama.cpp `d1eb0de`, CUDA). Speed, memory and power must come from the Pi.
 
 - **Workload:** 12 test tasks, seeds 1, 2 and 3, long-context mode unless marked short. Values are mean ± sample SD over seeds.
-- **Stack:** Q8_0 weights, prompt cache, 32k window, f16 KV cache, thinking on. Each row changes only what it names. "Filter" removes benchmark padding from tool outputs and caps each output at 4,000 characters.
-- **Scoring:** a session that errors counts as a failure, and its unreached turns count as wrong.
-- **Reproduce:** `python scripts/run_local_tasks.py 3e 7 6 5b`. Full numbers: `docs/data/local_tasks/summary.json`.
+- **Stack:** Q8_0 weights, prompt cache, **16,384-token window**, f16 KV cache, thinking on. Each row changes only what it names. "Filter" removes benchmark padding from tool outputs and caps each output at 4,000 characters.
+- **Why 16k:** with a 32k window the Pi peaked near 7.3 GiB of its 8 GB.
+- **Which runs were repeated:** the two full-output setups were rerun at 16k. All other setups ran on a 32k server but never used more than 11,296 tokens. Repeating one filter run (seed 1) at 16k gave the same scores and token counts.
+- **Scoring:** a session that runs out of context counts as a failed session. The turns it finished are scored; the interrupted turn and later ones count as wrong.
+- **Reproduce:** `python scripts/run_local_tasks.py 3e 7 6 5b`.
 
 ## 3e: single turn vs full session
 
-| Per-turn accuracy | Short outputs | Long outputs |
+| Correct turns | Short outputs | Long outputs |
 |---|---|---|
-| Single turn (earlier turns corrected) | 80.7% ± 3.1 | 74.0% ± 4.0 |
-| Full session (free run) | 70.7% ± 7.6 | 44.0% ± 10.0 |
+| Single turn (earlier turns corrected) | 80.7% ± 3.1 | 40.0% ± 3.5 |
+| Full session (free run) | 70.7% ± 7.6 | 33.3% ± 2.3 |
+| Turns finished before the window filled (single / session) | 100% / 100% | 61.3% / 63.3% |
 
-Carrying over its own earlier turns costs the model about 30 points with long outputs and 10 with short ones. Long outputs alone cost about 7 points. In each long free run, 2 of 12 sessions exceeded the 32k window; this is included in the 44.0%. Every tool call was valid in all four setups.
+Two separate causes:
+
+1. **The model's own earlier mistakes** cost 10 points with short outputs (80.7% to 70.7%). With long outputs, on the 79 turns that both setups finished, the gap is 68% to 61%.
+2. **The window.** With long outputs, about 38% of turns are never finished, even when every earlier turn is correct. This is the larger effect.
+
+In full sessions, 19 of 36 ran out of context. With corrected turns it was 25 of 36 that stopped early, two of them on a malformed tool call.
+
+Supporting check with a 32k window on the GPU (not usable on the Pi): corrected turns 74.7% ± 3.1, full sessions 48.0% ± 10.0. With room to finish, the cost of the model's own mistakes in long sessions is much larger, about 27 points. An earlier version of this file gave 74.0% and 44.0%, because it counted every turn of an overflowed session as wrong.
 
 ## 7: context management
 
 | | Full outputs | Filter |
 |---|---|---|
-| Per-turn accuracy | 44.0% ± 10.0 | 64.0% ± 5.3 |
-| Session success | 8.3% ± 0.0 | 38.9% ± 4.8 |
-| Mean final prompt | 17,825 tokens | 6,606 tokens |
-| Sessions over the window | 2 of 12 | 0 of 12 |
+| Correct turns | 33.3% ± 2.3 | 64.0% ± 5.3 |
+| Session success | 0% | 38.9% ± 4.8 |
+| Sessions out of context | 19 of 36 | 0 of 36 |
+| Turns finished | 63.3% ± 8.3 | 100% |
+| Mean final prompt | 11,923 tokens | 6,606 tokens |
 | Early-detail checks passed | 0 of 6 | 6 of 6 |
 
-**Keep.** Limit: the filter knows the benchmark's padding and removes it, so the gain on real tool outputs may be smaller.
+**Keep.** Without it, most long sessions cannot finish in a 16k window. Limit: the filter knows the benchmark's padding and removes it, so the gain on real tool outputs may be smaller.
 
 ## 6: layer removal (Q8 + filter)
 
 Blocks 25 and 26 (numbered from 0) were removed, chosen by cosine importance on train traces. Recovery is one LoRA pass over 115 train tool calls.
 
-| | File | Per-turn | Session success | Early detail | Calls per session |
+| | File | Correct turns | Session success | Early detail | Calls per session |
 |---|---|---|---|---|---|
 | Original | 2.17 GB | 64.0% ± 5.3 | 38.9% ± 4.8 | 6 of 6 | 5 |
 | 2 blocks removed | 1.73 GB | 2.7% ± 1.1 | 0% | 0 of 6 | 2 |
@@ -44,7 +55,7 @@ Blocks 25 and 26 (numbered from 0) were removed, chosen by cosine importance on 
 
 The imatrix uses all 607 chunks of 512 tokens from train traces only.
 
-| | File | Per-turn | Per seed | Session success | Early detail |
+| | File | Correct turns | Per seed | Session success | Early detail |
 |---|---|---|---|---|---|
 | Q8_0 | 2.17 GB | 64.0% ± 5.3 | 70, 60, 62 | 38.9% ± 4.8 | 6 of 6 |
 | Q4_K_M, no imatrix | 1.28 GB | 55.3% ± 3.1 | 52, 56, 58 | 13.9% ± 4.8 | 6 of 6 |
@@ -60,4 +71,6 @@ The imatrix helps Q4 on average. Its spread across seeds is too large to claim i
 | `qwen3-1.7b-drop2-recovered-q8_0.gguf` | `8b5c748ac795d1e363788237b0fb43bd4f81f6af95e65c301eed749e3698637a` |
 | `qwen3-1.7b-q4_k_m_imatrix_train.gguf` | `22b4c688c5e3616d9a1af58c3e71c91ae3eddbc0b7860caf7fc7d28186df18a6` |
 
-On the Pi, use `local_q8_filter`, `local_recovered` and `local_q4_imatrix` from `configs/final.yaml`.
+Data in `docs/data/local_tasks/`: `summary.json` (averages and per-seed values), `summary_32k.json` (the two full-output setups at 32k), `metadata.json` (hardware, versions, model checksums) and `runs/<setup>/seed-N/` (exact settings, and one JSON per session with tokens, times, calls, validity and scores). Times there are laptop GPU times, not Pi times.
+
+On the Pi, use `local_q8_filter`, `local_recovered` and `local_q4_imatrix` from `configs/final.yaml`. All three use the 16k window.

@@ -1,0 +1,54 @@
+name: free_short
+model_family: Qwen3
+model_size: 1.7B
+gguf: models/qwen3-1.7b-q8_0.gguf
+context_size: 32768
+context_size_max: 32768
+server:
+  host: 127.0.0.1
+  port: 8092
+  threads: 4
+  jinja: true
+  read_write_timeout_s: 86400
+client:
+  cache_prompt: true
+  temperature: 0.6
+  top_p: 0.95
+  top_k: 20
+  max_tokens: 2048
+  timeout_s: 86400
+  schemas_in_system_prompt: true
+  pass_tools_api: true
+  tool_choice: auto
+  enable_thinking: true
+  unconstrained_sampling: false
+  grammar: null
+  context_policy: full
+  long_context: false
+tool_subset: configs/tool_subset.json
+tasks:
+  train: data/tasks/train.jsonl
+  test: data/tasks/test.jsonl
+  long_extra: data/tasks/long_extra.jsonl
+metrics_dir: results/baseline
+dashboard:
+  milestone_week: 2
+device:
+  interval_s: 2
+pi_scenarios:
+  session:
+    enabled: true
+    sample_device: true
+    split: test
+    limit: 1
+  characterize:
+    enabled: true
+    sample_device: true
+    lengths: 512,2048,4096
+  export:
+    enabled: true
+    git_push: false
+pi_token_budget: 10000
+flash_attn: auto
+parent_baseline: week2_prompt_cache_bf16
+improvement: q8_prompt_cache

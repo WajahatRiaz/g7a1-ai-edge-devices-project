@@ -1,0 +1,250 @@
+{
+  "task_id": "multi_turn_long_context_100",
+  "seed": 1,
+  "teacher_forced": false,
+  "context_policy": {
+    "name": "full",
+    "budget": 12000
+  },
+  "wall_ms": 36993.526751999976,
+  "first_call_ms": 1619.8179490002076,
+  "final_prompt_tokens": 7726,
+  "in_target_band": false,
+  "cache_check": {
+    "rendered_pairs": 0,
+    "rewritten_prefixes": 0,
+    "compared": 4,
+    "exact": 2,
+    "covered": 4,
+    "shortfall_tokens": 0
+  },
+  "success": true,
+  "error": null,
+  "long_context": false,
+  "scores": {
+    "scored": true,
+    "long_context": false,
+    "session_success": true,
+    "first_failed_turn": null,
+    "turns_ok": 2,
+    "turns_total": 2,
+    "per_turn_accuracy": 1.0,
+    "irrelevance_violations": 0,
+    "call_match_rates": {
+      "names_exact": 0.5,
+      "names_cover": 1.0,
+      "args_exact": 0.5,
+      "args_cover": 1.0
+    },
+    "turns": [
+      {
+        "turn": 0,
+        "ground_truth_calls": [
+          "get_stock_info(symbol='NVDA')"
+        ],
+        "model_calls": [
+          "get_stock_info(symbol='NVDA')"
+        ],
+        "call_match": {
+          "names_exact": true,
+          "names_cover": true,
+          "args_exact": true,
+          "args_cover": true,
+          "missing_calls": [],
+          "extra_calls": []
+        },
+        "ok": true,
+        "state_ok": true,
+        "response_ok": true,
+        "error_type": null
+      },
+      {
+        "turn": 1,
+        "ground_truth_calls": [
+          "fund_account(amount=2203.4)"
+        ],
+        "model_calls": [
+          "trading_login(username='Ramkumar', password='hello123')",
+          "fund_account(amount=2203.4)"
+        ],
+        "call_match": {
+          "names_exact": false,
+          "names_cover": true,
+          "args_exact": false,
+          "args_cover": true,
+          "missing_calls": [],
+          "extra_calls": [
+            "trading_login{'password': 'hello123', 'username': 'Ramkumar'}"
+          ]
+        },
+        "ok": true,
+        "state_ok": true,
+        "response_ok": true,
+        "error_type": null
+      }
+    ]
+  },
+  "success_check_detail": null,
+  "turns": [
+    {
+      "turn_index": 0,
+      "user_chars": 222,
+      "prompt_tokens": 5541,
+      "completion_tokens": 26,
+      "tokens_sent_est": 5541,
+      "tokens_reprocessed": 2128,
+      "prefill_ms": 432.214,
+      "decode_ms": 299.642,
+      "tool_ms": 0.36951100037185824,
+      "wall_ms": 1619.691813999907,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "get_stock_info",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 3413,
+      "previous_prompt_tokens": null,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 93,
+      "tool_chars_sent": 93,
+      "elapsed_ms": 1619.8179490002076,
+      "tool_calls": [
+        {
+          "name": "get_stock_info",
+          "arguments": {
+            "symbol": "NVDA"
+          }
+        }
+      ]
+    },
+    {
+      "turn_index": 0,
+      "user_chars": 222,
+      "prompt_tokens": 5633,
+      "completion_tokens": 316,
+      "tokens_sent_est": 92,
+      "tokens_reprocessed": 92,
+      "prefill_ms": 42.241,
+      "decode_ms": 4467.792,
+      "tool_ms": null,
+      "wall_ms": 4524.271621000025,
+      "n_tool_calls": 0,
+      "call_validity": [],
+      "cache_prompt": true,
+      "tokens_cached": 5541,
+      "previous_prompt_tokens": 5541,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 0,
+      "tool_chars_sent": 0,
+      "elapsed_ms": 6144.625441999779,
+      "tool_calls": []
+    },
+    {
+      "turn_index": 1,
+      "user_chars": 327,
+      "prompt_tokens": 5835,
+      "completion_tokens": 1488,
+      "tokens_sent_est": 202,
+      "tokens_reprocessed": 202,
+      "prefill_ms": 47.137,
+      "decode_ms": 21245.294,
+      "tool_ms": 0.2001410002776538,
+      "wall_ms": 21304.830781999954,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "trading_login",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 5633,
+      "previous_prompt_tokens": 5633,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 31,
+      "tool_chars_sent": 31,
+      "elapsed_ms": 27449.670567999874,
+      "tool_calls": [
+        {
+          "name": "trading_login",
+          "arguments": {
+            "username": "Ramkumar",
+            "password": "hello123"
+          }
+        }
+      ]
+    },
+    {
+      "turn_index": 1,
+      "user_chars": 327,
+      "prompt_tokens": 7343,
+      "completion_tokens": 351,
+      "tokens_sent_est": 1508,
+      "tokens_reprocessed": 21,
+      "prefill_ms": 31.926,
+      "decode_ms": 5058.288,
+      "tool_ms": 0.21996900022713817,
+      "wall_ms": 5107.6389999998355,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "fund_account",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 7322,
+      "previous_prompt_tokens": 5835,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 65,
+      "tool_chars_sent": 65,
+      "elapsed_ms": 32557.672487000218,
+      "tool_calls": [
+        {
+          "name": "fund_account",
+          "arguments": {
+            "amount": 2203.4
+          }
+        }
+      ]
+    },
+    {
+      "turn_index": 1,
+      "user_chars": 327,
+      "prompt_tokens": 7726,
+      "completion_tokens": 300,
+      "tokens_sent_est": 383,
+      "tokens_reprocessed": 36,
+      "prefill_ms": 41.559,
+      "decode_ms": 4375.833,
+      "tool_ms": null,
+      "wall_ms": 4435.3111119999085,
+      "n_tool_calls": 0,
+      "call_validity": [],
+      "cache_prompt": true,
+      "tokens_cached": 7690,
+      "previous_prompt_tokens": 7343,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 0,
+      "tool_chars_sent": 0,
+      "elapsed_ms": 36993.461944000046,
+      "tool_calls": []
+    }
+  ],
+  "n_messages": 11
+}
