@@ -869,12 +869,13 @@ Faster alone is not enough (**Q4** is fastest, **0%** turn accuracy on held-out)
 | **Q8 + prompt cache** | **primary** | 27.3 / 2.43 | ~31 min | 4.9 GiB | 11 kJ | calls 5/5 · 12-test pending |
 | Q8 stateless | compare | 32.3 / 2.55 | ~1 h | 5.2 | 30 | calls 6/6 · 12-test pending |
 | Q4_K_M | discard | 39.4 / 2.85 | ~43 min | 3.8 | 13 | **FAIL 0%** |
+| Q4_K_M + imatrix | discard | 38.7 / 3.01 | ~33 min | 3.5 | 14 | **FAIL 40%** (2/5) · better than generic, still not viable |
 | KV+q8+cache | discard | 1.3 / 1.0 | ~1.9 h | 4.9 | 46 | **FAIL 40%** |
 | KV q8₀ alone | discard | 1.4 / 0.99 | ~12.7 h | 4.8 | 313 | slow |
 | thinking off + Q8+cache | discard | 28.9 / 2.57 | ~8 min | 5.3 | 4 | **FAIL 40%** |
 | Q8+cache (`long_extra`) | probe | 28.4 / 2.53 | ~20 min | 6.7 | 8 | **PASS 100%** |
 
-**Task → metrics (summary):** **3b/3c** [above](#task-3b--memory-breakdown-handout); **4a/4c** [below](#task-4a-and-4c--runtime-serving-handout); **3f** 12-test pending; **5d** [closed — cancelled BF16 path](#task-5d--kv-on-early-detail-handout); **O1** report narrative after **3f**.
+**Task → metrics (summary):** **3b/3c** [above](#task-3b--memory-breakdown-handout); **4a/4c** [below](#task-4a-and-4c--runtime-serving-handout); **3f** 12-test pending; **5b** Q4 imatrix measured 19 Dec (discard); **5d** [closed — cancelled BF16 path](#task-5d--kv-on-early-detail-handout); **O1** report narrative after **3f**.
 
 ---
 

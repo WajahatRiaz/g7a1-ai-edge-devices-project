@@ -96,7 +96,7 @@ Estimates use your measured anchors: BF16 held-out task 118 **~12.6 h**; Q8 + pr
 | **4c** | 2 | Template/cache prefix check | **Done** | **Done** | `cache_n` / append-only harness | — | — |
 | **4d** | Opt | Optional grammar / speculative | **Optional** | **Optional** | — | 3–7 days | — |
 | **5a** | 2 | Weight quant ≥2 formats | **Done** | **Done** | Q8 & Q4 sweeps logged | — | — |
-| **5b** | 2 | Imatrix own vs generic | **Not started** | **Not started** | generic Q4 **0%** turn acc | 2–6 h host + 2–4 h Pi | 22 Dec |
+| **5b** | 2 | Imatrix own vs generic | **Done** | **Done** | [dashboard](data/dashboard.json) `2026-12-19T06-51-40Z` — imatrix **40%** vs generic Q4 **0%** on 118; still discard | — | 19 Dec |
 | **5c** | 2 | KV-cache quantization | **Done** | **Partial** | RSS ↓; task 118 wall ~12.7 h alone | — | — |
 | **5d** | 2 | KV quant on early-detail tasks | **Done** | **Done** | [Presentation § 5d](Presentation.md#task-5d--kv-on-early-detail-handout) — BF16+KV run **cancelled** ~8¾ h partial; closed by report + lineage | — | 19 Dec |
 | **5e** | 2 | Quant quality + perf in report | **Partial** | **Partial** | perf table yes; accuracy Pareto no | 2–3 h human | 24 Dec |
@@ -112,14 +112,14 @@ Estimates use your measured anchors: BF16 held-out task 118 **~12.6 h**; Q8 + pr
 | **M×** | All | (a)–(d) per-change write-up | **Partial** | **Partial** | — | 4–8 h human | 24 Dec |
 | **P1** | All | Reproducible pipeline | **Done** | **Done** | export → dashboard.json | — | — |
 | **P2** | 2 | Runtime + caching (incl. 4a pin, 4c cache check) | **Done** | **Done** | primary stack measured | — | — |
-| **P3** | 2–3 | Tasks 5+6+7 | **Partial** | **Partial** | 5b/6 accuracy gaps | see **5b–7** | 23 Dec |
+| **P3** | 2–3 | Tasks 5+6+7 | **Partial** | **Partial** | **6** accuracy gap | see **6–7** | 23 Dec |
 | **P4** | All | Lineage keep/discard | **Partial** | **Done** | keep Q8+cache; discard Q4/KV combo | 2–4 h human | 24 Dec |
 | **TM** | All | Power / temp / throttle | **Done** | **Done** | kJ, °C, throttle per run | — | — |
 | **TM** | All | Record llama commit, GGUF | **Done** | **Done** | [Presentation § A3](Presentation.md#reproducibility-handout-a3) | — | — |
 | **O1** | All | Pareto + narrative | **Partial** | **Not started** | blocked on **3f** | 4–6 h human | 24 Dec |
 | **O2** | 3 | Harness + live demo | **Partial** | **Partial** | harness yes; demo not rehearsed | 2–4 h demo | 20 Dec |
 | **W1** | 1 | Milestone Week 1 | **Partial** | **Partial** | **3f** accuracy missing | **3b–3c**, **3f** | 21 Dec |
-| **W2** | 2 | Milestone Week 2 | **Partial** | **Partial** | perf done; 12-test ×2 open | **5b**, **3f**×2 | 22 Dec |
+| **W2** | 2 | Milestone Week 2 | **Partial** | **Partial** | perf + 5b done; 12-test ×2 open | **3f**×2 | 22 Dec |
 | **W3** | 3 | Milestone Week 3 | **Not started** | **Not started** | — | **6**, **7**, **8** | 20–24 Dec |
 | **D1** | 1 | Presentation 1 | **Done** | **Done** | Week 1 numbers presented | — | Was 29 Nov |
 | **D2** | 2 | Presentation 2 | **Partial** | **Partial** | perf in deck; 12-test open | ~1 week Pi/human | Was 6 Dec |
