@@ -1,0 +1,411 @@
+{
+ "description": "12-test BFCL session accuracy measured on a host (Google Colab, NVIDIA T4, llama.cpp CUDA build). Handout: accuracy may run on a host with identical weights; latency/memory/power come from the Pi.",
+ "run_date_utc": "2026-12-18T23:07/23:43",
+ "repo_commit": "fb1044fd313d999bfc16f9ace430d5f78a023456",
+ "llama_cpp_commit": "d1eb0debaddc9f9246ee884653ee3a7764f60b77",
+ "server_flags": "scripts/start_server.sh per config, plus LLAMA_ARG_N_GPU_LAYERS=99 (all layers on GPU)",
+ "gguf_sha256_vs_pi": {
+  "qwen3-1.7b-bf16.gguf": {
+   "sha256": "7b147f8d7b909659bccc3c3aa27be7185166aa33ae2ac985e99dcdbb3b88a74f",
+   "matches_pi": true
+  },
+  "qwen3-1.7b-q8_0.gguf": {
+   "sha256": "674c649e75de6785e7d3551a5b32a213ee1b39c80cd28cf4a2276d5829c7570a",
+   "matches_pi": true
+  },
+  "qwen3-1.7b-q4_k_m.gguf": {
+   "sha256": "aad404830da8ee6f5a20bde8c560ab9b7db6c1fecb955a61635a432b788f3ea2",
+   "matches_pi": false,
+   "note": "re-quantized from the matching BF16 with the same llama-quantize commit on x86; Pi file is 0763af70..., so Q4 rows are not identical-weights"
+  }
+ },
+ "seed_note": "one run per config (sampling per config YAML, e.g. temperature 0.6); differences of a few tasks are within run-to-run noise",
+ "success_note": "'success' is the harness flag; for long_extra tasks it comes from the early-detail check, so it can be true with a failed turn. 'strict' = every turn correct.",
+ "columns": [
+  "success",
+  "turns_ok",
+  "turns_total",
+  "first_failed_turn",
+  "error"
+ ],
+ "configs": {
+  "configs/experiments/q8_prompt_cache.yaml": {
+   "long_extra_01_early_price": [
+    true,
+    3,
+    4,
+    3,
+    ""
+   ],
+   "long_extra_02_early_order_id": [
+    true,
+    4,
+    4,
+    null,
+    ""
+   ],
+   "multi_turn_long_context_100": [
+    true,
+    2,
+    2,
+    null,
+    ""
+   ],
+   "multi_turn_long_context_107": [
+    true,
+    5,
+    5,
+    null,
+    ""
+   ],
+   "multi_turn_long_context_118": [
+    true,
+    5,
+    5,
+    null,
+    ""
+   ],
+   "multi_turn_long_context_120": [
+    false,
+    0,
+    3,
+    0,
+    ""
+   ],
+   "multi_turn_long_context_127": [
+    false,
+    2,
+    4,
+    2,
+    ""
+   ],
+   "multi_turn_long_context_131": [
+    false,
+    4,
+    7,
+    2,
+    ""
+   ],
+   "multi_turn_long_context_132": [
+    false,
+    1,
+    2,
+    1,
+    ""
+   ],
+   "multi_turn_long_context_138": [
+    false,
+    3,
+    5,
+    3,
+    ""
+   ],
+   "multi_turn_long_context_145": [
+    false,
+    4,
+    5,
+    2,
+    ""
+   ],
+   "multi_turn_long_context_146": [
+    false,
+    2,
+    4,
+    2,
+    ""
+   ]
+  },
+  "configs/baseline.yaml": {
+   "long_extra_01_early_price": [
+    true,
+    4,
+    4,
+    null,
+    ""
+   ],
+   "long_extra_02_early_order_id": [
+    true,
+    4,
+    4,
+    null,
+    ""
+   ],
+   "multi_turn_long_context_100": [
+    false,
+    1,
+    2,
+    1,
+    ""
+   ],
+   "multi_turn_long_context_107": [
+    false,
+    4,
+    5,
+    0,
+    ""
+   ],
+   "multi_turn_long_context_118": [
+    false,
+    2,
+    5,
+    2,
+    ""
+   ],
+   "multi_turn_long_context_120": [
+    false,
+    0,
+    3,
+    0,
+    ""
+   ],
+   "multi_turn_long_context_127": [
+    false,
+    2,
+    4,
+    2,
+    ""
+   ],
+   "multi_turn_long_context_131": [
+    false,
+    2,
+    7,
+    2,
+    ""
+   ],
+   "multi_turn_long_context_132": [
+    false,
+    1,
+    2,
+    1,
+    ""
+   ],
+   "multi_turn_long_context_138": [
+    false,
+    2,
+    5,
+    0,
+    ""
+   ],
+   "multi_turn_long_context_145": [
+    false,
+    3,
+    5,
+    0,
+    ""
+   ],
+   "multi_turn_long_context_146": [
+    true,
+    4,
+    4,
+    null,
+    ""
+   ]
+  },
+  "configs/experiments/q4_k_m.yaml": {
+   "long_extra_01_early_price": [
+    true,
+    4,
+    4,
+    null,
+    ""
+   ],
+   "long_extra_02_early_order_id": [
+    true,
+    4,
+    4,
+    null,
+    ""
+   ],
+   "multi_turn_long_context_100": [
+    true,
+    2,
+    2,
+    null,
+    ""
+   ],
+   "multi_turn_long_context_107": [
+    false,
+    0,
+    5,
+    0,
+    ""
+   ],
+   "multi_turn_long_context_118": [
+    false,
+    2,
+    5,
+    2,
+    ""
+   ],
+   "multi_turn_long_context_120": [
+    false,
+    0,
+    3,
+    0,
+    ""
+   ],
+   "multi_turn_long_context_127": [
+    false,
+    2,
+    4,
+    2,
+    ""
+   ],
+   "multi_turn_long_context_131": [
+    false,
+    5,
+    7,
+    5,
+    ""
+   ],
+   "multi_turn_long_context_132": [
+    false,
+    1,
+    2,
+    1,
+    ""
+   ],
+   "multi_turn_long_context_138": [
+    false,
+    3,
+    5,
+    3,
+    ""
+   ],
+   "multi_turn_long_context_145": [
+    false,
+    4,
+    5,
+    2,
+    ""
+   ],
+   "multi_turn_long_context_146": [
+    false,
+    2,
+    4,
+    2,
+    ""
+   ]
+  },
+  "configs/experiments/thinking_off_q8_cache.yaml": {
+   "long_extra_01_early_price": [
+    true,
+    4,
+    4,
+    null,
+    ""
+   ],
+   "long_extra_02_early_order_id": [
+    true,
+    4,
+    4,
+    null,
+    ""
+   ],
+   "multi_turn_long_context_100": [
+    false,
+    1,
+    2,
+    1,
+    ""
+   ],
+   "multi_turn_long_context_107": [
+    false,
+    0,
+    5,
+    0,
+    ""
+   ],
+   "multi_turn_long_context_118": [
+    false,
+    2,
+    5,
+    2,
+    ""
+   ],
+   "multi_turn_long_context_120": [
+    true,
+    3,
+    3,
+    null,
+    ""
+   ],
+   "multi_turn_long_context_127": [
+    false,
+    2,
+    4,
+    2,
+    ""
+   ],
+   "multi_turn_long_context_131": [
+    false,
+    5,
+    7,
+    5,
+    ""
+   ],
+   "multi_turn_long_context_132": [
+    false,
+    0,
+    2,
+    0,
+    ""
+   ],
+   "multi_turn_long_context_138": [
+    false,
+    0,
+    5,
+    0,
+    ""
+   ],
+   "multi_turn_long_context_145": [
+    false,
+    0,
+    5,
+    0,
+    ""
+   ],
+   "multi_turn_long_context_146": [
+    false,
+    2,
+    4,
+    2,
+    ""
+   ]
+  }
+ },
+ "summary": {
+  "configs/experiments/q8_prompt_cache.yaml": {
+   "tasks": 12,
+   "success": 5,
+   "strict": 4,
+   "turns_ok": 35,
+   "turns_total": 50,
+   "per_turn_accuracy": 0.7
+  },
+  "configs/baseline.yaml": {
+   "tasks": 12,
+   "success": 3,
+   "strict": 3,
+   "turns_ok": 29,
+   "turns_total": 50,
+   "per_turn_accuracy": 0.58
+  },
+  "configs/experiments/q4_k_m.yaml": {
+   "tasks": 12,
+   "success": 3,
+   "strict": 3,
+   "turns_ok": 29,
+   "turns_total": 50,
+   "per_turn_accuracy": 0.58
+  },
+  "configs/experiments/thinking_off_q8_cache.yaml": {
+   "tasks": 12,
+   "success": 3,
+   "strict": 3,
+   "turns_ok": 23,
+   "turns_total": 50,
+   "per_turn_accuracy": 0.46
+  }
+ }
+}
