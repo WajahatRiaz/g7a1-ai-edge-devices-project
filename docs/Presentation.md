@@ -875,7 +875,7 @@ Faster alone is not enough (**Q4** is fastest, **0%** turn accuracy on held-out)
 | thinking off + Q8+cache | discard | 28.9 / 2.57 | ~8 min | 5.3 | 4 | **FAIL 40%** |
 | Q8+cache (`long_extra`) | probe | 28.4 / 2.53 | ~20 min | 6.7 | 8 | **PASS 100%** |
 
-**Task → metrics (summary):** **3b/3c** [above](#task-3b--memory-breakdown-handout); **4a/4c** [below](#task-4a-and-4c--runtime-serving-handout); **3f** 12-test pending; **5b** Q4 imatrix measured 19 Dec (discard); **5d** [closed — cancelled BF16 path](#task-5d--kv-on-early-detail-handout); **O1** report narrative after **3f**.
+**Task → metrics (summary):** **3b/3c** [above](#task-3b--memory-breakdown-handout); **4a/4c** [below](#task-4a-and-4c--runtime-serving-handout); **3f** 12-test pending; **5b** Q4 imatrix measured (discard); **5d** / **5f–5g** [cancelled BF16-slow paths](#task-5d--kv-on-early-detail-handout); **8a–8c** [integration](#tasks-8a--8b--8c--integration-final-stack); **O1** after **3f**.
 
 ---
 
@@ -904,6 +904,38 @@ Faster alone is not enough (**Q4** is fastest, **0%** turn accuracy on held-out)
 5. **Lineage.** Final serving candidate is **Q8 + prompt cache**. KV-only and **KV + Q8 + cache** combos are already **discard** on accuracy and/or wall time in the metrics table above.
 
 **Report conclusion for 5d:** We **do not** publish early-detail accuracy numbers for **BF16 + KV q8₀ stateless**. Task **5c** already characterizes KV quant (RSS ↓, wall worse without caching). For handout closure, early-detail **recall** is evidenced on **Q8 + cache** (`long_extra` row); KV-on-early-detail on BF16 is **intentionally abandoned** with this rationale. Optional follow-up (only if the rubric requires KV × early-detail explicitly on the primary stack): rerun on `kv_q8_prompt_cache.yaml` or Q8+cache with held-out early-detail — not scheduled while **3f** is open.
+
+---
+
+### Tasks 5f / 5g — mixed KV (K q8₀ · V q4₀) — cancelled
+
+**Handout (optional):** advanced / mixed KV-cache types (**5g**); size vs precision with quant (**5f**). We wired **`--cache-type-k q8_0 --cache-type-v q4_0`** (llama-server uses **`q4_0`** for V, not weight-style Q4_K_M).
+
+| Item | Value |
+|------|--------|
+| Script | `./scripts/run_task5fg_mixed_kv.sh` |
+| Planned | (1) `kv_k_q8_v_q4.yaml` BF16 + mixed KV stateless **5g** → (2) `q8_cache_kv_k_q8_v_q4.yaml` **5f** |
+| Started | `2026-12-19T12:32:43Z` (`tmux` `task5fg`) |
+| Stopped | `2026-12-19T20:03:00Z` (user cancel — same slow stack class as **5d** / **KV q8₀**) |
+| Progress | Experiment **1** only: task **118** stuck on **turn 2** after **~7+ h**; **no** complete session JSON; experiment **2** **not started** |
+| Log | `results/baseline/task5fg_mixed_kv.log` |
+| Partial archive | `results/baseline/history/2026-12-19T12-41-42Z/` (incomplete — **not** exported to dashboard) |
+
+**Why we cancelled:** Mixed KV on **BF16 + stateless** repeats the **12.7 h** task-118 pathology (KV quant lowers RSS/decode slightly but **multi-turn prefill stays BF16-bound**). Measuring **5f** on **Q8 + prompt cache** was queued second and never reached. **Lineage:** we already **discard** KV-on-BF16 stateless and **KV + Q8 + cache** on accuracy; no expectation mixed V=q4 rescues that. **Pi priority:** **3f** 12-test on baseline + **Q8 + cache**.
+
+**Report conclusion:** Optional **5f/5g** closed by **config + script in repo** and this rationale — **no** dashboard row for mixed KV. If a single point is needed in prose: expect mixed KV to behave like **KV q8₀ alone** on wall time until prompt cache + Q8 weights are both enabled.
+
+---
+
+### Tasks 8a / 8b / 8c — integration (final stack)
+
+| ID | Deliverable | Evidence |
+|----|-------------|----------|
+| **8a** | CLI or web on **primary** stack | `./scripts/start_final_stack.sh` → `configs/experiments/q8_prompt_cache.yaml`, `llama-server` **Web UI** @ `http://127.0.0.1:8080/` |
+| **8b** | Live demo **outside** held-out 12 | `data/tasks/demo_live.jsonl` → `demo_viva_goog_watch` · `./scripts/run_live_demo.sh` · run **19 Dec** `task8`: recall **PASS**, 2/2 valid tool calls |
+| **8c** | Cold vs warm latency | `results/baseline/task8c_cold_warm.json` · cold boot **~34 s** · @ ~2048 tok: cold prefill **~66 s** vs warm **~0.6 s** (~**107×**); cold wall **~86 s** vs warm **~13 s** |
+
+Orchestration: `./scripts/run_task8_week3.sh` (log `results/baseline/task8_week3.log`, finished `2026-12-19T12:40:21Z`). Session logs now include **`first_call_ms`** (time to the first tool call) / **`first_request_ms`** (first model request) / **`prefill_ms_total`** / **`decode_ms_total`** (`write_session_log` in harness).
 
 ---
 

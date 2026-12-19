@@ -387,6 +387,24 @@ class AgentHarness:
         return None
 
 
+def _session_latency_summary(turns: list[TurnMetrics]) -> dict[str, float | int | None]:
+    if not turns:
+        return {
+            "first_request_ms": None,
+            "session_wall_ms": None,
+            "prefill_ms_total": None,
+            "decode_ms_total": None,
+        }
+    prefill = [t.prefill_ms for t in turns if t.prefill_ms is not None]
+    decode = [t.decode_ms for t in turns if t.decode_ms is not None]
+    return {
+        "first_request_ms": turns[0].wall_ms,
+        "session_wall_ms": sum(t.wall_ms for t in turns),
+        "prefill_ms_total": sum(prefill) if prefill else None,
+        "decode_ms_total": sum(decode) if decode else None,
+    }
+
+
 def write_session_log(result: SessionResult, path: Path) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     comparisons = [
@@ -418,6 +436,7 @@ def write_session_log(result: SessionResult, path: Path) -> None:
         "success_check_detail": result.success_check_detail,
         "turns": [asdict(t) for t in result.turns],
         "n_messages": len(result.messages),
+        **_session_latency_summary(result.turns),
     }
     with open(path, "w", encoding="utf-8") as f:
         json.dump(payload, f, indent=2)
