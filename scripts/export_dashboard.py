@@ -93,6 +93,10 @@ def session_from_payload(payload: dict, split: str) -> dict:
         "calls_ok": ok_calls,
         "calls_total": total_calls,
         "long_context": payload.get("long_context"),
+        "first_call_ms": payload.get("first_call_ms"),
+        "session_wall_ms": payload.get("session_wall_ms"),
+        "prefill_ms_total": payload.get("prefill_ms_total"),
+        "decode_ms_total": payload.get("decode_ms_total"),
         "accuracy": accuracy,
         "turns": turns,
     }

@@ -100,14 +100,14 @@ Estimates use your measured anchors: BF16 held-out task 118 **~12.6 h**; Q8 + pr
 | **5c** | 2 | KV-cache quantization | **Done** | **Partial** | RSS ↓; task 118 wall ~12.7 h alone | — | — |
 | **5d** | 2 | KV quant on early-detail tasks | **Done** | **Done** | [Presentation § 5d](Presentation.md#task-5d--kv-on-early-detail-handout) — BF16+KV run **cancelled** ~8¾ h partial; closed by report + lineage | — | 19 Dec |
 | **5e** | 2 | Quant quality + perf in report | **Partial** | **Partial** | perf table yes; accuracy Pareto no | 2–3 h human | 24 Dec |
-| **5f** | Opt | Optional size @ precision | **Optional** | **Optional** | — | 1–2 days Pi | — |
-| **5g** | Opt | Optional mixed / advanced KV | **Optional** | **Optional** | — | 3–7 days | — |
+| **5f** | Opt | Optional size @ precision | **Done** | **Done** | [Presentation § 5f/5g](Presentation.md#tasks-5f--5g--mixed-kv-k-q8--v-q4--cancelled) — Q8+cache leg **not run**; closed by rationale | — | 20 Dec |
+| **5g** | Opt | Optional mixed / advanced KV | **Done** | **Done** | same — BF16 K q8/V q4 **cancelled** ~7 h partial on 118 | — | 20 Dec |
 | **6** | 3 | Further compression (≥1) | **Not started** | **Not started** | — | 1–3 d host + 4–12 h Pi | 23 Dec |
 | **7** | 3 | Context management (≥1) | **Partial** | **Partial** | long_extra PASS; filter reverted | 1–2 days | 22 Dec |
 | **7o** | Opt | Optional context budget sweep | **Optional** | **Optional** | — | 1–3 days Pi | — |
-| **8a** | 3 | CLI or web final stack | **Partial** | **N/A** | serves Q8+cache YAML | 0–8 h human | 20 Dec |
-| **8b** | 3 | Live demo outside trace set | **Not started** | **Not started** | — | 2–4 h human | **~20 Dec** |
-| **8c** | 3 | Cold start + latency split | **Partial** | **Partial** | `first_call_ms` in sessions | 1–2 h Pi | 20 Dec |
+| **8a** | 3 | CLI or web final stack | **Done** | **N/A** | `start_final_stack.sh` · Q8+cache Web UI | — | 19 Dec |
+| **8b** | 3 | Live demo outside trace set | **Done** | **Done** | `demo_viva_goog_watch` · [Presentation § 8](Presentation.md#tasks-8a--8b--8c--integration-final-stack) | — | 19 Dec |
+| **8c** | 3 | Cold start + latency split | **Done** | **Done** | `task8c_cold_warm.json` + harness `first_call_ms` | — | 19 Dec |
 | **M×** | All | Full metrics each change | **Partial** | **Partial** | missing 12-test per stack | +6–24 h Pi/stack | 22–24 Dec |
 | **M×** | All | (a)–(d) per-change write-up | **Partial** | **Partial** | — | 4–8 h human | 24 Dec |
 | **P1** | All | Reproducible pipeline | **Done** | **Done** | export → dashboard.json | — | — |
@@ -117,10 +117,10 @@ Estimates use your measured anchors: BF16 held-out task 118 **~12.6 h**; Q8 + pr
 | **TM** | All | Power / temp / throttle | **Done** | **Done** | kJ, °C, throttle per run | — | — |
 | **TM** | All | Record llama commit, GGUF | **Done** | **Done** | [Presentation § A3](Presentation.md#reproducibility-handout-a3) | — | — |
 | **O1** | All | Pareto + narrative | **Partial** | **Not started** | blocked on **3f** | 4–6 h human | 24 Dec |
-| **O2** | 3 | Harness + live demo | **Partial** | **Partial** | harness yes; demo not rehearsed | 2–4 h demo | 20 Dec |
+| **O2** | 3 | Harness + live demo | **Done** | **Done** | demo_live run 19 Dec | — | 19 Dec |
 | **W1** | 1 | Milestone Week 1 | **Partial** | **Partial** | **3f** accuracy missing | **3b–3c**, **3f** | 21 Dec |
 | **W2** | 2 | Milestone Week 2 | **Partial** | **Partial** | perf + 5b done; 12-test ×2 open | **3f**×2 | 22 Dec |
-| **W3** | 3 | Milestone Week 3 | **Not started** | **Not started** | — | **6**, **7**, **8** | 20–24 Dec |
+| **W3** | 3 | Milestone Week 3 | **Partial** | **Partial** | **8** done; **6** open | **6**, **7** | 20–24 Dec |
 | **D1** | 1 | Presentation 1 | **Done** | **Done** | Week 1 numbers presented | — | Was 29 Nov |
 | **D2** | 2 | Presentation 2 | **Partial** | **Partial** | perf in deck; 12-test open | ~1 week Pi/human | Was 6 Dec |
 | **D3** | 3 | Final pres + viva | **Not started** | **Not started** | — | 1–2 days human | **~20 Dec** |

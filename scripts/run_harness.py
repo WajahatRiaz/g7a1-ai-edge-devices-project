@@ -37,8 +37,13 @@ def main() -> None:
     parser.add_argument("--config", default=str(ROOT / "configs" / "baseline.yaml"))
     parser.add_argument(
         "--split",
-        choices=["train", "test", "long_extra"],
+        choices=["train", "test", "long_extra", "demo_live"],
         default="test",
+    )
+    parser.add_argument(
+        "--tasks-file",
+        default=None,
+        help="JSONL task list (overrides --split path from config)",
     )
     parser.add_argument("--task-id", default=None, help="Run a single task id")
     parser.add_argument("--limit", type=int, default=None)
@@ -66,7 +71,12 @@ def main() -> None:
     with open(ROOT / cfg["tool_subset"], encoding="utf-8") as f:
         subset = json.load(f)
 
-    tasks_path = ROOT / cfg["tasks"][args.split]
+    if args.tasks_file:
+        tasks_path = Path(args.tasks_file)
+        if not tasks_path.is_absolute():
+            tasks_path = ROOT / tasks_path
+    else:
+        tasks_path = ROOT / cfg["tasks"][args.split]
     tasks = load_jsonl(tasks_path)
     if args.task_id:
         tasks = [t for t in tasks if t["id"] == args.task_id]
