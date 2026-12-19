@@ -58,7 +58,7 @@ There is no separate graphics card and no external power meter. The model runs o
 
 | What we read | Command | Plain meaning |
 |---|---|---|
-| Power | `vcgencmd pmic_read_adc` | Voltage times current on each supply rail that reports both. Default sample every 10 minutes during a run (`device.interval_s`) |
+| Power | `vcgencmd pmic_read_adc` | Voltage times current on each supply rail that reports both. Historical interval 600 s, final configuration 2 s |
 | Temperature | `vcgencmd measure_temp` | Degrees Celsius of the main chip |
 | Throttle | `vcgencmd get_throttled` | Whether the chip has cut its own speed |
 
@@ -194,7 +194,7 @@ The second terminal, once the server says it is listening, runs the measurement:
 | `scripts/week2_b1_prompt_cache.sh` … `week2_b4_kv_q8_0.sh` | One Week 2 experiment each: restart server, wait for health, `run_baseline` |
 | `configs/experiments/*.yaml` | Week 2 one-knob settings; `A1_CONFIG=… ./scripts/start_server.sh` |
 | `scripts/characterize_baseline.py` | The sweep alone: dummy prompts of 512, 2,048, and 4,096 tokens |
-| `scripts/sample_device.py` | Read watts, degrees, throttle, and server memory on `device.interval_s` (default 10 minutes). `sample_device.sh` wraps another command with that log |
+| `scripts/sample_device.py` | Read watts, degrees, throttle, and server memory on `device.interval_s` (now 2 seconds). `sample_device.sh` wraps another command with that log |
 | `scripts/export_dashboard.py` | Turn the logs into `docs/data/dashboard.json`. `export_dashboard.sh` is the same thing |
 | `scripts/run_test_accuracy.sh` | Score all 12 exam tasks on the Pi (wraps the harness with device logging) |
 | `src/a1_agent/client.py` | The code that sends a chat to llama-server |
@@ -446,7 +446,7 @@ A wrapper, `./scripts/sample_device.sh`, starts the power and temperature log be
 | Wall time | Reading plus writing plus the tool, as a clock would see it | Harness |
 | Call validity | The function exists, and the required arguments were filled in | Our checker |
 | Session success | The account ended in the state the task asked for. Examples: the balance equals a number, the watchlist contains a symbol, an early fact was recalled | Per-task checks |
-| Power | Watts, from voltage times current on each supply rail that reports both | About one sample a second. Energy in joules is the area under that curve |
+| Power | Watts, from voltage times current on each supply rail that reports both | The archived runs sampled every 600 seconds. Sparse samples limit the precision of energy estimates. |
 | Temperature | Degrees Celsius of the main chip | `measure_temp` |
 | Throttle | Whether the chip has cut its speed | `get_throttled` |
 | Peak memory | The most RAM the server process itself used | High-water mark of that process, not "how full is the 8 GB" |
@@ -470,12 +470,12 @@ Two dated archives are on the dashboard. Paths live under `results/baseline/hist
 
 | What we measured | Value | How to read it |
 |---|---|---|
-| Tool call validity | **5/5** | Every call hit a real tool with valid arguments |
+| Tool call validity | **5/5** | The original validator checked tool names and required keys. This archive has exit code 1, unknown session success and an unverified decode thread count, possibly two. |
 | Last-turn prompt size | **6,414 tokens** | Stateless: the full chat is resent each turn |
 | Reading speed (typical) | **~1.4 tokens per second** on long prefills | Matches the course expectation for BF16 on this Pi |
 | Writing speed (typical) | **~0.45 tokens per second** on decode | Slower than prefill; fits a bandwidth-heavy decode story |
 | Wall time | **~12.5 hours** for the whole task | Multi-turn, full reread each step |
-| Peak server RSS | **~6.1 GiB** | High-water mark of the server process |
+| Peak server RSS | **5.69 GiB** | High-water mark of the server process |
 | Energy | **~311 kJ** | Integrated rail power over the run |
 | Peak temperature | **74.7 °C** | `throttled_during` empty on this run (unlike the hot 26 Nov snapshot) |
 
@@ -492,7 +492,7 @@ Prefill/decode at target lengths **512, 2048, 4096** (`cache_prompt: false`).
 | Device (sweep) | Value |
 |---|---|
 | Wall time | ~70 minutes for all three lengths |
-| Peak RSS | ~6.1 GiB |
+| Peak RSS | 6.13 GiB |
 | Energy | ~28 kJ |
 | Peak temperature | 73.6 °C, no throttle flagged |
 
@@ -528,7 +528,7 @@ Evidence: `results/baseline/history/*/characterization.json`, [dashboard](https:
 
 #### Task 3 summary (bandwidth and memory, for the handout)
 
-- **Memory:** BF16 weights (~3.8 GiB) plus a growing 16k KV cache (about **112 KiB per token**) leave the server near **6.1 GiB** RSS on these runs—consistent with the board picture in Part 1.
+- The 16k KV cache uses about **112 KiB per token**. Peak server RSS reached 5.69 GiB in the held-out session and 6.13 GiB in the sweep.
 - **Thermal:** Both finished runs stayed below aggressive throttling; the dashboard lists max temp and energy.
 - **Bandwidth-bound decode (back-of-envelope):** Each decoded token must touch essentially the full **~3.8 GiB** BF16 weight tensor plus growing KV state. With decode ≈ **0.50 tok/s** at 4096 context, that is ≈ **1.9 GiB/s** of weights+KV traffic per second if we assume one full weight pass per token — well below the Pi 5’s theoretical DRAM bandwidth (order of **~15–20 GB/s** shared), so the bottleneck is not “the wire is saturated” but **CPU memory access and kernel efficiency** on a small core count (and long BF16 paths). Prefill at **~1.45 tok/s** is higher because batched prompt processing amortizes memory traffic differently than single-token decode. After Week 2, **Q8** sweeps reach **~2.5 decode tok/s** and **~32 prefill tok/s** at 4096 — consistent with smaller weights and faster FP paths, not a change to DRAM hardware.
 
@@ -589,12 +589,12 @@ KV quantization **helps decode on dummy sweeps** but does **not** shorten the st
 
 | Stack | Peak server RSS | Energy | Peak temp | Throttle |
 |---|---:|---:|---:|---|
-| Baseline | ~6.1 GiB | ~311 kJ | 74.7 °C | none |
-| Prompt cache | ~6.1 GiB | ~44 kJ | 73.6 °C | none |
-| FP16 | ~5.7 GiB | ~37 kJ | 83.4 °C | soft temp limit once |
-| Q8 | ~5.6 GiB | ~30 kJ | 76.8 °C | none |
-| KV q8_0 | ~5.2 GiB | ~313 kJ | 74.1 °C | none |
-| **Q8 + prompt cache** | **~5.0 GiB** | **~11 kJ** | 67.5 °C | none |
+| Baseline | 5.69 GiB | ~311 kJ | 74.7 °C | none |
+| Prompt cache | 5.66 GiB | ~44 kJ | 73.6 °C | none |
+| FP16 | 5.27 GiB | ~37 kJ | 83.4 °C | soft temp limit once |
+| Q8 | 5.19 GiB | ~30 kJ | 76.8 °C | none |
+| KV q8_0 | 4.83 GiB | ~313 kJ | 74.1 °C | none |
+| **Q8 + prompt cache** | **4.95 GiB** | **~11 kJ** | 67.5 °C | none |
 
 #### Key findings (for the 6 Dec talk)
 
