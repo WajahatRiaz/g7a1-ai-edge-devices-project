@@ -63,6 +63,23 @@ The imatrix uses all 607 chunks of 512 tokens from train traces only.
 
 The imatrix helps Q4 on average. Its spread across seeds is too large to claim it beats Q8. This is a different file from the imatrix Q4 already measured on the Pi, so it needs its own Pi run.
 
+## Thinking limits (Q4_K_M + train imatrix, filter)
+
+Can a limit on thinking save time without losing accuracy? These runs use the 26 train tasks, so they can't be compared with the test-task tables above. Only the limit changes.
+
+| Thinking limit | Correct turns | Session success | Tokens written per session |
+|---|---|---|---|
+| None | 62.1% ± 3.8 | 34.6% ± 3.8 | 1,767 |
+| 512 tokens | 58.6% ± 3.4 | 29.5% ± 4.4 | 1,598 (-10%) |
+| 256 tokens | 60.7% ± 1.2 | 35.9% ± 2.2 | 1,661 (-6%) |
+| 128 tokens | 59.3% ± 1.2 | 32.1% ± 2.2 | 1,449 (-18%) |
+
+**Discard.** No limit improved correct turns, and the savings are small, partly because the model makes more requests when its thinking is cut short. Most of the accuracy gaps are within chance. No limit was run on the test tasks or on Q8.
+
+Rerun with `python scripts/run_thinking_limits.py`. Data is in `docs/data/thinking_limits/`.
+
+**Speculative decoding** (`--spec-type ngram-simple`, a short check on 2 to 3 train tasks): with default settings 17% of guessed tokens were accepted. With shorter guesses (lookup 4, draft 4) 41% were accepted, covering 13% of the written text. The possible gain looks small, and its speed on the Pi was not measured.
+
 ## Files
 
 | GGUF | SHA-256 |

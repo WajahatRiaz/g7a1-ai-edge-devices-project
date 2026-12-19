@@ -119,7 +119,7 @@ def finished_scores(session, task):
 
 def seed_stats(sessions):
     """Errored sessions count as failures. Turns they finished are scored; the rest are wrong."""
-    tasks = {json.loads(line)["id"]: json.loads(line) for split in ("test", "long_extra")
+    tasks = {json.loads(line)["id"]: json.loads(line) for split in ("train", "test", "long_extra")
              for line in (ROOT / f"data/tasks/{split}.jsonl").read_text(encoding="utf-8").splitlines() if line}
     reached = ok = total = clean_ok = clean_n = after_ok = after_n = valid = calls = success = 0
     for s in sessions:
