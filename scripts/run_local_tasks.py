@@ -1,4 +1,4 @@
-"""Tasks 3e, 6 and 7 on a host: one matched, single-change comparison per task.
+"""Tasks 3e, 5b, 6 and 7 on a host: one matched, single-change comparison per task.
 
 Every condition starts from configs/experiments/q8_prompt_cache.yaml and changes only
 what its row in CONDITIONS says. Sessions are scored by the normal harness. Host speed,
@@ -33,12 +33,15 @@ CONDITIONS = {
     "free_long_filter": (Q8, True, FILTER, False),
     "drop2_filter": ("models/qwen3-1.7b-drop2-q8_0.gguf", True, FILTER, False),
     "drop2_recovered_filter": ("models/qwen3-1.7b-drop2-recovered-q8_0.gguf", True, FILTER, False),
+    "q4_filter": ("models/qwen3-1.7b-q4_k_m.gguf", True, FILTER, False),
+    "q4_imatrix_filter": ("models/qwen3-1.7b-q4_k_m_imatrix_train.gguf", True, FILTER, False),
 }
 # 3e is a 2x2: (mistakes carry over or not) x (long or short tool outputs).
 TASKS = {
     "3e": ["free_long_full", "isolated_long_full", "free_short", "isolated_short"],
     "7": ["free_long_full", "free_long_filter"],
     "6": ["free_long_filter", "drop2_filter", "drop2_recovered_filter"],
+    "5b": ["free_long_filter", "q4_filter", "q4_imatrix_filter"],
 }
 
 
@@ -173,7 +176,7 @@ def summarize(out):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("tasks", nargs="*", choices=[[], *TASKS], help="3e, 7, 6; none only summarizes")
+    parser.add_argument("tasks", nargs="*", choices=[[], *TASKS], help="3e, 7, 6, 5b; none only summarizes")
     parser.add_argument("--seeds", nargs="+", type=int, default=[1, 2, 3])
     parser.add_argument("--workers", type=int, default=2, help="Servers at once; each needs about 7 GB of VRAM")
     parser.add_argument("--limit", type=int, help="Tasks per split, for a smoke test")
