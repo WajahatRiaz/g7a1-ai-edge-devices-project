@@ -195,5 +195,14 @@ def test_filter_removes_long_watchlist_padding():
         raw, = runtime.execute([{"name": "get_watchlist", "arguments": {}}])
     finally:
         runtime.close()
-    assert raw.endswith("Ellipsis]")
     assert json.loads(OutputPolicy("filter", 4000).render("get_watchlist", raw)) == ["NVDA", "TSLA", "GOOG"]
+
+
+def test_filter_removes_watchlist_padding_ending_in_ellipsis(monkeypatch):
+    # setup.sh caps the filler, which drops the final Ellipsis; cover the uncapped form too.
+    from a1_agent import context
+
+    filler = ["YBTT", "ZRFRE", ...]
+    monkeypatch.setattr(context.long_context, "WATCH_LIST_EXTENSION", filler)
+    raw = repr(["NVDA", *filler])
+    assert json.loads(OutputPolicy("filter", 4000).render("get_watchlist", raw)) == ["NVDA"]
