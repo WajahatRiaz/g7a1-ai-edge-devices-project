@@ -84,7 +84,7 @@ class LlamaServerClient:
         rendered = None
         if self.check_template:
             probe = requests.post(f"{self.base_url}/apply-template", json=body, timeout=self.timeout_s)
-            probe.raise_for_status()
+            _raise_for_status(probe)
             rendered = probe.json()["prompt"]
         t0 = time.perf_counter()
         response = requests.post(
