@@ -73,7 +73,7 @@ fi
 echo "==> Server OK"
 
 baseline_args=(--config "${CONFIG_REL}")
-if [[ "${A1_NO_GIT_PUBLISH:-}" == 1 ]]; then
+if [[ "${A1_NO_GIT_PUBLISH:-}" == 1 || "${A1_NO_GIT_PUSH:-}" == 1 ]]; then
   baseline_args+=(--no-git-push)
 fi
 echo "==> Running ./scripts/run_baseline.sh ${baseline_args[*]}"

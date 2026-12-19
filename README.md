@@ -7,7 +7,7 @@ On-device multi-turn tool calling with Qwen3 through [llama.cpp](https://github.
 
 **Dashboard:** [wajahatriaz.github.io/g7a1-ai-edge-devices-project](https://wajahatriaz.github.io/g7a1-ai-edge-devices-project/)  
 **Presentation:** [docs/Presentation.md](docs/Presentation.md)  
-**Handout checklist:** [docs/checklist.md](docs/checklist.md)
+**Handout checklist:** [docs/checklist.md](docs/checklist.md) (status table; evidence in [Presentation.md](docs/Presentation.md))
 
 ## Table of contents
 

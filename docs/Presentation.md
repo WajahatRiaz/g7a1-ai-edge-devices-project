@@ -8,7 +8,8 @@ Wajahat Riaz
 
 Live charts: [wajahatriaz.github.io/g7a1-ai-edge-devices-project](https://wajahatriaz.github.io/g7a1-ai-edge-devices-project/)  
 How to run it: [README.md](../README.md)  
-Course handout: [Project_Description_AI624_2026.pdf](Project_Description_AI624_2026.pdf)
+Course handout: [Project_Description_AI624_2026.pdf](Project_Description_AI624_2026.pdf)  
+**Handout checklist (status table):** [checklist.md](checklist.md) — evidence and write-ups for checklist rows live **in this document** (Tasks 3b/3c, 4a/4c, A3 reproducibility, metrics tables).
 
 This is the talk, written for someone who has not seen the project. It has three parts. **Hardware setup** is the Raspberry Pi itself. **Software setup** is every program we install and the commands that start a run. **The project** is the experiment: a model that calls tools, why long chats are hard, and what we measure.
 
@@ -495,7 +496,35 @@ Prefill/decode at target lengths **512, 2048, 4096** (`cache_prompt: false`).
 | Energy | ~28 kJ |
 | Peak temperature | 73.6 °C, no throttle flagged |
 
-Full prose for report: [task3b_3c_memory_bandwidth.md](task3b_3c_memory_bandwidth.md).
+#### Task 3b — memory breakdown (handout)
+
+**Weights (mmap’d GGUF)** — file size vs peak server RSS on held-out task 118:
+
+| Format | File | Roofline (GiB) | Peak RSS (indicative) |
+|--------|------|----------------:|----------------------:|
+| BF16 baseline | `models/qwen3-1.7b-bf16.gguf` | 3.8 | ~5.7–6.1 |
+| FP16 | `models/qwen3-1.7b-f16.gguf` | 3.8 | ~5.3 |
+| Q8_0 | `models/qwen3-1.7b-q8_0.gguf` | 2.1 | ~5.2 stateless · ~4.9 with prompt cache |
+| Q4_K_M | `models/qwen3-1.7b-q4_k_m.gguf` | 1.1 | ~3.8 |
+
+RSS includes KV, allocator, and chat state — not equal to GGUF size alone.
+
+**KV cache:** Qwen3-1.7B → **114,688 bytes/token** (~112 KiB) in dashboard roofline (28 layers × 8 heads × 128 dim × key+value × 2 bytes). At **16,384** tokens ≈ **1.75 GiB** notes beside **3.8 GiB** weights (Part 1 table). **KV q8₀** lowers RSS (~**4.8 GiB** peak vs ~**6.1 GiB** on task 118, BF16 weights, stateless client).
+
+#### Task 3c — bandwidth and decode (handout)
+
+**Sweep @ ~4096 tokens:**
+
+| Stack | Prefill tok/s | Decode tok/s | Peak RSS (GiB) |
+|-------|--------------:|-------------:|---------------:|
+| BF16 stateless | 1.45 | 0.50 | ~6.1 |
+| KV q8₀ (BF16 weights) | 1.37 | 0.99 | ~4.8 |
+| Q8 stateless | 32.3 | 2.55 | ~5.2 |
+| **Q8 + prompt cache** | 27.3 | 2.43 | ~4.9 |
+
+**Back-of-envelope:** at BF16 decode ~0.50 tok/s, touching ~3.8 GiB weights ≈ **1.9 GiB/s** — below Pi DRAM pin bandwidth (~15–20 GB/s shared). Decode is **memory-limited in the roofline model** but **CPU/kernel bound** in practice on four A76 cores. **Q8** and **prompt cache** are the practical levers; KV q8₀ alone does not fix stateless session wall time.
+
+Evidence: `results/baseline/history/*/characterization.json`, [dashboard](https://wajahatriaz.github.io/g7a1-ai-edge-devices-project/).
 
 #### Task 3 summary (bandwidth and memory, for the handout)
 
@@ -775,7 +804,7 @@ Then export: `./scripts/run_baseline.sh --only export` (with `git_push: true` in
 
 - [ ] Score all **12** exam tasks on the Pi (`./scripts/run_test_accuracy.sh`) — handout baseline before optimization
 - [ ] One finished **16k–32k** session with functional success, or document deferral until FP16 / caching
-- [ ] Written report subsection with a tighter bandwidth numbers paragraph (optional refinement)
+- [x] Tasks **3b / 3c** memory and bandwidth write-up — [Task 3b](#task-3b--memory-breakdown-handout) · [Task 3c](#task-3c--bandwidth-and-decode-handout)
 
 #### Week 2 (measured 30 Nov – 2 Dec 2026)
 
@@ -814,7 +843,93 @@ Then export: `./scripts/run_baseline.sh --only export` (with `git_push: true` in
 7. The padding story. Digits become tokens. Cutting the padding brings TradingBot back toward the length the handout describes.
 8. The **finished baseline**: ~12.6 h session, ~1.45 / ~0.50 tok/s sweep, 5/5 call validity. Mention the 26 Nov throttled snapshot only as a counterexample.
 9. **Week 2 results:** prompt cache **2 h** (keep); FP16 **1.4 h** and Q8 **1 h** (keep); KV q8_0 alone **12.7 h** (discard). Show the sweep table — FP16/Q8 jump prefill/decode; KV helps sweep decode only.
-10. **Lineage and next steps:** combined Q8 + prompt cache, full 12-task accuracy, `long_extra`, then final-milestone items from the checklist.
+10. **Lineage and next steps:** combined Q8 + prompt cache, full 12-task accuracy, `long_extra`, then final-milestone items from [checklist.md](checklist.md).
+
+---
+
+### Handout metrics and stack comparison (checklist evidence)
+
+**North-star (what “better” means):**
+
+| Priority | Metric | Gate |
+|----------|--------|------|
+| 1 | **12-test session accuracy** | No regression vs baseline; report **x/12** |
+| 2 | Per-turn / held-out accuracy | Required before “keep” on a stack |
+| 3 | Session wall-clock | Must beat stateless parent on task 118 or long_extra |
+| 4 | Prefill / decode tok/s @ 4096 sweep | Expect ↑ with Q8 / cache |
+| 5 | Peak RSS · energy | Report every stack |
+| 6 | Call validity | Necessary, not sufficient |
+
+Faster alone is not enough (**Q4** is fastest, **0%** turn accuracy on held-out). **Ship Q8 + prompt cache** if **3f** shows no accuracy regression.
+
+**Measured stacks (Q8 era; BF16/FP16 omitted):** held-out task 118 unless noted. Full status rows: [checklist.md](checklist.md).
+
+| Stack | Verdict | tok/s @4096 | Wall | RSS | Energy | Accuracy |
+|-------|---------|------------:|-----:|----:|-------:|----------|
+| **Q8 + prompt cache** | **primary** | 27.3 / 2.43 | ~31 min | 4.9 GiB | 11 kJ | calls 5/5 · 12-test pending |
+| Q8 stateless | compare | 32.3 / 2.55 | ~1 h | 5.2 | 30 | calls 6/6 · 12-test pending |
+| Q4_K_M | discard | 39.4 / 2.85 | ~43 min | 3.8 | 13 | **FAIL 0%** |
+| KV+q8+cache | discard | 1.3 / 1.0 | ~1.9 h | 4.9 | 46 | **FAIL 40%** |
+| KV q8₀ alone | discard | 1.4 / 0.99 | ~12.7 h | 4.8 | 313 | slow |
+| thinking off + Q8+cache | discard | 28.9 / 2.57 | ~8 min | 5.3 | 4 | **FAIL 40%** |
+| Q8+cache (`long_extra`) | probe | 28.4 / 2.53 | ~20 min | 6.7 | 8 | **PASS 100%** |
+
+**Task → metrics (summary):** **3b/3c** [above](#task-3b--memory-breakdown-handout); **4a/4c** [below](#task-4a-and-4c--runtime-serving-handout); **3f** 12-test pending; **5d** [closed — cancelled BF16 path](#task-5d--kv-on-early-detail-handout); **O1** report narrative after **3f**.
+
+---
+
+### Task 5d — KV on early-detail (handout)
+
+**Handout ask:** measure **KV-cache quantization** on the two **early-detail** test tasks (`long_extra_01_early_price`, `long_extra_02_early_order_id`).
+
+**What we started (then cancelled):**
+
+| Item | Value |
+|------|--------|
+| Script | `./scripts/run_task5d_early_detail_kv.sh` |
+| Stack | `configs/experiments/kv_q8_0.yaml` — **BF16 weights**, **KV K/V q8₀**, **stateless** client (`cache_prompt: false`), **16k** context |
+| Started | `2026-12-18T21:49:11Z` (`tmux` session `task5d`) |
+| Stopped | `2026-12-19T06:35:57Z` (user cancel — Pi time better spent elsewhere) |
+| Progress | Task **1 of 2** only: `long_extra_01_early_price` — turns **0–2** complete, **turn 3** in progress (~**8¾ h** wall, still no session JSON) |
+| Log | `results/baseline/task5d_early_detail_kv.log` |
+| Partial archive | `results/baseline/history/2026-12-18T21-49-22Z/` (device trace only; run incomplete) |
+
+**Why we cancelled (does not meet project expectations):**
+
+1. **Same failure mode as task 118 on this stack.** Held-out **118** on **KV q8₀ + BF16 stateless** already took **~12.7 h** with **4/4** calls — we **discarded** that stack for stateless multi-turn ([Week 2 table](#finished-week-2-runs-30-nov--2-dec-2026)). Early-detail is four user turns with the same client: stateless **re-prefills the full chat every turn**, so median **prefill stays ~4.5M ms** (BF16-bound), not fixed by KV quant alone.
+2. **KV q8₀ helps decode and RSS, not session wall.** Sweeps show decode **~0.99 tok/s** vs **~0.50** on BF16 stateless, but prefill remains **~1.3–1.4 tok/s**. Session time is dominated by **multi-turn prefill on BF16 weights**, not KV width.
+3. **Not a “long context” run.** Harness used `long_context=False` (short tool payloads). Prompts stay **~6–10k tokens**, well under **16k** — the slowness is **stack choice**, not fitting 32k tokens.
+4. **Cost vs payoff.** Extrapolated **~18–22 h** Pi for both early-detail tasks on this stack vs **~20 min** for `long_extra_01` on **Q8 + prompt cache** (already **PASS 100%** on recall). Completing 5d on BF16+KV would block **3f** (12-test accuracy) for days with no path to the **primary** stack.
+5. **Lineage.** Final serving candidate is **Q8 + prompt cache**. KV-only and **KV + Q8 + cache** combos are already **discard** on accuracy and/or wall time in the metrics table above.
+
+**Report conclusion for 5d:** We **do not** publish early-detail accuracy numbers for **BF16 + KV q8₀ stateless**. Task **5c** already characterizes KV quant (RSS ↓, wall worse without caching). For handout closure, early-detail **recall** is evidenced on **Q8 + cache** (`long_extra` row); KV-on-early-detail on BF16 is **intentionally abandoned** with this rationale. Optional follow-up (only if the rubric requires KV × early-detail explicitly on the primary stack): rerun on `kv_q8_prompt_cache.yaml` or Q8+cache with held-out early-detail — not scheduled while **3f** is open.
+
+---
+
+### Reproducibility (handout A3)
+
+Pin these to reproduce dashboard numbers. Recorded **19 Dec 2026**.
+
+| Component | Pin |
+|-----------|-----|
+| Project repo | `git checkout ebf44ce` (update SHA at report submission) |
+| **llama.cpp** submodule | `d1eb0debaddc9f9246ee884653ee3a7764f60b77` (`d1eb0de`) — matches `dashboard.json` → `baseline.llama_cpp_commit` |
+| **gorilla** submodule | `6ea57973c7a6097fd7c5915698c54c17c5b1b6c8` |
+| Python env | `./setup.sh` → `.venv`, harness `scripts/run_harness.sh` |
+| Export | `./scripts/run_baseline.sh --only export` → `docs/data/dashboard.json` |
+
+**GGUF** from [Qwen/Qwen3-1.7B](https://huggingface.co/Qwen/Qwen3-1.7B) via `./scripts/download_and_convert_baseline.sh`; quantize with `./scripts/quantize_weights.sh` (see README). GGUFs are gitignored — verify with `sha256sum models/qwen3-1.7b-*.gguf`:
+
+| File | Size (bytes) | SHA-256 |
+|------|-------------:|---------|
+| `qwen3-1.7b-bf16.gguf` | 4,069,679,488 | `7b147f8d7b909659bccc3c3aa27be7185166aa33ae2ac985e99dcdbb3b88a74f` |
+| `qwen3-1.7b-f16.gguf` | 4,069,679,488 | `fc14489d533f56104b2285b9e1a328d88edb1813b3d99ed94a8d619f5ba61738` |
+| `qwen3-1.7b-q8_0.gguf` | 2,165,039,488 | `674c649e75de6785e7d3551a5b32a213ee1b39c80cd28cf4a2276d5829c7570a` |
+| `qwen3-1.7b-q4_k_m.gguf` | 1,282,439,552 | `0763af7008ddc074af7c09de1d12f803049b7bb52a461458a888ef31b64ac878` |
+
+**Stack flags:** `A1_CONFIG=configs/baseline.yaml` or `configs/experiments/<name>.yaml` → `scripts/start_server.sh`. Baseline: BF16 file, `-c 16384`, `cache_prompt: false`, thinking on, T=0.6 / top_p=0.95 / top_k=20, `-np 1`, schemas in system prompt. Primary stack: `configs/experiments/q8_prompt_cache.yaml`. Experiments: [configs/experiments/README.md](../configs/experiments/README.md).
+
+We do **not** use prebuilt HF Q8 GGUF for reported lineage, the reverted `final_runs` pipeline, or off-Pi scoring for published metrics.
 
 ---
 

@@ -11,7 +11,8 @@ One knob per YAML. The BF16 baseline in `configs/baseline.yaml` is unchanged. Ea
 | Task **5d** | early-detail ×2 + KV q8₀ | `./scripts/run_task5d_early_detail_kv.sh` (both `long_extra_01_early_price`, `long_extra_02_early_order_id`) |
 | `q8_prompt_cache.yaml` | Q8 GGUF + `cache_prompt: true` | **Measured** Dec 2026 — primary candidate |
 | `q4_k_m.yaml` | `models/qwen3-1.7b-q4_k_m.gguf` | Measured 8 Dec 2026 (`2026-12-08T09-36-12Z` held-out / `10-19-04Z` sweep) |
-| `q4_k_m_imatrix.yaml` | `models/qwen3-1.7b-q4_k_m_imatrix.gguf` | Same artifacts; **not measured yet** |
+| Task **5b** | Q4_K_M + imatrix vs generic Q4 | `./scripts/run_task5b_imatrix.sh` (skips quant when GGUFs exist under `models/`) |
+| `q4_k_m_imatrix.yaml` | `models/qwen3-1.7b-q4_k_m_imatrix.gguf` | Measured via Task **5b** script |
 
 Measure after each restart:
 
