@@ -1,13 +1,12 @@
 {
   "schema": 3,
-  "updated_at": "2026-12-18T10:49:29.755451+00:00",
+  "updated_at": "2026-12-19T12:21:52.889261+00:00",
   "project": {
     "name": "Long Context Tool-Calling Agent",
     "course": "AI624 \u00b7 AI on Edge Devices \u00b7 Fall 2026",
     "track": "Track A \u2014 Project A1",
     "roofline": {
       "model_params": 1700000000,
-      "prefill_microbatch": 512,
       "kv_bytes_per_token": 114688,
       "peak_bandwidth_gbps": 17.1,
       "peak_compute_gflops": 76.8,
@@ -49,13 +48,7 @@
     "schemas_in_system_prompt": true,
     "llama_cpp_commit": "d1eb0debaddc9f9246ee884653ee3a7764f60b77"
   },
-  "server": {
-    "model_file": "qwen3-1.7b-q8_0.gguf",
-    "model_ftype": "Q8_0",
-    "n_ctx": 32768,
-    "total_slots": 1,
-    "build_info": "b1-d1eb0de"
-  },
+  "server": null,
   "runs": [
     {
       "id": "2026-11-27T09-37-23Z",
@@ -83,10 +76,6 @@
         "gguf": "qwen3-1.7b-bf16.gguf",
         "context_size": 16384,
         "threads": 4,
-        "threads_batch": null,
-        "long_context": false,
-        "context_policy": "legacy",
-        "output_budget": 12000,
         "cache_prompt": false,
         "enable_thinking": true,
         "schemas_in_system_prompt": true
@@ -101,14 +90,6 @@
           "calls_ok": 5,
           "calls_total": 5,
           "long_context": null,
-          "seed": null,
-          "teacher_forced": false,
-          "context_policy": null,
-          "first_call_ms": null,
-          "wall_ms": null,
-          "final_prompt_tokens": null,
-          "cache_check": null,
-          "success_check_detail": null,
           "accuracy": null,
           "turns": [
             {
@@ -787,13 +768,12 @@
         ]
       },
       "roofline": {
-        "model": "simplified_roofline_v2",
+        "model": "simplified_roofline_v1",
         "source": "harness_turns",
         "anchor_context_tokens": 6414,
         "assumptions": {
           "peak_bandwidth_gbps": 17.1,
           "peak_compute_gflops": 76.8,
-          "prefill_microbatch": 512,
           "model_params": 1700000000.0,
           "weight_bytes": 4080218931,
           "kv_bytes_per_token": 114688.0,
@@ -803,17 +783,17 @@
         "prefill": {
           "tok_s": 1.4361848860770414,
           "context_tokens": 6414,
-          "bytes_per_token": 8384542,
-          "arithmetic_intensity": 405.508,
-          "achieved_gbps": 0.01,
+          "bytes_per_token": 4080333619,
+          "arithmetic_intensity": 0.833,
+          "achieved_gbps": 5.86,
           "modeled_gflops": 4.88,
-          "roof_envelope_gflops": 76.8,
+          "roof_envelope_gflops": 14.25,
           "achieved_gflops": 4.88,
           "utilization_vs_roof": {
-            "memory": 0.001,
+            "memory": 0.343,
             "compute": 0.064
           },
-          "binding": "compute"
+          "binding": "memory"
         },
         "decode": {
           "tok_s": 0.4629313903667154,
@@ -858,10 +838,6 @@
         "gguf": "qwen3-1.7b-bf16.gguf",
         "context_size": 16384,
         "threads": 4,
-        "threads_batch": null,
-        "long_context": false,
-        "context_policy": "legacy",
-        "output_budget": 12000,
         "cache_prompt": false,
         "enable_thinking": true,
         "schemas_in_system_prompt": true
@@ -999,13 +975,12 @@
         ]
       },
       "roofline": {
-        "model": "simplified_roofline_v2",
+        "model": "simplified_roofline_v1",
         "source": "characterization_sweep",
         "anchor_context_tokens": 4096,
         "assumptions": {
           "peak_bandwidth_gbps": 17.1,
           "peak_compute_gflops": 76.8,
-          "prefill_microbatch": 512,
           "model_params": 1700000000.0,
           "weight_bytes": 4080218931,
           "kv_bytes_per_token": 114688.0,
@@ -1015,17 +990,17 @@
         "prefill": {
           "tok_s": 1.4458805546287354,
           "context_tokens": 3901,
-          "bytes_per_token": 8482222,
-          "arithmetic_intensity": 400.838,
-          "achieved_gbps": 0.01,
+          "bytes_per_token": 4080333619,
+          "arithmetic_intensity": 0.833,
+          "achieved_gbps": 5.9,
           "modeled_gflops": 4.92,
-          "roof_envelope_gflops": 76.8,
+          "roof_envelope_gflops": 14.25,
           "achieved_gflops": 4.92,
           "utilization_vs_roof": {
-            "memory": 0.001,
+            "memory": 0.345,
             "compute": 0.064
           },
-          "binding": "compute"
+          "binding": "memory"
         },
         "decode": {
           "tok_s": 0.4976953094866104,
@@ -1086,14 +1061,6 @@
           "calls_ok": 6,
           "calls_total": 6,
           "long_context": null,
-          "seed": null,
-          "teacher_forced": false,
-          "context_policy": null,
-          "first_call_ms": null,
-          "wall_ms": null,
-          "final_prompt_tokens": null,
-          "cache_check": null,
-          "success_check_detail": null,
           "accuracy": null,
           "turns": [
             {
@@ -1411,13 +1378,12 @@
         ]
       },
       "roofline": {
-        "model": "simplified_roofline_v2",
+        "model": "simplified_roofline_v1",
         "source": "harness_turns",
         "anchor_context_tokens": 6510,
         "assumptions": {
           "peak_bandwidth_gbps": 17.1,
           "peak_compute_gflops": 76.8,
-          "prefill_microbatch": 512,
           "model_params": 1700000000.0,
           "weight_bytes": 4080218931,
           "kv_bytes_per_token": 114688.0,
@@ -1427,17 +1393,17 @@
         "prefill": {
           "tok_s": 97.28356361914396,
           "context_tokens": 6510,
-          "bytes_per_token": 8262591,
-          "arithmetic_intensity": 411.493,
-          "achieved_gbps": 0.8,
+          "bytes_per_token": 4080333619,
+          "arithmetic_intensity": 0.833,
+          "achieved_gbps": 396.95,
           "modeled_gflops": 330.76,
-          "roof_envelope_gflops": 76.8,
-          "achieved_gflops": 330.76,
+          "roof_envelope_gflops": 14.25,
+          "achieved_gflops": 14.25,
           "utilization_vs_roof": {
-            "memory": 0.047,
+            "memory": 23.213,
             "compute": 4.307
           },
-          "binding": "compute"
+          "binding": "memory"
         },
         "decode": {
           "tok_s": 0.7991931205117456,
@@ -1601,13 +1567,12 @@
         ]
       },
       "roofline": {
-        "model": "simplified_roofline_v2",
+        "model": "simplified_roofline_v1",
         "source": "characterization_sweep",
         "anchor_context_tokens": 4096,
         "assumptions": {
           "peak_bandwidth_gbps": 17.1,
           "peak_compute_gflops": 76.8,
-          "prefill_microbatch": 512,
           "model_params": 1700000000.0,
           "weight_bytes": 4080218931,
           "kv_bytes_per_token": 114688.0,
@@ -1617,17 +1582,17 @@
         "prefill": {
           "tok_s": 1.4358855849773255,
           "context_tokens": 1951,
-          "bytes_per_token": 8480078,
-          "arithmetic_intensity": 400.94,
-          "achieved_gbps": 0.01,
+          "bytes_per_token": 4080333619,
+          "arithmetic_intensity": 0.833,
+          "achieved_gbps": 5.86,
           "modeled_gflops": 4.88,
-          "roof_envelope_gflops": 76.8,
+          "roof_envelope_gflops": 14.25,
           "achieved_gflops": 4.88,
           "utilization_vs_roof": {
-            "memory": 0.001,
+            "memory": 0.343,
             "compute": 0.064
           },
-          "binding": "compute"
+          "binding": "memory"
         },
         "decode": {
           "tok_s": 0.9077745561216686,
@@ -1688,14 +1653,6 @@
           "calls_ok": 6,
           "calls_total": 6,
           "long_context": null,
-          "seed": null,
-          "teacher_forced": false,
-          "context_policy": null,
-          "first_call_ms": null,
-          "wall_ms": null,
-          "final_prompt_tokens": null,
-          "cache_check": null,
-          "success_check_detail": null,
           "accuracy": null,
           "turns": [
             {
@@ -2010,13 +1967,12 @@
         ]
       },
       "roofline": {
-        "model": "simplified_roofline_v2",
+        "model": "simplified_roofline_v1",
         "source": "harness_turns",
         "anchor_context_tokens": 7506,
         "assumptions": {
           "peak_bandwidth_gbps": 17.1,
           "peak_compute_gflops": 76.8,
-          "prefill_microbatch": 512,
           "model_params": 1700000000.0,
           "weight_bytes": 4080218931,
           "kv_bytes_per_token": 114688.0,
@@ -2026,17 +1982,17 @@
         "prefill": {
           "tok_s": 25.009937201834113,
           "context_tokens": 7506,
-          "bytes_per_token": 8268603,
-          "arithmetic_intensity": 411.194,
-          "achieved_gbps": 0.21,
+          "bytes_per_token": 4080333619,
+          "arithmetic_intensity": 0.833,
+          "achieved_gbps": 102.05,
           "modeled_gflops": 85.03,
-          "roof_envelope_gflops": 76.8,
-          "achieved_gflops": 85.03,
+          "roof_envelope_gflops": 14.25,
+          "achieved_gflops": 14.25,
           "utilization_vs_roof": {
-            "memory": 0.012,
+            "memory": 5.968,
             "compute": 1.107
           },
-          "binding": "compute"
+          "binding": "memory"
         },
         "decode": {
           "tok_s": 1.4272363844197562,
@@ -2178,13 +2134,12 @@
         ]
       },
       "roofline": {
-        "model": "simplified_roofline_v2",
+        "model": "simplified_roofline_v1",
         "source": "characterization_sweep",
         "anchor_context_tokens": 4096,
         "assumptions": {
           "peak_bandwidth_gbps": 17.1,
           "peak_compute_gflops": 76.8,
-          "prefill_microbatch": 512,
           "model_params": 1700000000.0,
           "weight_bytes": 4080218931,
           "kv_bytes_per_token": 114688.0,
@@ -2194,17 +2149,17 @@
         "prefill": {
           "tok_s": 28.429500119675733,
           "context_tokens": 3901,
-          "bytes_per_token": 8482222,
-          "arithmetic_intensity": 400.838,
-          "achieved_gbps": 0.24,
+          "bytes_per_token": 4080333619,
+          "arithmetic_intensity": 0.833,
+          "achieved_gbps": 116.0,
           "modeled_gflops": 96.66,
-          "roof_envelope_gflops": 76.8,
-          "achieved_gflops": 96.66,
+          "roof_envelope_gflops": 14.25,
+          "achieved_gflops": 14.25,
           "utilization_vs_roof": {
-            "memory": 0.014,
+            "memory": 6.784,
             "compute": 1.259
           },
-          "binding": "compute"
+          "binding": "memory"
         },
         "decode": {
           "tok_s": 1.835738693848232,
@@ -2265,14 +2220,6 @@
           "calls_ok": 6,
           "calls_total": 6,
           "long_context": null,
-          "seed": null,
-          "teacher_forced": false,
-          "context_policy": null,
-          "first_call_ms": null,
-          "wall_ms": null,
-          "final_prompt_tokens": null,
-          "cache_check": null,
-          "success_check_detail": null,
           "accuracy": null,
           "turns": [
             {
@@ -2562,13 +2509,12 @@
         ]
       },
       "roofline": {
-        "model": "simplified_roofline_v2",
+        "model": "simplified_roofline_v1",
         "source": "harness_turns",
         "anchor_context_tokens": 6894,
         "assumptions": {
           "peak_bandwidth_gbps": 17.1,
           "peak_compute_gflops": 76.8,
-          "prefill_microbatch": 512,
           "model_params": 1700000000.0,
           "weight_bytes": 2254857830,
           "kv_bytes_per_token": 114688.0,
@@ -2578,17 +2524,17 @@
         "prefill": {
           "tok_s": 27.601292295462866,
           "context_tokens": 6894,
-          "bytes_per_token": 4693744,
-          "arithmetic_intensity": 724.368,
-          "achieved_gbps": 0.13,
+          "bytes_per_token": 2254972518,
+          "arithmetic_intensity": 1.508,
+          "achieved_gbps": 62.24,
           "modeled_gflops": 93.84,
-          "roof_envelope_gflops": 76.8,
-          "achieved_gflops": 93.84,
+          "roof_envelope_gflops": 25.78,
+          "achieved_gflops": 25.78,
           "utilization_vs_roof": {
-            "memory": 0.008,
+            "memory": 3.64,
             "compute": 1.222
           },
-          "binding": "compute"
+          "binding": "memory"
         },
         "decode": {
           "tok_s": 1.8281582881089529,
@@ -2730,13 +2676,12 @@
         ]
       },
       "roofline": {
-        "model": "simplified_roofline_v2",
+        "model": "simplified_roofline_v1",
         "source": "characterization_sweep",
         "anchor_context_tokens": 4096,
         "assumptions": {
           "peak_bandwidth_gbps": 17.1,
           "peak_compute_gflops": 76.8,
-          "prefill_microbatch": 512,
           "model_params": 1700000000.0,
           "weight_bytes": 2254857830,
           "kv_bytes_per_token": 114688.0,
@@ -2746,17 +2691,17 @@
         "prefill": {
           "tok_s": 32.250708492509375,
           "context_tokens": 3901,
-          "bytes_per_token": 4738852,
-          "arithmetic_intensity": 717.473,
-          "achieved_gbps": 0.15,
+          "bytes_per_token": 2254972518,
+          "arithmetic_intensity": 1.508,
+          "achieved_gbps": 72.72,
           "modeled_gflops": 109.65,
-          "roof_envelope_gflops": 76.8,
-          "achieved_gflops": 109.65,
+          "roof_envelope_gflops": 25.78,
+          "achieved_gflops": 25.78,
           "utilization_vs_roof": {
-            "memory": 0.009,
+            "memory": 4.253,
             "compute": 1.428
           },
-          "binding": "compute"
+          "binding": "memory"
         },
         "decode": {
           "tok_s": 2.554041036683609,
@@ -2819,14 +2764,6 @@
           "calls_ok": 4,
           "calls_total": 4,
           "long_context": null,
-          "seed": null,
-          "teacher_forced": false,
-          "context_policy": null,
-          "first_call_ms": null,
-          "wall_ms": null,
-          "final_prompt_tokens": null,
-          "cache_check": null,
-          "success_check_detail": null,
           "accuracy": null,
           "turns": [
             {
@@ -3484,13 +3421,12 @@
         ]
       },
       "roofline": {
-        "model": "simplified_roofline_v2",
+        "model": "simplified_roofline_v1",
         "source": "harness_turns",
         "anchor_context_tokens": 7314,
         "assumptions": {
           "peak_bandwidth_gbps": 17.1,
           "peak_compute_gflops": 76.8,
-          "prefill_microbatch": 512,
           "model_params": 1700000000.0,
           "weight_bytes": 4080218931,
           "kv_bytes_per_token": 114688.0,
@@ -3500,17 +3436,17 @@
         "prefill": {
           "tok_s": 1.2909295683687325,
           "context_tokens": 7314,
-          "bytes_per_token": 8425307,
-          "arithmetic_intensity": 403.546,
-          "achieved_gbps": 0.01,
+          "bytes_per_token": 4080276275,
+          "arithmetic_intensity": 0.833,
+          "achieved_gbps": 5.27,
           "modeled_gflops": 4.39,
-          "roof_envelope_gflops": 76.8,
+          "roof_envelope_gflops": 14.25,
           "achieved_gflops": 4.39,
           "utilization_vs_roof": {
-            "memory": 0.001,
+            "memory": 0.308,
             "compute": 0.057
           },
-          "binding": "compute"
+          "binding": "memory"
         },
         "decode": {
           "tok_s": 0.9209101508759827,
@@ -3696,13 +3632,12 @@
         ]
       },
       "roofline": {
-        "model": "simplified_roofline_v2",
+        "model": "simplified_roofline_v1",
         "source": "characterization_sweep",
         "anchor_context_tokens": 4096,
         "assumptions": {
           "peak_bandwidth_gbps": 17.1,
           "peak_compute_gflops": 76.8,
-          "prefill_microbatch": 512,
           "model_params": 1700000000.0,
           "weight_bytes": 4080218931,
           "kv_bytes_per_token": 114688.0,
@@ -3712,17 +3647,17 @@
         "prefill": {
           "tok_s": 1.3687058477457368,
           "context_tokens": 3901,
-          "bytes_per_token": 8424878,
-          "arithmetic_intensity": 403.567,
-          "achieved_gbps": 0.01,
+          "bytes_per_token": 4080276275,
+          "arithmetic_intensity": 0.833,
+          "achieved_gbps": 5.58,
           "modeled_gflops": 4.65,
-          "roof_envelope_gflops": 76.8,
+          "roof_envelope_gflops": 14.25,
           "achieved_gflops": 4.65,
           "utilization_vs_roof": {
-            "memory": 0.001,
+            "memory": 0.327,
             "compute": 0.061
           },
-          "binding": "compute"
+          "binding": "memory"
         },
         "decode": {
           "tok_s": 0.9896907111173585,
@@ -3783,14 +3718,6 @@
           "calls_ok": 5,
           "calls_total": 5,
           "long_context": null,
-          "seed": null,
-          "teacher_forced": false,
-          "context_policy": null,
-          "first_call_ms": null,
-          "wall_ms": null,
-          "final_prompt_tokens": null,
-          "cache_check": null,
-          "success_check_detail": null,
           "accuracy": null,
           "turns": [
             {
@@ -4039,13 +3966,12 @@
         ]
       },
       "roofline": {
-        "model": "simplified_roofline_v2",
+        "model": "simplified_roofline_v1",
         "source": "harness_turns",
         "anchor_context_tokens": 7004,
         "assumptions": {
           "peak_bandwidth_gbps": 17.1,
           "peak_compute_gflops": 76.8,
-          "prefill_microbatch": 512,
           "model_params": 1700000000.0,
           "weight_bytes": 2254857830,
           "kv_bytes_per_token": 114688.0,
@@ -4055,17 +3981,17 @@
         "prefill": {
           "tok_s": 612.0406138751026,
           "context_tokens": 7004,
-          "bytes_per_token": 4621828,
-          "arithmetic_intensity": 735.64,
-          "achieved_gbps": 2.83,
+          "bytes_per_token": 2254972518,
+          "arithmetic_intensity": 1.508,
+          "achieved_gbps": 1380.13,
           "modeled_gflops": 2080.94,
-          "roof_envelope_gflops": 76.8,
-          "achieved_gflops": 2080.94,
+          "roof_envelope_gflops": 25.78,
+          "achieved_gflops": 25.78,
           "utilization_vs_roof": {
-            "memory": 0.165,
+            "memory": 80.71,
             "compute": 27.096
           },
-          "binding": "compute"
+          "binding": "memory"
         },
         "decode": {
           "tok_s": 1.7554021004208415,
@@ -4207,13 +4133,12 @@
         ]
       },
       "roofline": {
-        "model": "simplified_roofline_v2",
+        "model": "simplified_roofline_v1",
         "source": "characterization_sweep",
         "anchor_context_tokens": 4096,
         "assumptions": {
           "peak_bandwidth_gbps": 17.1,
           "peak_compute_gflops": 76.8,
-          "prefill_microbatch": 512,
           "model_params": 1700000000.0,
           "weight_bytes": 2254857830,
           "kv_bytes_per_token": 114688.0,
@@ -4223,17 +4148,17 @@
         "prefill": {
           "tok_s": 27.336480209172976,
           "context_tokens": 1951,
-          "bytes_per_token": 4737667,
-          "arithmetic_intensity": 717.653,
-          "achieved_gbps": 0.13,
+          "bytes_per_token": 2254972518,
+          "arithmetic_intensity": 1.508,
+          "achieved_gbps": 61.64,
           "modeled_gflops": 92.94,
-          "roof_envelope_gflops": 76.8,
-          "achieved_gflops": 92.94,
+          "roof_envelope_gflops": 25.78,
+          "achieved_gflops": 25.78,
           "utilization_vs_roof": {
-            "memory": 0.008,
+            "memory": 3.605,
             "compute": 1.21
           },
-          "binding": "compute"
+          "binding": "memory"
         },
         "decode": {
           "tok_s": 2.4280285348179294,
@@ -4294,14 +4219,6 @@
           "calls_ok": 4,
           "calls_total": 4,
           "long_context": false,
-          "seed": null,
-          "teacher_forced": false,
-          "context_policy": null,
-          "first_call_ms": null,
-          "wall_ms": null,
-          "final_prompt_tokens": null,
-          "cache_check": null,
-          "success_check_detail": null,
           "accuracy": {
             "session_success": false,
             "turns_ok": 0,
@@ -4594,13 +4511,12 @@
         ]
       },
       "roofline": {
-        "model": "simplified_roofline_v2",
+        "model": "simplified_roofline_v1",
         "source": "harness_turns",
         "anchor_context_tokens": 6758,
         "assumptions": {
           "peak_bandwidth_gbps": 17.1,
           "peak_compute_gflops": 76.8,
-          "prefill_microbatch": 512,
           "model_params": 1700000000.0,
           "weight_bytes": 1181116006,
           "kv_bytes_per_token": 114688.0,
@@ -4610,17 +4526,17 @@
         "prefill": {
           "tok_s": 33.621587030794345,
           "context_tokens": 6758,
-          "bytes_per_token": 2561510,
-          "arithmetic_intensity": 1327.342,
-          "achieved_gbps": 0.09,
+          "bytes_per_token": 1181230694,
+          "arithmetic_intensity": 2.878,
+          "achieved_gbps": 39.71,
           "modeled_gflops": 114.31,
-          "roof_envelope_gflops": 76.8,
-          "achieved_gflops": 114.31,
+          "roof_envelope_gflops": 49.22,
+          "achieved_gflops": 49.22,
           "utilization_vs_roof": {
-            "memory": 0.005,
+            "memory": 2.323,
             "compute": 1.488
           },
-          "binding": "compute"
+          "binding": "memory"
         },
         "decode": {
           "tok_s": 1.9969956516271117,
@@ -4762,13 +4678,12 @@
         ]
       },
       "roofline": {
-        "model": "simplified_roofline_v2",
+        "model": "simplified_roofline_v1",
         "source": "characterization_sweep",
         "anchor_context_tokens": 4096,
         "assumptions": {
           "peak_bandwidth_gbps": 17.1,
           "peak_compute_gflops": 76.8,
-          "prefill_microbatch": 512,
           "model_params": 1700000000.0,
           "weight_bytes": 1181116006,
           "kv_bytes_per_token": 114688.0,
@@ -4778,17 +4693,17 @@
         "prefill": {
           "tok_s": 39.396855452270806,
           "context_tokens": 3901,
-          "bytes_per_token": 2536869,
-          "arithmetic_intensity": 1340.235,
-          "achieved_gbps": 0.1,
+          "bytes_per_token": 1181230694,
+          "arithmetic_intensity": 2.878,
+          "achieved_gbps": 46.54,
           "modeled_gflops": 133.95,
-          "roof_envelope_gflops": 76.8,
-          "achieved_gflops": 133.95,
+          "roof_envelope_gflops": 49.22,
+          "achieved_gflops": 49.22,
           "utilization_vs_roof": {
-            "memory": 0.006,
+            "memory": 2.721,
             "compute": 1.744
           },
-          "binding": "compute"
+          "binding": "memory"
         },
         "decode": {
           "tok_s": 2.8489148758939162,
@@ -4851,14 +4766,6 @@
           "calls_ok": 5,
           "calls_total": 5,
           "long_context": false,
-          "seed": null,
-          "teacher_forced": false,
-          "context_policy": null,
-          "first_call_ms": null,
-          "wall_ms": null,
-          "final_prompt_tokens": null,
-          "cache_check": null,
-          "success_check_detail": null,
           "accuracy": {
             "session_success": false,
             "turns_ok": 2,
@@ -5221,13 +5128,12 @@
         ]
       },
       "roofline": {
-        "model": "simplified_roofline_v2",
+        "model": "simplified_roofline_v1",
         "source": "harness_turns",
         "anchor_context_tokens": 6393,
         "assumptions": {
           "peak_bandwidth_gbps": 17.1,
           "peak_compute_gflops": 76.8,
-          "prefill_microbatch": 512,
           "model_params": 1700000000.0,
           "weight_bytes": 4080218931,
           "kv_bytes_per_token": 114688.0,
@@ -5235,19 +5141,19 @@
           "flops_per_token": 3400000000
         },
         "prefill": {
-          "tok_s": 1.1209046276385888,
+          "tok_s": 82.31681380621762,
           "context_tokens": 6393,
-          "bytes_per_token": 8354364,
-          "arithmetic_intensity": 406.973,
-          "achieved_gbps": 0.01,
-          "modeled_gflops": 3.81,
-          "roof_envelope_gflops": 76.8,
-          "achieved_gflops": 3.81,
+          "bytes_per_token": 4080276275,
+          "arithmetic_intensity": 0.833,
+          "achieved_gbps": 335.88,
+          "modeled_gflops": 279.88,
+          "roof_envelope_gflops": 14.25,
+          "achieved_gflops": 14.25,
           "utilization_vs_roof": {
-            "memory": 0.001,
-            "compute": 0.05
+            "memory": 19.642,
+            "compute": 3.644
           },
-          "binding": "compute"
+          "binding": "memory"
         },
         "decode": {
           "tok_s": 0.9362800258042083,
@@ -8285,13 +8191,12 @@
         ]
       },
       "roofline": {
-        "model": "simplified_roofline_v2",
+        "model": "simplified_roofline_v1",
         "source": "characterization_sweep",
         "anchor_context_tokens": 4096,
         "assumptions": {
           "peak_bandwidth_gbps": 17.1,
           "peak_compute_gflops": 76.8,
-          "prefill_microbatch": 512,
           "model_params": 1700000000.0,
           "weight_bytes": 4080218931,
           "kv_bytes_per_token": 114688.0,
@@ -8301,17 +8206,17 @@
         "prefill": {
           "tok_s": 1.3140817355081118,
           "context_tokens": 1951,
-          "bytes_per_token": 8422734,
-          "arithmetic_intensity": 403.669,
-          "achieved_gbps": 0.01,
+          "bytes_per_token": 4080276275,
+          "arithmetic_intensity": 0.833,
+          "achieved_gbps": 5.36,
           "modeled_gflops": 4.47,
-          "roof_envelope_gflops": 76.8,
+          "roof_envelope_gflops": 14.25,
           "achieved_gflops": 4.47,
           "utilization_vs_roof": {
-            "memory": 0.001,
+            "memory": 0.314,
             "compute": 0.058
           },
-          "binding": "compute"
+          "binding": "memory"
         },
         "decode": {
           "tok_s": 0.9967016249580261,
@@ -8376,24 +8281,6 @@
           "calls_ok": 5,
           "calls_total": 5,
           "long_context": false,
-          "seed": null,
-          "teacher_forced": false,
-          "context_policy": {
-            "name": "legacy",
-            "budget": 12000
-          },
-          "first_call_ms": 198535.17795499647,
-          "wall_ms": 503645.8991999971,
-          "final_prompt_tokens": 6279,
-          "cache_check": {
-            "rendered_pairs": 0,
-            "rewritten_prefixes": 0,
-            "compared": 9,
-            "exact": 0,
-            "covered": 0,
-            "shortfall_tokens": 36
-          },
-          "success_check_detail": null,
           "accuracy": {
             "session_success": false,
             "turns_ok": 2,
@@ -10221,13 +10108,12 @@
         ]
       },
       "roofline": {
-        "model": "simplified_roofline_v2",
+        "model": "simplified_roofline_v1",
         "source": "harness_turns",
         "anchor_context_tokens": 6279,
         "assumptions": {
           "peak_bandwidth_gbps": 17.1,
           "peak_compute_gflops": 76.8,
-          "prefill_microbatch": 512,
           "model_params": 1700000000.0,
           "weight_bytes": 2254857830,
           "kv_bytes_per_token": 114688.0,
@@ -10235,19 +10121,19 @@
           "flops_per_token": 3400000000
         },
         "prefill": {
-          "tok_s": 17.44565730013837,
+          "tok_s": 1010.9281535020696,
           "context_tokens": 6279,
-          "bytes_per_token": 4783131,
-          "arithmetic_intensity": 710.832,
-          "achieved_gbps": 0.08,
-          "modeled_gflops": 59.32,
-          "roof_envelope_gflops": 76.8,
-          "achieved_gflops": 59.32,
+          "bytes_per_token": 2254972518,
+          "arithmetic_intensity": 1.508,
+          "achieved_gbps": 2279.62,
+          "modeled_gflops": 3437.16,
+          "roof_envelope_gflops": 25.78,
+          "achieved_gflops": 25.78,
           "utilization_vs_roof": {
-            "memory": 0.005,
-            "compute": 0.772
+            "memory": 133.311,
+            "compute": 44.755
           },
-          "binding": "compute"
+          "binding": "memory"
         },
         "decode": {
           "tok_s": 1.9043279930141237,
@@ -10817,13 +10703,12 @@
         ]
       },
       "roofline": {
-        "model": "simplified_roofline_v2",
+        "model": "simplified_roofline_v1",
         "source": "characterization_sweep",
         "anchor_context_tokens": 4096,
         "assumptions": {
           "peak_bandwidth_gbps": 17.1,
           "peak_compute_gflops": 76.8,
-          "prefill_microbatch": 512,
           "model_params": 1700000000.0,
           "weight_bytes": 2254857830,
           "kv_bytes_per_token": 114688.0,
@@ -10833,17 +10718,17 @@
         "prefill": {
           "tok_s": 28.8648379477547,
           "context_tokens": 1951,
-          "bytes_per_token": 4737667,
-          "arithmetic_intensity": 717.653,
-          "achieved_gbps": 0.14,
+          "bytes_per_token": 2254972518,
+          "arithmetic_intensity": 1.508,
+          "achieved_gbps": 65.09,
           "modeled_gflops": 98.14,
-          "roof_envelope_gflops": 76.8,
-          "achieved_gflops": 98.14,
+          "roof_envelope_gflops": 25.78,
+          "achieved_gflops": 25.78,
           "utilization_vs_roof": {
-            "memory": 0.008,
+            "memory": 3.806,
             "compute": 1.278
           },
-          "binding": "compute"
+          "binding": "memory"
         },
         "decode": {
           "tok_s": 2.569840386384621,
@@ -10908,24 +10793,6 @@
           "calls_ok": 5,
           "calls_total": 5,
           "long_context": true,
-          "seed": null,
-          "teacher_forced": false,
-          "context_policy": {
-            "name": "full",
-            "budget": 12000
-          },
-          "first_call_ms": 198363.55939501664,
-          "wall_ms": 2974116.092419019,
-          "final_prompt_tokens": 30484,
-          "cache_check": {
-            "rendered_pairs": 0,
-            "rewritten_prefixes": 0,
-            "compared": 4,
-            "exact": 4,
-            "covered": 4,
-            "shortfall_tokens": 0
-          },
-          "success_check_detail": null,
           "accuracy": null,
           "turns": [
             {
@@ -19942,13 +19809,12 @@
         ]
       },
       "roofline": {
-        "model": "simplified_roofline_v2",
+        "model": "simplified_roofline_v1",
         "source": "harness_turns",
         "anchor_context_tokens": 30484,
         "assumptions": {
           "peak_bandwidth_gbps": 17.1,
           "peak_compute_gflops": 76.8,
-          "prefill_microbatch": 512,
           "model_params": 1700000000.0,
           "weight_bytes": 2254857830,
           "kv_bytes_per_token": 114688.0,
@@ -19956,19 +19822,19 @@
           "flops_per_token": 3400000000
         },
         "prefill": {
-          "tok_s": 9.962142547183866,
+          "tok_s": 27.023731864247853,
           "context_tokens": 30484,
-          "bytes_per_token": 4552802,
-          "arithmetic_intensity": 746.793,
-          "achieved_gbps": 0.05,
-          "modeled_gflops": 33.87,
-          "roof_envelope_gflops": 76.8,
-          "achieved_gflops": 33.87,
+          "bytes_per_token": 2254972518,
+          "arithmetic_intensity": 1.508,
+          "achieved_gbps": 60.94,
+          "modeled_gflops": 91.88,
+          "roof_envelope_gflops": 25.78,
+          "achieved_gflops": 25.78,
           "utilization_vs_roof": {
-            "memory": 0.003,
-            "compute": 0.441
+            "memory": 3.564,
+            "compute": 1.196
           },
-          "binding": "compute"
+          "binding": "memory"
         },
         "decode": {
           "tok_s": 0.6645048772498349,
@@ -20033,34 +19899,6 @@
           "calls_ok": 6,
           "calls_total": 6,
           "long_context": true,
-          "seed": null,
-          "teacher_forced": false,
-          "context_policy": {
-            "name": "filter",
-            "budget": 8000
-          },
-          "first_call_ms": 252578.11299999594,
-          "wall_ms": 1183211.2685510074,
-          "final_prompt_tokens": 6417,
-          "cache_check": {
-            "rendered_pairs": 0,
-            "rewritten_prefixes": 0,
-            "compared": 7,
-            "exact": 0,
-            "covered": 4,
-            "shortfall_tokens": 615
-          },
-          "success_check_detail": {
-            "passed": true,
-            "planted": true,
-            "used_early_value": true,
-            "looked_up_again": [],
-            "state_ok": true,
-            "orders_changed_in_final_turn": 1,
-            "final_turn_calls": [
-              "place_order"
-            ]
-          },
           "accuracy": {
             "session_success": true,
             "turns_ok": 4,
@@ -23848,13 +23686,12 @@
         ]
       },
       "roofline": {
-        "model": "simplified_roofline_v2",
+        "model": "simplified_roofline_v1",
         "source": "harness_turns",
         "anchor_context_tokens": 6417,
         "assumptions": {
           "peak_bandwidth_gbps": 17.1,
           "peak_compute_gflops": 76.8,
-          "prefill_microbatch": 512,
           "model_params": 1700000000.0,
           "weight_bytes": 2254857830,
           "kv_bytes_per_token": 114688.0,
@@ -23862,19 +23699,19 @@
           "flops_per_token": 3400000000
         },
         "prefill": {
-          "tok_s": 11.270816683965737,
+          "tok_s": 567.9811883431375,
           "context_tokens": 6417,
-          "bytes_per_token": 4682734,
-          "arithmetic_intensity": 726.072,
-          "achieved_gbps": 0.05,
-          "modeled_gflops": 38.32,
-          "roof_envelope_gflops": 76.8,
-          "achieved_gflops": 38.32,
+          "bytes_per_token": 2254972518,
+          "arithmetic_intensity": 1.508,
+          "achieved_gbps": 1280.78,
+          "modeled_gflops": 1931.14,
+          "roof_envelope_gflops": 25.78,
+          "achieved_gflops": 25.78,
           "utilization_vs_roof": {
-            "memory": 0.003,
-            "compute": 0.499
+            "memory": 74.9,
+            "compute": 25.145
           },
-          "binding": "compute"
+          "binding": "memory"
         },
         "decode": {
           "tok_s": 1.8005474413944769,
@@ -24454,13 +24291,12 @@
         ]
       },
       "roofline": {
-        "model": "simplified_roofline_v2",
+        "model": "simplified_roofline_v1",
         "source": "characterization_sweep",
         "anchor_context_tokens": 4096,
         "assumptions": {
           "peak_bandwidth_gbps": 17.1,
           "peak_compute_gflops": 76.8,
-          "prefill_microbatch": 512,
           "model_params": 1700000000.0,
           "weight_bytes": 2254857830,
           "kv_bytes_per_token": 114688.0,
@@ -24470,17 +24306,17 @@
         "prefill": {
           "tok_s": 28.396393096261924,
           "context_tokens": 1951,
-          "bytes_per_token": 4737667,
-          "arithmetic_intensity": 717.653,
-          "achieved_gbps": 0.13,
+          "bytes_per_token": 2254972518,
+          "arithmetic_intensity": 1.508,
+          "achieved_gbps": 64.03,
           "modeled_gflops": 96.55,
-          "roof_envelope_gflops": 76.8,
-          "achieved_gflops": 96.55,
+          "roof_envelope_gflops": 25.78,
+          "achieved_gflops": 25.78,
           "utilization_vs_roof": {
-            "memory": 0.008,
+            "memory": 3.745,
             "compute": 1.257
           },
-          "binding": "compute"
+          "binding": "memory"
         },
         "decode": {
           "tok_s": 2.5318382746649233,
@@ -24494,6 +24330,822 @@
           "utilization_vs_roof": {
             "memory": 0.367,
             "compute": 0.112
+          },
+          "binding": "memory"
+        }
+      }
+    },
+    {
+      "id": "2026-12-18T20-51-15Z",
+      "started_at": "2026-12-18T20:51:15.177221+00:00",
+      "ended_at": "2026-12-18T20:52:47.985842+00:00",
+      "kind": "sweep",
+      "command": [
+        "taskset",
+        "-c",
+        "0-3",
+        "/home/wajahat/g7a1-ai-edge-devices-project/.venv/bin/python",
+        "/home/wajahat/g7a1-ai-edge-devices-project/scripts/characterize_baseline.py",
+        "--config",
+        "/home/wajahat/g7a1-ai-edge-devices-project/configs/experiments/q8_prompt_cache.yaml",
+        "--lengths",
+        "512,2048"
+      ],
+      "exit_code": 0,
+      "stack": {
+        "milestone_week": 2,
+        "config_name": "week2_q8_prompt_cache",
+        "config_path": "configs/experiments/q8_prompt_cache.yaml",
+        "improvement": "q8_prompt_cache",
+        "parent_baseline": "baseline_bf16_stateless",
+        "model": "Qwen3-1.7B",
+        "model_family": "Qwen3",
+        "model_size": "1.7B",
+        "weights": "Q8_0",
+        "gguf": "qwen3-1.7b-q8_0.gguf",
+        "context_size": 16384,
+        "threads": 4,
+        "cache_prompt": true,
+        "enable_thinking": true,
+        "schemas_in_system_prompt": true
+      },
+      "sessions": [],
+      "characterization": {
+        "pi_note": null,
+        "cache_prompt": true,
+        "context_size": 16384,
+        "measurements": [
+          {
+            "wall_s": 26.771779121016152,
+            "tokens_evaluated": 488,
+            "tokens_predicted": 32,
+            "prompt_ms": 12734.525,
+            "prompt_n": 488,
+            "predicted_ms": 14033.668,
+            "predicted_n": 32,
+            "prompt_per_second": 38.32102100392437,
+            "predicted_per_second": 2.208973448709204,
+            "requested_tokens_approx": 512,
+            "cache_prompt": true,
+            "peak_memory_bytes": null,
+            "energy_j": null,
+            "temp_c": null,
+            "throttled": null
+          },
+          {
+            "wall_s": 65.72076306800591,
+            "tokens_evaluated": 1951,
+            "tokens_predicted": 32,
+            "prompt_ms": 46828.082,
+            "prompt_n": 1464,
+            "predicted_ms": 18885.238,
+            "predicted_n": 32,
+            "prompt_per_second": 31.263291970830664,
+            "predicted_per_second": 1.641493742361097,
+            "requested_tokens_approx": 2048,
+            "cache_prompt": true,
+            "peak_memory_bytes": null,
+            "energy_j": null,
+            "temp_c": null,
+            "throttled": null
+          }
+        ]
+      },
+      "device": {
+        "platform": "Raspberry Pi 5 Model B Rev 1.0",
+        "is_raspberry_pi": true,
+        "report_as": "device",
+        "started_at": "2026-12-18T20:51:15.206427+00:00",
+        "ended_at": "2026-12-18T20:51:15.206427+00:00",
+        "duration_s": 0.034,
+        "interval_s": 600.0,
+        "n_samples": 1,
+        "marks": [],
+        "peak_memory_bytes": 5540020224,
+        "energy_j": null,
+        "temp_c_start": 51.6,
+        "temp_c_end": 51.6,
+        "temp_c_max": 51.6,
+        "temp_c_min": 51.6,
+        "throttled": "0xe0000",
+        "throttled_now": [],
+        "throttled_during": [],
+        "throttled_since_boot": [
+          "freq_capped_occurred",
+          "throttled_occurred",
+          "soft_temp_limit_occurred"
+        ],
+        "power_samples": 1,
+        "notes": "No throttle bit was active during the recording. Since boot: freq_capped_occurred, throttled_occurred, soft_temp_limit_occurred.",
+        "series": [
+          {
+            "t_s": 0.034,
+            "power_w": 4.580837594324055,
+            "temp_c": 51.6,
+            "rss_bytes": 5540020224
+          }
+        ]
+      },
+      "roofline": {
+        "model": "simplified_roofline_v1",
+        "source": "characterization_sweep",
+        "anchor_context_tokens": 2048,
+        "assumptions": {
+          "peak_bandwidth_gbps": 17.1,
+          "peak_compute_gflops": 76.8,
+          "model_params": 1700000000.0,
+          "weight_bytes": 2254857830,
+          "kv_bytes_per_token": 114688.0,
+          "kv_scale": 1.0,
+          "flops_per_token": 3400000000
+        },
+        "prefill": {
+          "tok_s": 31.263291970830664,
+          "context_tokens": 1464,
+          "bytes_per_token": 2254972518,
+          "arithmetic_intensity": 1.508,
+          "achieved_gbps": 70.5,
+          "modeled_gflops": 106.3,
+          "roof_envelope_gflops": 25.78,
+          "achieved_gflops": 25.78,
+          "utilization_vs_roof": {
+            "memory": 4.123,
+            "compute": 1.384
+          },
+          "binding": "memory"
+        },
+        "decode": {
+          "tok_s": 1.641493742361097,
+          "context_tokens": 1464,
+          "bytes_per_token": 2422761062,
+          "arithmetic_intensity": 1.403,
+          "achieved_gbps": 3.98,
+          "modeled_gflops": 5.58,
+          "roof_envelope_gflops": 24.0,
+          "achieved_gflops": 5.58,
+          "utilization_vs_roof": {
+            "memory": 0.233,
+            "compute": 0.073
+          },
+          "binding": "memory"
+        }
+      }
+    },
+    {
+      "id": "2026-12-18T20-55-21Z",
+      "started_at": "2026-12-18T20:55:21.786239+00:00",
+      "ended_at": "2026-12-18T20:56:26.563147+00:00",
+      "kind": "sweep",
+      "command": [
+        "taskset",
+        "-c",
+        "0-3",
+        "/home/wajahat/g7a1-ai-edge-devices-project/.venv/bin/python",
+        "/home/wajahat/g7a1-ai-edge-devices-project/scripts/characterize_baseline.py",
+        "--config",
+        "/home/wajahat/g7a1-ai-edge-devices-project/configs/experiments/q8_prompt_cache.yaml",
+        "--lengths",
+        "512,2048"
+      ],
+      "exit_code": 0,
+      "stack": {
+        "milestone_week": 2,
+        "config_name": "week2_q8_prompt_cache",
+        "config_path": "configs/experiments/q8_prompt_cache.yaml",
+        "improvement": "q8_prompt_cache",
+        "parent_baseline": "baseline_bf16_stateless",
+        "model": "Qwen3-1.7B",
+        "model_family": "Qwen3",
+        "model_size": "1.7B",
+        "weights": "Q8_0",
+        "gguf": "qwen3-1.7b-q8_0.gguf",
+        "context_size": 16384,
+        "threads": 4,
+        "cache_prompt": true,
+        "enable_thinking": true,
+        "schemas_in_system_prompt": true
+      },
+      "sessions": [],
+      "characterization": {
+        "pi_note": null,
+        "cache_prompt": true,
+        "context_size": 16384,
+        "measurements": [
+          {
+            "wall_s": 16.88996502099326,
+            "tokens_evaluated": 488,
+            "tokens_predicted": 32,
+            "prompt_ms": 11260.09,
+            "prompt_n": 488,
+            "predicted_ms": 5626.538,
+            "predicted_n": 32,
+            "prompt_per_second": 43.33890759310094,
+            "predicted_per_second": 5.509604662760654,
+            "requested_tokens_approx": 512,
+            "cache_prompt": true,
+            "peak_memory_bytes": null,
+            "energy_j": null,
+            "temp_c": null,
+            "throttled": null
+          },
+          {
+            "wall_s": 47.66211684199516,
+            "tokens_evaluated": 1951,
+            "tokens_predicted": 32,
+            "prompt_ms": 39780.489,
+            "prompt_n": 1464,
+            "predicted_ms": 7874.764,
+            "predicted_n": 32,
+            "prompt_per_second": 36.80196088087303,
+            "predicted_per_second": 3.9366259103129946,
+            "requested_tokens_approx": 2048,
+            "cache_prompt": true,
+            "peak_memory_bytes": null,
+            "energy_j": null,
+            "temp_c": null,
+            "throttled": null
+          }
+        ]
+      },
+      "device": {
+        "platform": "Raspberry Pi 5 Model B Rev 1.0",
+        "is_raspberry_pi": true,
+        "report_as": "device",
+        "started_at": "2026-12-18T20:55:21.810945+00:00",
+        "ended_at": "2026-12-18T20:55:21.810945+00:00",
+        "duration_s": 0.029,
+        "interval_s": 600.0,
+        "n_samples": 1,
+        "marks": [],
+        "peak_memory_bytes": 5574164480,
+        "energy_j": null,
+        "temp_c_start": 50.5,
+        "temp_c_end": 50.5,
+        "temp_c_max": 50.5,
+        "temp_c_min": 50.5,
+        "throttled": "0xe0000",
+        "throttled_now": [],
+        "throttled_during": [],
+        "throttled_since_boot": [
+          "freq_capped_occurred",
+          "throttled_occurred",
+          "soft_temp_limit_occurred"
+        ],
+        "power_samples": 1,
+        "notes": "No throttle bit was active during the recording. Since boot: freq_capped_occurred, throttled_occurred, soft_temp_limit_occurred.",
+        "series": [
+          {
+            "t_s": 0.029,
+            "power_w": 3.89313660815385,
+            "temp_c": 50.5,
+            "rss_bytes": 5574164480
+          }
+        ]
+      },
+      "roofline": {
+        "model": "simplified_roofline_v1",
+        "source": "characterization_sweep",
+        "anchor_context_tokens": 2048,
+        "assumptions": {
+          "peak_bandwidth_gbps": 17.1,
+          "peak_compute_gflops": 76.8,
+          "model_params": 1700000000.0,
+          "weight_bytes": 2254857830,
+          "kv_bytes_per_token": 114688.0,
+          "kv_scale": 1.0,
+          "flops_per_token": 3400000000
+        },
+        "prefill": {
+          "tok_s": 36.80196088087303,
+          "context_tokens": 1464,
+          "bytes_per_token": 2254972518,
+          "arithmetic_intensity": 1.508,
+          "achieved_gbps": 82.99,
+          "modeled_gflops": 125.13,
+          "roof_envelope_gflops": 25.78,
+          "achieved_gflops": 25.78,
+          "utilization_vs_roof": {
+            "memory": 4.853,
+            "compute": 1.629
+          },
+          "binding": "memory"
+        },
+        "decode": {
+          "tok_s": 3.9366259103129946,
+          "context_tokens": 1464,
+          "bytes_per_token": 2422761062,
+          "arithmetic_intensity": 1.403,
+          "achieved_gbps": 9.54,
+          "modeled_gflops": 13.38,
+          "roof_envelope_gflops": 24.0,
+          "achieved_gflops": 13.38,
+          "utilization_vs_roof": {
+            "memory": 0.558,
+            "compute": 0.174
+          },
+          "binding": "memory"
+        }
+      }
+    },
+    {
+      "id": "2026-12-19T06-51-40Z",
+      "started_at": "2026-12-19T06:51:40.799640+00:00",
+      "ended_at": "2026-12-19T07:24:08.775350+00:00",
+      "kind": "held_out",
+      "command": [
+        "./scripts/run_harness.sh",
+        "--config",
+        "configs/experiments/q4_k_m_imatrix.yaml",
+        "--split",
+        "test",
+        "--limit",
+        "1"
+      ],
+      "exit_code": 0,
+      "stack": {
+        "milestone_week": 2,
+        "config_name": "week2_weight_q4_k_m_imatrix",
+        "config_path": "configs/experiments/q4_k_m_imatrix.yaml",
+        "improvement": "weight_q4_k_m_imatrix",
+        "parent_baseline": "baseline_bf16_stateless",
+        "model": "Qwen3-1.7B",
+        "model_family": "Qwen3",
+        "model_size": "1.7B",
+        "weights": "Q4_K_M",
+        "gguf": "qwen3-1.7b-q4_k_m_imatrix.gguf",
+        "context_size": 16384,
+        "threads": 4,
+        "cache_prompt": false,
+        "enable_thinking": true,
+        "schemas_in_system_prompt": true
+      },
+      "sessions": [
+        {
+          "split": "test",
+          "task_id": "multi_turn_long_context_118",
+          "success": false,
+          "error": null,
+          "n_messages": 17,
+          "calls_ok": 3,
+          "calls_total": 3,
+          "long_context": false,
+          "accuracy": {
+            "session_success": false,
+            "turns_ok": 2,
+            "turns_total": 5,
+            "per_turn_accuracy": 0.4,
+            "first_failed_turn": 2,
+            "call_match_rates": {
+              "names_exact": 0.4,
+              "names_cover": 0.4,
+              "args_exact": 0.4,
+              "args_cover": 0.4
+            }
+          },
+          "turns": [
+            {
+              "turn_index": 0,
+              "user_chars": 118,
+              "prompt_tokens": 5527,
+              "completion_tokens": 21,
+              "tokens_sent_est": 5527,
+              "tokens_reprocessed": 5527,
+              "prefill_ms": 171705.306,
+              "decode_ms": 8854.64,
+              "tool_ms": 14.949000003980473,
+              "wall_ms": 180645.15110701905,
+              "n_tool_calls": 1,
+              "call_validity": [
+                {
+                  "name": "get_watchlist",
+                  "ok": true,
+                  "existing_tool": true,
+                  "schema_valid": true,
+                  "missing_required": []
+                }
+              ],
+              "cache_prompt": false,
+              "tokens_cached": 0,
+              "tool_calls": [
+                {
+                  "name": "get_watchlist",
+                  "arguments": {}
+                }
+              ]
+            },
+            {
+              "turn_index": 0,
+              "user_chars": 118,
+              "prompt_tokens": 5573,
+              "completion_tokens": 132,
+              "tokens_sent_est": 46,
+              "tokens_reprocessed": 5573,
+              "prefill_ms": 163932.495,
+              "decode_ms": 58667.515,
+              "tool_ms": null,
+              "wall_ms": 222625.81142698764,
+              "n_tool_calls": 0,
+              "call_validity": [],
+              "cache_prompt": false,
+              "tokens_cached": 0,
+              "tool_calls": []
+            },
+            {
+              "turn_index": 1,
+              "user_chars": 54,
+              "prompt_tokens": 5648,
+              "completion_tokens": 126,
+              "tokens_sent_est": 75,
+              "tokens_reprocessed": 5648,
+              "prefill_ms": 169123.313,
+              "decode_ms": 56632.574,
+              "tool_ms": 0.23451799643225968,
+              "wall_ms": 225783.22016700986,
+              "n_tool_calls": 1,
+              "call_validity": [
+                {
+                  "name": "remove_stock_from_watchlist",
+                  "ok": true,
+                  "existing_tool": true,
+                  "schema_valid": true,
+                  "missing_required": []
+                }
+              ],
+              "cache_prompt": false,
+              "tokens_cached": 0,
+              "tool_calls": [
+                {
+                  "name": "remove_stock_from_watchlist",
+                  "arguments": {
+                    "symbol": "NVDA"
+                  }
+                }
+              ]
+            },
+            {
+              "turn_index": 1,
+              "user_chars": 54,
+              "prompt_tokens": 5800,
+              "completion_tokens": 150,
+              "tokens_sent_est": 152,
+              "tokens_reprocessed": 5800,
+              "prefill_ms": 172978.208,
+              "decode_ms": 69067.219,
+              "tool_ms": null,
+              "wall_ms": 242074.66327099246,
+              "n_tool_calls": 0,
+              "call_validity": [],
+              "cache_prompt": false,
+              "tokens_cached": 0,
+              "tool_calls": []
+            },
+            {
+              "turn_index": 2,
+              "user_chars": 184,
+              "prompt_tokens": 5805,
+              "completion_tokens": 216,
+              "tokens_sent_est": 5,
+              "tokens_reprocessed": 5805,
+              "prefill_ms": 173073.284,
+              "decode_ms": 100316.789,
+              "tool_ms": null,
+              "wall_ms": 273419.8772420059,
+              "n_tool_calls": 0,
+              "call_validity": [],
+              "cache_prompt": false,
+              "tokens_cached": 0,
+              "tool_calls": []
+            },
+            {
+              "turn_index": 3,
+              "user_chars": 178,
+              "prompt_tokens": 5877,
+              "completion_tokens": 301,
+              "tokens_sent_est": 72,
+              "tokens_reprocessed": 5877,
+              "prefill_ms": 176303.063,
+              "decode_ms": 142373.263,
+              "tool_ms": null,
+              "wall_ms": 318706.3828209939,
+              "n_tool_calls": 0,
+              "call_validity": [],
+              "cache_prompt": false,
+              "tokens_cached": 0,
+              "tool_calls": []
+            },
+            {
+              "turn_index": 4,
+              "user_chars": 127,
+              "prompt_tokens": 5940,
+              "completion_tokens": 207,
+              "tokens_sent_est": 63,
+              "tokens_reprocessed": 5940,
+              "prefill_ms": 178851.678,
+              "decode_ms": 97795.499,
+              "tool_ms": 0.2249990066047758,
+              "wall_ms": 276677.77810100233,
+              "n_tool_calls": 1,
+              "call_validity": [
+                {
+                  "name": "get_order_history",
+                  "ok": true,
+                  "existing_tool": true,
+                  "schema_valid": true,
+                  "missing_required": []
+                }
+              ],
+              "cache_prompt": false,
+              "tokens_cached": 0,
+              "tool_calls": [
+                {
+                  "name": "get_order_history",
+                  "arguments": {}
+                }
+              ]
+            },
+            {
+              "turn_index": 4,
+              "user_chars": 127,
+              "prompt_tokens": 6173,
+              "completion_tokens": 27,
+              "tokens_sent_est": 233,
+              "tokens_reprocessed": 6173,
+              "prefill_ms": 194990.136,
+              "decode_ms": 12564.358,
+              "tool_ms": null,
+              "wall_ms": 207587.59820499108,
+              "n_tool_calls": 0,
+              "call_validity": [],
+              "cache_prompt": false,
+              "tokens_cached": 0,
+              "tool_calls": []
+            }
+          ]
+        }
+      ],
+      "characterization": null,
+      "device": {
+        "platform": "Raspberry Pi 5 Model B Rev 1.0",
+        "is_raspberry_pi": true,
+        "report_as": "device",
+        "started_at": "2026-12-19T06:51:40.829139+00:00",
+        "ended_at": "2026-12-19T07:21:41.020438+00:00",
+        "duration_s": 1800.231,
+        "interval_s": 600.0,
+        "n_samples": 4,
+        "marks": [],
+        "peak_memory_bytes": 3794321408,
+        "energy_j": 14088.503504255134,
+        "temp_c_start": 52.1,
+        "temp_c_end": 80.7,
+        "temp_c_max": 80.7,
+        "temp_c_min": 52.1,
+        "throttled": "0xe0000",
+        "throttled_now": [],
+        "throttled_during": [],
+        "throttled_since_boot": [
+          "freq_capped_occurred",
+          "throttled_occurred",
+          "soft_temp_limit_occurred"
+        ],
+        "power_samples": 4,
+        "notes": "No throttle bit was active during the recording. Since boot: freq_capped_occurred, throttled_occurred, soft_temp_limit_occurred.",
+        "series": [
+          {
+            "t_s": 0.035,
+            "power_w": 5.392231294794409,
+            "temp_c": 52.1,
+            "rss_bytes": 3730636800
+          },
+          {
+            "t_s": 600.116,
+            "power_w": 6.418235976751465,
+            "temp_c": 69.2,
+            "rss_bytes": 3794321408
+          },
+          {
+            "t_s": 1200.17,
+            "power_w": 9.7095224991973,
+            "temp_c": 79.6,
+            "rss_bytes": 3794321408
+          },
+          {
+            "t_s": 1800.231,
+            "power_w": 9.308950644711041,
+            "temp_c": 80.7,
+            "rss_bytes": 3794321408
+          }
+        ]
+      },
+      "roofline": {
+        "model": "simplified_roofline_v1",
+        "source": "harness_turns",
+        "anchor_context_tokens": 6173,
+        "assumptions": {
+          "peak_bandwidth_gbps": 17.1,
+          "peak_compute_gflops": 76.8,
+          "model_params": 1700000000.0,
+          "weight_bytes": 1181116006,
+          "kv_bytes_per_token": 114688.0,
+          "kv_scale": 1.0,
+          "flops_per_token": 3400000000
+        },
+        "prefill": {
+          "tok_s": 33.365197804736226,
+          "context_tokens": 6173,
+          "bytes_per_token": 1181230694,
+          "arithmetic_intensity": 2.878,
+          "achieved_gbps": 39.41,
+          "modeled_gflops": 113.44,
+          "roof_envelope_gflops": 49.22,
+          "achieved_gflops": 49.22,
+          "utilization_vs_roof": {
+            "memory": 2.305,
+            "compute": 1.477
+          },
+          "binding": "memory"
+        },
+        "decode": {
+          "tok_s": 2.1624881348054954,
+          "context_tokens": 6173,
+          "bytes_per_token": 1889085030,
+          "arithmetic_intensity": 1.8,
+          "achieved_gbps": 4.09,
+          "modeled_gflops": 7.35,
+          "roof_envelope_gflops": 30.78,
+          "achieved_gflops": 7.35,
+          "utilization_vs_roof": {
+            "memory": 0.239,
+            "compute": 0.096
+          },
+          "binding": "memory"
+        }
+      }
+    },
+    {
+      "id": "2026-12-19T07-24-09Z",
+      "started_at": "2026-12-19T07:24:09.247557+00:00",
+      "ended_at": "2026-12-19T07:27:02.884235+00:00",
+      "kind": "sweep",
+      "command": [
+        "./scripts/characterize_baseline.sh",
+        "--config",
+        "configs/experiments/q4_k_m_imatrix.yaml",
+        "--lengths",
+        "512,2048,4096"
+      ],
+      "exit_code": 0,
+      "stack": {
+        "milestone_week": 2,
+        "config_name": "week2_weight_q4_k_m_imatrix",
+        "config_path": "configs/experiments/q4_k_m_imatrix.yaml",
+        "improvement": "weight_q4_k_m_imatrix",
+        "parent_baseline": "baseline_bf16_stateless",
+        "model": "Qwen3-1.7B",
+        "model_family": "Qwen3",
+        "model_size": "1.7B",
+        "weights": "Q4_K_M",
+        "gguf": "qwen3-1.7b-q4_k_m_imatrix.gguf",
+        "context_size": 16384,
+        "threads": 4,
+        "cache_prompt": false,
+        "enable_thinking": true,
+        "schemas_in_system_prompt": true
+      },
+      "sessions": [],
+      "characterization": {
+        "pi_note": null,
+        "cache_prompt": false,
+        "context_size": 16384,
+        "measurements": [
+          {
+            "wall_s": 13.190466283995192,
+            "tokens_evaluated": 488,
+            "tokens_predicted": 32,
+            "prompt_ms": 9354.002,
+            "prompt_n": 488,
+            "predicted_ms": 3573.714,
+            "predicted_n": 32,
+            "prompt_per_second": 52.17018341454278,
+            "predicted_per_second": 8.67444904656612,
+            "requested_tokens_approx": 512,
+            "cache_prompt": false,
+            "peak_memory_bytes": null,
+            "energy_j": null,
+            "temp_c": null,
+            "throttled": null
+          },
+          {
+            "wall_s": 49.03765719899093,
+            "tokens_evaluated": 1951,
+            "tokens_predicted": 32,
+            "prompt_ms": 42853.374,
+            "prompt_n": 1951,
+            "predicted_ms": 6177.142,
+            "predicted_n": 32,
+            "prompt_per_second": 45.52733700734976,
+            "predicted_per_second": 5.018502083973462,
+            "requested_tokens_approx": 2048,
+            "cache_prompt": false,
+            "peak_memory_bytes": null,
+            "energy_j": null,
+            "temp_c": null,
+            "throttled": null
+          },
+          {
+            "wall_s": 111.17528227501316,
+            "tokens_evaluated": 3901,
+            "tokens_predicted": 32,
+            "prompt_ms": 100871.747,
+            "prompt_n": 3901,
+            "predicted_ms": 10291.312,
+            "predicted_n": 32,
+            "prompt_per_second": 38.67287041236631,
+            "predicted_per_second": 3.012249555741775,
+            "requested_tokens_approx": 4096,
+            "cache_prompt": false,
+            "peak_memory_bytes": null,
+            "energy_j": null,
+            "temp_c": null,
+            "throttled": null
+          }
+        ]
+      },
+      "device": {
+        "platform": "Raspberry Pi 5 Model B Rev 1.0",
+        "is_raspberry_pi": true,
+        "report_as": "device",
+        "started_at": "2026-12-19T07:24:09.272112+00:00",
+        "ended_at": "2026-12-19T07:24:09.272112+00:00",
+        "duration_s": 0.029,
+        "interval_s": 600.0,
+        "n_samples": 1,
+        "marks": [],
+        "peak_memory_bytes": 3794321408,
+        "energy_j": null,
+        "temp_c_start": 65.9,
+        "temp_c_end": 65.9,
+        "temp_c_max": 65.9,
+        "temp_c_min": 65.9,
+        "throttled": "0xe0000",
+        "throttled_now": [],
+        "throttled_during": [],
+        "throttled_since_boot": [
+          "freq_capped_occurred",
+          "throttled_occurred",
+          "soft_temp_limit_occurred"
+        ],
+        "power_samples": 1,
+        "notes": "No throttle bit was active during the recording. Since boot: freq_capped_occurred, throttled_occurred, soft_temp_limit_occurred.",
+        "series": [
+          {
+            "t_s": 0.029,
+            "power_w": 4.108866405265115,
+            "temp_c": 65.9,
+            "rss_bytes": 3794321408
+          }
+        ]
+      },
+      "roofline": {
+        "model": "simplified_roofline_v1",
+        "source": "characterization_sweep",
+        "anchor_context_tokens": 4096,
+        "assumptions": {
+          "peak_bandwidth_gbps": 17.1,
+          "peak_compute_gflops": 76.8,
+          "model_params": 1700000000.0,
+          "weight_bytes": 1181116006,
+          "kv_bytes_per_token": 114688.0,
+          "kv_scale": 1.0,
+          "flops_per_token": 3400000000
+        },
+        "prefill": {
+          "tok_s": 38.67287041236631,
+          "context_tokens": 3901,
+          "bytes_per_token": 1181230694,
+          "arithmetic_intensity": 2.878,
+          "achieved_gbps": 45.68,
+          "modeled_gflops": 131.49,
+          "roof_envelope_gflops": 49.22,
+          "achieved_gflops": 49.22,
+          "utilization_vs_roof": {
+            "memory": 2.671,
+            "compute": 1.712
+          },
+          "binding": "memory"
+        },
+        "decode": {
+          "tok_s": 3.012249555741775,
+          "context_tokens": 3901,
+          "bytes_per_token": 1628513894,
+          "arithmetic_intensity": 2.088,
+          "achieved_gbps": 4.91,
+          "modeled_gflops": 10.24,
+          "roof_envelope_gflops": 35.7,
+          "achieved_gflops": 10.24,
+          "utilization_vs_roof": {
+            "memory": 0.287,
+            "compute": 0.133
           },
           "binding": "memory"
         }
