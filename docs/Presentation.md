@@ -4,47 +4,24 @@ AI624 · AI on Edge Devices · Fall 2026
 Track A — Project A1 · 8 GB Raspberry Pi 5
 
 Wajahat Riaz  
-6 Dec 2026
+**20 Dec 2026** (final talk / viva) · draft report **24 Dec 2026**
 
 Live charts: [wajahatriaz.github.io/g7a1-ai-edge-devices-project](https://wajahatriaz.github.io/g7a1-ai-edge-devices-project/)  
 How to run it: [README.md](../README.md)  
 Course handout: [Project_Description_AI624_2026.pdf](Project_Description_AI624_2026.pdf)  
-**Handout checklist (status table):** [checklist.md](checklist.md) — evidence and write-ups for checklist rows live **in this document** (Tasks 3b/3c, 4a/4c, A3 reproducibility, metrics tables).
+**Handout checklist:** [complete table below](#handout-checklist-status--metrics--effort--target) · short index: [checklist.md](checklist.md)
 
-This is the talk, written for someone who has not seen the project. It has three parts. **Hardware setup** is the Raspberry Pi itself. **Software setup** is every program we install and the commands that start a run. **The project** is the experiment: a model that calls tools, why long chats are hard, and what we measure.
+This document is the **single narrative** for the course: hardware, software, measurements, what we kept, what we threw away, the **final demo**, and what stays for the **written report**. Parts 1–2 are setup; Part 3 is the experiment; the [story section](#story-for-the-final-talk-20-dec-2026) is what to say in the room; the [checklist](#handout-checklist-status--metrics--effort--target) is the rubric map.
 
-**Measured on the Pi and on the dashboard:**
+**Where we are (20 Dec 2026):**
 
-- **Week 1 (baseline):** Nov 2026 — held-out harness + characterization sweep (BF16, `cache_prompt: false`).
-- **Week 2 (optimizations):** 30 Nov – 2 Dec 2026 — four one-knob experiments plus **recommended combined stack** (Q8 weights + `cache_prompt: true`). Ten Week-2-related archives on the dashboard (through `2026-12-02T12-37-57Z`).
-- **Full 12-task accuracy (baseline BF16):** started **6 Dec 2026** on the Pi (`run_test_accuracy.sh`); in progress — not on the dashboard until the harness finishes and export runs.
-
-### Week 2 requirements — timeline (done vs incomplete)
-
-Course milestones from the handout and this repo. **Done** items have Pi archives on the [dashboard](https://wajahatriaz.github.io/g7a1-ai-edge-devices-project/) unless noted.
-
-| When | Requirement | Status |
-|---|---|---|
-| **Week 1 · due 29 Nov 2026** | Tool subset, tasks, harness on the Pi | **Done** |
-| | BF16 baseline: one held-out test task + 512/2048/4096 sweep + device trace | **Done** — `2026-11-27T09-37-23Z`, `2026-11-29T05-25-53Z` |
-| | Full **12-task** test split before optimization (PDF baseline) | **Incomplete** — started **6 Dec 2026**, in progress |
-| **Week 2 · due 6 Dec 2026** | Change **one knob** at a time; same exam; keep or discard | **Done** (method + dashboard) |
-| | 1. Prompt caching (`cache_prompt: true`) | **Done** — **keep** (`2026-11-30T11-25-16Z` / `13-23-44Z`) |
-| | 2. FP16 weights | **Done** — **keep** (`2026-12-01T05-44-58Z` / `07-07-46Z`) |
-| | 3. Q8 weights | **Done** — **keep** (`2026-12-01T13-57-18Z` / `14-59-32Z`) |
-| | 4. KV cache `q8_0` (BF16 weights) | **Done** — **discard alone** (`2026-12-01T19-15-19Z` / `2026-12-02T07-54-34Z`) |
-| | 5. Combined stack (Q8 + prompt cache) | **Done** — **primary candidate** (`2026-12-02T12-07-02Z` / `12-37-57Z`) |
-| | 6. Full **12-task** accuracy on baseline | **Incomplete** — same run as Week 1 row above |
-| | 7. Full **12-task** accuracy on best stack (Q8 + cache) | **Incomplete** — after baseline finishes |
-| | 8. imatrix + Q4_K_M | **Incomplete** — configs/scripts in repo; not measured on Pi |
-| | 9. KV q8_0 **with** prompt cache | **Incomplete** — `kv_q8_prompt_cache.yaml` |
-| | 10. Early-fact long-context task (KV experiment) | **Incomplete** — `early_fact_kv_q8.yaml` |
-| | 11. `long_extra` session (16k–32k band) | **Incomplete** — `long_extra_q8_cache.yaml` |
-| | 12. Thinking on vs off at best stack | **Incomplete** — `thinking_off_q8_cache.yaml` |
-| **Final · 20 Dec 2026** | Live demo, extra compression, context policy | **Incomplete** |
-| **Report · 24 Dec 2026** | Written report matching dashboard numbers | **Incomplete** |
-
-**Summary for 6 Dec talk:** items **1–5** under Week 2 are measured and on the dashboard; item **6** is running; items **7–12** are queued in [PENDING_RUNBOOK.md](../configs/experiments/PENDING_RUNBOOK.md).
+| Phase | Status |
+|-------|--------|
+| Week 1 characterize BF16 on Pi | **Done** — harness task 118 + 512/2048/4096 sweep |
+| Week 2 one-knob optimizations | **Done** — primary stack **Q8 + prompt cache** (~31 min on task 118) |
+| **3f** 12-test accuracy | **BF16 floor done** — **3/12** sessions, **29/50** turns (58%); **Q8+cache** run queued |
+| Week 3 integration **8a–8c** | **Done** — final stack, viva harness, cold/warm latency |
+| Task **6** compression, **7** context | **Report scope** — optional Pi squeeze before 24 Dec |
 
 ---
 
@@ -249,7 +226,81 @@ flowchart LR
 
 Two jobs are measured separately:
 
-- **Speed, memory, heat, power, and accuracy** are measured on this Pi. Scoring all 12 exam tasks on the board can take many hours (`./scripts/run_test_accuracy.sh`).
+- **Speed, memory, heat, power, and accuracy** are measured on this Pi. The full held-out **12** exam tasks on BF16 took many days of wall time; we treat that score as a **floor**, not a shipping target.
+
+---
+
+## Story for the final talk (20 Dec 2026)
+
+### Pitch (30 seconds)
+
+We run **Qwen3-1.7B** as a **tool-calling agent** entirely on an **8 GB Raspberry Pi 5**. Long chats force the model to **re-read the whole conversation** every turn unless we cache prompts and shrink weights. We measured **one knob at a time**, scored the **12 held-out BFCL exam tasks**, and **discarded** stacks that were fast but wrong or slow without caching. **Ship:** **Q8 weights + prompt cache**. **Demo:** a fresh viva task (`demo_viva_goog_watch`) plus the **Web UI** on that stack. BFCL on the plain BF16 baseline **fails most sessions (3/12)** — that is expected; the point is **not to regress** when we turn optimizations on.
+
+### What we tried (chronology)
+
+| Period | What | Outcome |
+|--------|------|---------|
+| Nov 2026 | BF16, stateless, 16k context — one exam task + sweep | **Baseline** — ~12.6 h on task 118; ~1.45 / ~0.50 tok/s @ 4096 |
+| 30 Nov – 2 Dec | Prompt cache → FP16 → Q8 → KV q8₀ → **Q8+cache** | See [lineage](#lineage-kept-vs-discarded); combined stack wins on wall time |
+| Dec 2026 | Q4_K_M ± imatrix, KV+cache, thinking-off | **Discard** on accuracy (0–40% on task 118) despite speed |
+| 18–19 Dec | `long_extra` @ 32k **full** dumps; **filter** policy | **Full** fails (>32k tokens); **filter** worked once then **code reverted** — policy lives in report/Task 7 |
+| 18–19 Dec | **5d** BF16+KV on early-detail; **5f/5g** mixed KV on BF16 | **Cancelled** — same ~12 h pathology as KV-only; rationale in [§5d](#task-5d--kv-on-early-detail-handout) / [§5f/5g](#tasks-5f--5g--mixed-kv-k-q8--v-q4--cancelled) |
+| Dec 2026 | **5b** imatrix + Q4 measured on Pi | **40%** vs **0%** generic Q4 on 118 — still **discard** |
+| 19 Dec | **Task 8** — `start_final_stack.sh`, demo harness, cold/warm | **Done** — rehearsed demo path |
+| Dec 2026 | **3f** full 12-test on BF16 baseline | **3/12** sessions, **29/50** turns — **accuracy floor** before optimization |
+
+### Why we discarded options (rules we used)
+
+1. **Faster is not enough.** Q4 and aggressive KV paths were fastest or smallest RSS but **broke BFCL** (0–40% on held-out turns). They never became candidates for the final stack.
+2. **KV quantization alone loses on stateless multi-turn.** KV shrinks cache bytes and helps **decode** on sweeps, but with `cache_prompt: false` every turn still **re-prefills on BF16 weights** — session wall stayed ~12 h. **Discard** KV-only; do not rerun BF16+KV for days ([5d](#task-5d--kv-on-early-detail-handout), [5f/5g](#tasks-5f--5g--mixed-kv-k-q8--v-q4--cancelled)).
+3. **Thinking off broke funding.** Without thinking scratchpad, the model promised to fund an account and **never called** `fund_account`. **Discard** thinking-off at primary stack.
+4. **32k context + full tool dumps overflow 8 GB.** `long_extra` with **full** long-context payloads exceeded the server slot (~34.5k tokens requested). **Discard** that policy for this board; **filter** (truncate tool output) was validated once — details for the **report** ([long-extra note](#long-extra-context-overflow-18-dec-2026--report-failure--filter-rerun)).
+5. **Ship only if accuracy ≥ BF16 floor on the same 12 tasks.** North-star table: [handout metrics](#handout-metrics-and-stack-comparison-checklist-evidence). BF16 **3/12** is the bar; Q8+cache **x/12** is the pending proof.
+
+### What we keep (final serving stack)
+
+| Item | Choice |
+|------|--------|
+| Weights | **Q8_0** GGUF (`configs/experiments/q8_prompt_cache.yaml`) |
+| Client | **`cache_prompt: true`**, append-only harness history |
+| Context | **16k** (`-c 16384`) — PDF baseline that fits beside ~2 GB weights |
+| Threads / pin | **4** threads, **`taskset 0–3`** ([§4a/4c](#task-4a-and-4c--runtime-serving-handout)) |
+| Thinking | **On** (Qwen thinking-mode sampling) |
+| Accuracy gate | No regression vs BF16 **3/12** · **29/50** on full 12-test |
+
+**Start for demo:**
+
+```bash
+./scripts/start_final_stack.sh          # 8a — Web UI @ http://127.0.0.1:8080/
+./scripts/run_live_demo.sh              # 8b — demo_viva_goog_watch (outside held-out 12)
+```
+
+Cold boot ~**34 s**; warm prefill ~**107×** faster than cold @ ~2048 tok ([§8a–8c](#tasks-8a--8b--8c--integration-final-stack)).
+
+### Final demo (viva / 20 Dec)
+
+**Show in the room (not in the slide deck numbers dump):**
+
+1. **Stack** — `start_final_stack.sh` (Q8 + cache, pinned server).
+2. **Live harness** — `demo_viva_goog_watch`: add **GOOG** to watchlist (task **not** in the 12 exam tasks); expect **valid tool calls** and recall check **PASS** (rehearsed **19 Dec**).
+3. **One dashboard chart** — session wall: BF16 **12.6 h** → Q8+cache **~31 min** on the same held-out task 118.
+4. **Accuracy story** — BF16 **3/12** is the **expected weak floor**; optimizations must meet or beat it (Q8+cache 12-test pending).
+
+**Do not demo:** Q4 stack, BF16+KV overnight runs, or 32k full-dump `long_extra` (known failures).
+
+### Presentation vs written report (24 Dec)
+
+| In **this talk / viva** | In the **report only** (cite this doc + dashboard) |
+|-------------------------|---------------------------------------------------|
+| Problem, Pi constraints, lineage diagram, primary stack | Full **3b/3c** bandwidth and memory derivations |
+| BF16 **3/12** floor + “no regression” rule | Per-stack **12-test** tables, per-task failure analysis |
+| Demo script + cold/warm headline numbers | **5e** quant quality, **O1** Pareto plots, `decisions.csv` |
+| Kept vs discarded **names** and one reason each | **Task 6** compression experiment (if run): method, hyperparameters |
+| Dashboard link for sweeps | **Task 7** context policy (`filter` vs `full`), optional budget sweep |
+| Checklist status snapshot | **3e** single-turn vs session (if not run: explicit deferral) |
+| Reproducibility pins (SHA, GGUF hashes) | Appendix: full harness logs, export commands, rejected runs |
+
+Optional Pi work before **24 Dec** (report text can mention as “scheduled” or “out of scope”): **Q8+cache 12-test**, **Task 6** compression, **Task 7** context policy hardening.
 
 ---
 
@@ -602,7 +653,7 @@ KV quantization **helps decode on dummy sweeps** but does **not** shorten the st
 2. **Weight format:** FP16 and Q8 further cut session time to **~1.4 h** and **~1.0 h** (stateless).
 3. **Best measured stack:** **Q8 + prompt cache** — **~31 min**, **5/5** validity, **~11 kJ** vs **~311 kJ** on baseline held-out.
 4. **KV q8_0 alone:** Lower RSS and better sweep decode, but **no** session-time win with a stateless client; **discard** as a lone knob (retest with cache is still on the pending runbook).
-5. **Accuracy:** One-task timings are strong; **full 12-task** baseline scoring started **6 Dec 2026** (report when complete).
+5. **Accuracy:** BF16 **12-test floor** — **3/12** sessions, **29/50** turns (**58%**); weak baseline is **expected**. **Q8+cache** 12-test pending for the no-regression gate.
 
 #### Lineage (kept vs discarded)
 
@@ -617,7 +668,7 @@ flowchart TD
   P --> QC
 ```
 
-**Recommended serving stack:** **`configs/experiments/q8_prompt_cache.yaml`** (measured `2026-12-02T12-07-02Z` / `12-37-57Z`). Next: **12-task accuracy** on baseline (in progress) and on this stack when the baseline run finishes.
+**Recommended serving stack:** **`configs/experiments/q8_prompt_cache.yaml`** (measured `2026-12-02T12-07-02Z` / `12-37-57Z`). BF16 **12-test** scored (**3/12**, **29/50**); next Pi queue: same exam on **Q8+cache**.
 
 #### Task 4a and 4c — runtime serving (handout)
 
@@ -650,200 +701,191 @@ For the written report, cite 4a pinning and thread count, plus 4c `cache_n` / `p
 | Run | Policy | Outcome |
 |-----|--------|---------|
 | `2026-12-18T09-17-59.443145Z` | `full`, `-c 32768` | **Failed** at turn 1: `llama-server` rejected **~34.5k** tokens (> 32 768). **5/5** valid calls on completed requests; `final_prompt_tokens` ≈ **30 484**. Peak RSS ≈ **7.3 GiB** — enlarging context on 8 GB is risky. |
-| (rerun) `long_extra_q8_cache_filter` | `filter`, `output_budget=8000` | **In progress** — same task `long_extra_01_early_price`, Q8 + prompt cache. |
+| `long_extra_q8_cache_filter` | `filter`, `output_budget=8000` | **Measured once** — PASS, ~6.4k prompt tokens; filter **code later reverted** (dashboard archive remains). |
 
-**Lineage:** `full` long dumps at 32k → **discarded** for this hardware budget → **filter** as Task 7 mitigation. See `docs/data/decisions.csv`.
+**Lineage:** `full` long dumps at 32k → **discarded**. **Filter** validated for Task 7 narrative in the **report**; not in the default harness today. See `docs/data/decisions.csv`.
 
-#### Commit `ffaad4e` (6 Dec 2026) — Q4 / imatrix vs the dashboard
+#### Q4 / imatrix (measured 19 Dec 2026)
 
-Git commit [`ffaad4e`](https://github.com/WajahatRiaz/g7a1-ai-edge-devices-project/commit/ffaad4ee912deb84080540ed8c922228ff37d899) (“Pushing data”) added **repository wiring only**, not new measurement JSON:
+**5b** closed on the Pi: generic **Q4_K_M** **0%** vs **imatrix Q4** **40%** on task 118 — still **discard** both ([metrics table](#handout-metrics-and-stack-comparison-checklist-evidence)). GGUFs in `models/`; dashboard `2026-12-19T06-51-40Z`.
 
-| In `ffaad4e` | On the live dashboard / this talk |
-|---|---|
-| `configs/experiments/q4_k_m.yaml`, `q4_k_m_imatrix.yaml` | **No rows yet** — dashboard reads `results/baseline/history/<id>/meta.json` only |
-| `scripts/phase_a2_quant_extras.sh`, `build_imatrix.sh`, `run_manual_pending.sh` | Same — export runs after a finished history folder exists |
-| Presentation wording (“Queued” for Q4/imatrix) | Still **queued on the Pi** until artifacts + sessions exist |
-
-**Pi check (6 Dec):** under `models/` we have BF16, FP16, and Q8 GGUFs only — **no** `qwen3-1.7b-q4_k_m*.gguf` or `.imatrix.gguf`. **13** history folders (12 complete through Q8+cache, plus open baseline 12-task archive `2026-12-06T07-13-58Z` with no `meta.json` yet). Nothing with `improvement: weight_q4_k_m` or `weight_q4_k_m_imatrix` has been exported to `docs/data/dashboard.json`.
-
-**To get Q4 and imatrix on GitHub Pages** (after baseline 12-task accuracy finishes or you stop that server intentionally):
-
-```bash
-./scripts/phase_a2_quant_extras.sh
-./scripts/week2_run_experiment.sh configs/experiments/q4_k_m.yaml
-./scripts/week2_run_experiment.sh configs/experiments/q4_k_m_imatrix.yaml
-./scripts/run_baseline.sh --only export --git-push
-```
-
-Then add two rows to the summary table below (held-out wall time, validity, sweep tok/s, verdict vs Q8).
-
-#### Versus the Week 2 handout
+#### Versus the Week 2 handout (20 Dec snapshot)
 
 | Handout ask | Status |
 |---|---|
 | Reuse prior reading (prompt cache) | **Done** — large session-time win |
-| **4a** — threads; pin cores | **Done** — `TASKSET_CPUS=0-3`, `-t 4`; see [Task 4a and 4c](#task-4a-and-4c--runtime-serving-handout) |
-| **4c** — template / cache validity | **Done** — `cache_n` on probes; append-only harness; see [Task 4a and 4c](#task-4a-and-4c--runtime-serving-handout) |
-| Smaller / faster weight copies | **Done** — FP16 and Q8 measured |
-| KV-cache quantization | **Done** — q8_0 measured; **rejected** for our stateless harness until combined with prompt cache |
+| **4a** / **4c** | **Done** — [§4a/4c](#task-4a-and-4c--runtime-serving-handout) |
+| Smaller / faster weight copies | **Done** — FP16, Q8; Q4 measured and **discarded** |
+| KV-cache quantization | **Done** — **5c**; reject stateless BF16+KV paths |
+| **5b** imatrix | **Done** — measure only; **discard** |
 | Same exam, one knob, report metrics | **Done** — dashboard + archives |
-| Full **12-task** accuracy on each stack | **Baseline in progress** (6 Dec); best stack after |
-| **imatrix** + second quant tier (e.g. Q4) | **Queued** — `./scripts/phase_a2_quant_extras.sh` + `q4_k_m*.yaml` |
-| Early-fact long task specifically for KV | **Queued** — `early_fact_kv_q8.yaml` |
-| Thinking on vs off per stack | **Queued** — `thinking_off_q8_cache.yaml` |
-| Combined **Q8 + prompt cache** | **Done** — `2026-12-02T12-07-02Z` / `12-37-57Z` |
-| Full **12-task** accuracy (baseline) | **In progress** — started `2026-12-06T07-13-58Z` archive (open) |
-| KV q8 **with** prompt cache | **Queued** — `kv_q8_prompt_cache.yaml` |
-| **long_extra** 16k–32k session | **Queued** — `long_extra_q8_cache.yaml` |
+| Combined **Q8 + prompt cache** | **Done** — primary stack |
+| Full **12-task** accuracy | **Partial** — BF16 **3/12** · **29/50**; Q8+cache **pending** |
+| Thinking off at best stack | **Measured** — **discard** (accuracy) |
+| KV q8 **with** prompt cache | **Measured** — **discard** (accuracy) |
+| **long_extra** band | **Partial** — one PASS on Q8+cache; 32k **full** failed |
+| **8** integration + demo | **Done** — [§8](#tasks-8a--8b--8c--integration-final-stack) |
 
-**Runbook (Pi):** [configs/experiments/PENDING_RUNBOOK.md](../configs/experiments/PENDING_RUNBOOK.md) and `./scripts/run_manual_pending.sh`.
+**Optional / report:** Task **6** compression, Task **7** context policy hardening — [PENDING_RUNBOOK](../configs/experiments/PENDING_RUNBOOK.md).
 
 ---
 
-### What comes next (final milestone, 20–24 Dec 2026)
+### A way to give the talk (20 Dec)
 
-```mermaid
-flowchart TD
-  W2[Week 2 keeps: prompt cache, FP16, Q8]
-  W2 --> C[Combined stack: Q8 or FP16 + prompt cache]
-  C --> A[Full test split accuracy on baseline vs best stack]
-  C --> L[long_extra 16k–32k session with success checks]
-  W2 --> I[Optional: imatrix + Q4_K_M quant]
-  W2 --> K2[Re-test KV quant with prompt cache on]
-  W2 --> T[Thinking off vs on at best stack]
-  W2 --> X[Context management policy]
-  W2 --> M[Further compression: LoRA / pruning / etc.]
-  X --> D[Live demo on a fresh question]
-  D --> R[Written report 24 Dec 2026]
-```
+Follow [Story for the final talk](#story-for-the-final-talk-20-dec-2026) for the arc; use this order for slides:
 
-Priority order for the remaining weeks:
-
-1. **`./scripts/run_test_accuracy.sh`** on **baseline** (in progress) and on **Q8 + prompt cache**.
-2. **Q4_K_M** and **Q4 + imatrix** — `phase_a2_quant_extras.sh`, then the two `q4_k_m*.yaml` experiments; export dashboard.
-3. **`long_extra`** — at least one session in the 16k–32k band now that single-task wall time can be ~31 min with Q8+cache.
-4. **KV q8_0 with prompt cache**, early-fact KV task, thinking-off stack — see PENDING_RUNBOOK.
-5. **Report** — Task 3 bandwidth paragraph; Week 2 kept/discarded table (use this document).
-6. **Final milestone stretch** — context policy, further compression, live demo.
-
-Flash attention stays on its default unless a measurement shows the server actually turned it off.
+1. **Part 1** — Pi 5, 8 GB, KV growth, 16k fits / 32k does not.
+2. **Part 2** — Server + harness in two terminals (`start_final_stack.sh` for demo).
+3. **Problem** — Stateless baseline re-reads the whole chat; task 118 **~12.6 h**.
+4. **Method** — One knob, same 12 exam tasks, keep if accuracy and wall time justify.
+5. **Lineage** — Mermaid [kept vs discarded](#lineage-kept-vs-discarded); headline **Q8+cache ~31 min**.
+6. **Accuracy** — BF16 **3/12**, **58%** per-turn = **expected floor**; ship rule = no regression on Q8+cache.
+7. **Demo** — `demo_viva_goog_watch` + optional Web UI; cold/warm **~107×** prefill (one number).
+8. **Checklist pointer** — [handout table](#handout-checklist-status--metrics--effort--target); report carries 3b/3c, Pareto, Task 6/7.
 
 ---
 
-### Achieving Week 1 targets
+### Handout checklist (status + metrics + effort + target)
 
-The first presentation asks for: **tool subset, trace set, harness, and baseline characterized on the Pi.** That milestone is **substantially met** with the two runs above on the live dashboard. The handout’s **full** baseline bullet also wants the harness on the **entire held-out test split** before optimizations—that is the main gap before Week 2.
+Source: [Project_Description_AI624_2026.pdf](Project_Description_AI624_2026.pdf) §2.1, Track A cross-cutting rules, §5 timeline.
 
-#### 1. Freeze what you present (no new Pi measurements)
+**Status key:** **Done** · **Partial** · **Not started** · **Optional** (explicitly optional in the handout).
 
-- Use the dashboard **Held-out** and **Sweep** tabs as the Week 1 numbers.
-- In this file, keep the **Finished baseline runs** section aligned with those archives.
-- In the talk, state that chats well above **~10,000 tokens processed** per session on stateless BF16 are prohibitively slow (~7 h at ~1.4 tok/s for ~36k tokens); later experiments target that.
+**Metrics key:** **Done** (numbers on dashboard / pass accuracy gate) · **Partial** (perf or validity only; accuracy or report missing) · **Not started** · **N/A** (no Pi metric required) · **Optional**.
 
-#### 2. Week 1 “done” table
+**Time columns:** **Effort** = remaining work; **Target** = when to finish (calendar).
 
-| Target | Status |
-|---|---|
-| Tool subset + trace set | Done in repo (`configs/tool_subset.json`, `data/tasks/`) |
-| Harness | Done in code; one full Pi session with per-turn logs |
-| Baseline stack on Pi | BF16, 16k `-c`, thinking on, `cache_prompt: false` |
-| Characterization | Done — 512 / 2048 / 4096 with power and temperature |
-| Presentable story | This document + dashboard |
+**Week column:** Handout milestone week (**1** · **2** · **3**). **All** = Track A / reporting across the project. **Opt** = optional task only.
 
-#### 3. Optional but recommended before Week 2 (not a blocker for calling Week 1 presented)
+| Week | Milestone (PDF) | Presentation due |
+|------|-----------------|-------------------|
+| **1** | Tool subset, trace set, harness; baseline characterized on Pi | 29 Nov 2026 |
+| **2** | Prompt caching; weight and KV-cache quantization | 6 Dec 2026 |
+| **3** | Further compression, context management, integration and demo | ~20 Dec 2026 |
+| — | Code + final report (Deliverable 4) | 24 Dec 2026 |
 
-**Full held-out test split (12 tasks)** — run on the Pi when you have wall-clock time (overnight):
+**Time key:**
 
-```bash
-tmux new-session -d -s accuracy \
-  'cd ~/g7a1-ai-edge-devices-project && ./scripts/run_test_accuracy.sh 2>&1 | tee -a results/baseline/run_test_accuracy.log'
-```
+- **Complete** — no remaining work.
+- **Pi wall** — Raspberry Pi must run unattended (`tmux`); one server job at a time.
+- **Human** — writing, analysis, rehearsal (no model).
+- **Host** — laptop/cloud build (HF convert, imatrix, prune); then usually a shorter Pi validation.
+- **Due** — course deadline from the handout.
 
-Then export: `./scripts/run_baseline.sh --only export` (with `git_push: true` in `configs/baseline.yaml`, or commit `docs/data/dashboard.json` manually). Use `--limit N` or `--task-id` while debugging.
+Estimates use measured anchors: BF16 held-out task 118 **~12.6 h**; Q8 + prompt cache **~31 min** on the same task; characterize sweep **~1–2 h** per stack.
 
-**Minimum wording for Week 1 without all 12:** “We measured the harness on the held-out **test** split (`multi_turn_long_context_118`, default `limit: 1`); full-split scoring is scheduled before optimization experiments.”
+**Last updated:** 20 Dec 2026 · BF16 **12-test** scored (**3/12** sessions, **29/50** turns — expected weak floor); Pi queue = **Q8+cache 12-test**.
 
-#### 4. Explicitly not a Week 1 blocker
+**Evidence in this document:** [Handout metrics](#handout-metrics-and-stack-comparison-checklist-evidence) · [3b](#task-3b--memory-breakdown-handout) / [3c](#task-3c--bandwidth-and-decode-handout) · [4a/4c](#task-4a-and-4c--runtime-serving-handout) · [5d](#task-5d--kv-on-early-detail-handout) · [5f/5g](#tasks-5f--5g--mixed-kv-k-q8--v-q4--cancelled) · [8a–8c](#tasks-8a--8b--8c--integration-final-stack) · [A3](#reproducibility-handout-a3)
 
-- **16k–32k `long_extra` session** with functional success — defer until FP16 or prompt caching; tasks and checks exist in data.
+**Metrics source:** `docs/data/dashboard.json` via `./scripts/run_baseline.sh --only export`.
 
-#### 5. Week 2 (6 Dec 2026) — milestone status
+#### Pi measurement anchors
 
-| Item | Status |
-|---|---|
-| Prompt cache measured | **Done** — `2026-11-30T11-25-16Z` / `13-23-44Z`, **keep** |
-| FP16 weights measured | **Done** — `2026-12-01T05-44-58Z` / `07-07-46Z`, **keep** |
-| Q8 weights measured | **Done** — `2026-12-01T13-57-18Z` / `14-59-32Z`, **keep** |
-| KV q8_0 measured | **Done** — `2026-12-01T19-15-19Z` / `2026-12-02T07-54-34Z`, **discard alone** |
-| Q8 + prompt cache (combined) | **Done** — `2026-12-02T12-07-02Z` / `12-37-57Z`, **primary candidate** |
-| Dashboard + device traces | **Done** — 12 runs live on GitHub Pages (through 2 Dec export) |
-| Full 12-task baseline accuracy | **Running** since 6 Dec 2026 |
-| Presentation narrative | **This section** — deliver 6 Dec 2026 |
+| Workload | Stack | Wall time (measured) |
+|----------|--------|----------------------|
+| Held-out task 118 | Q8 + `cache_prompt: true` | **~31 min** |
+| Characterize sweep (512 / 2048 / 4096) | Per stack | **~1–2 h** each |
+| Full **12-test** accuracy | BF16 baseline | **3/12** sessions · **29/50** turns (**58%**) — floor before optimization |
+| Full **12-test** | Q8 + cache (estimate) | **~6–24 h** Pi |
 
-**How we ran it:** `./scripts/week2_phase_a.sh`, then `./scripts/week2_b1_prompt_cache.sh` through `week2_b4_kv_q8_0.sh` (or the same steps manually). Artifacts: `models/qwen3-1.7b-f16.gguf`, `models/qwen3-1.7b-q8_0.gguf`.
+#### Critical path (20 Dec → 24 Dec 2026)
 
----
+| Order | Week | Work | Effort | Target | Blocks |
+|-------|------|------|--------|--------|--------|
+| 1 | **2** | **3f** 12-task on Q8 + prompt cache | 6–24 h Pi (`tmux`) | **ASAP** | Pareto, **A2**, **O1**, **W2** |
+| 2 | **3** | **6** One compression path | 1–3 d host + 4–12 h Pi | 23 Dec | **W3**, **P3** |
+| 3 | **3** | **7** Context mgmt (policy + measure) | 1–2 days | 22 Dec | **W3** |
+| 4 | **3** | **D3** Final presentation + viva | 1–2 days human | **~20 Dec** | Demo done (**8b**); cite BF16 **3/12** |
+| 5 | **3** | **5e** + **O1** + **P4** report prose | 4–8 h human | 24 Dec | Needs Q8+cache **x/12** |
+| 6 | **3** | **D4** Final report | 2–4 days human | **24 Dec** | Submission |
 
-### Checklist
+**Done on path:** **3f** BF16 12-test (**3/12**, **29/50** — expected failure mode, accuracy floor).
 
-#### Already in place
+**Closed (no longer on path):** **3b–3c**, **5b**, **5d**, **5f/5g** (cancelled slow BF16 KV), **8a–8c**, **O2** demo.
 
-- [x] llama.cpp built on this Pi, including the server, a one-shot chat tool, the quantizer, and the importance-matrix tool
-- [x] Qwen3-1.7B downloaded and saved as a BF16 GGUF, and the server is running that file
-- [x] 30 tools, 26 practice tasks, 12 exam tasks, 5 extra long tasks, 2 of them held out because they depend on an early fact
-- [x] Harness that checks calls, refuses prefix reuse, and puts every tool description in the instructions
-- [x] Thinking left on, with Qwen's thinking-mode sampling
-- [x] TradingBot's made-up padding cut in the one file both the agent and the checker use
-- [x] A log of watts, degrees, throttle, and server memory for the whole command
-- [x] A website that keeps runs by date
-- [x] Default held-out harness task finished on the Pi (`2026-11-27T09-37-23Z`, 5/5 calls)
-- [x] Three-length prefill/decode sweep with device trace (`2026-11-29T05-25-53Z`)
-- [x] Report reading time, writing time, peak server memory, energy, and throttle status for those runs
+##### Critical path (compact)
 
-#### Still open (Week 1 polish or pre–Week 2)
+| Order | Week | Work | Effort | Target |
+|-------|------|------|--------|--------|
+| 1 | **2** | **3f** 12-test Q8 + cache | 6–24 h Pi | ASAP |
+| 2 | **3** | **6** compression | host + Pi | 23 Dec |
+| 3 | **3** | **7** context | 1–2 days | 22 Dec |
+| 4 | **3** | **D3** final pres | 1–2 d human | ~20 Dec |
+| 5 | **3** | **D4** report | 2–4 d human | 24 Dec |
 
-- [ ] Score all **12** exam tasks on the Pi (`./scripts/run_test_accuracy.sh`) — handout baseline before optimization
-- [ ] One finished **16k–32k** session with functional success, or document deferral until FP16 / caching
-- [x] Tasks **3b / 3c** memory and bandwidth write-up — [Task 3b](#task-3b--memory-breakdown-handout) · [Task 3c](#task-3c--bandwidth-and-decode-handout)
+#### Full checklist (status + metrics + effort + target)
 
-#### Week 2 (measured 30 Nov – 2 Dec 2026)
+| ID | Week | Requirement (handout) | Status | Metrics | Evidence (snapshot) | Effort (remaining) | Target |
+|----|------|------------------------|--------|---------|---------------------|-------------------|--------|
+| **A0** | All | Single agent on Pi; 20–30 BFCL tools; long-context; 10k–20k sessions | **Done** | **N/A** | — | — | — |
+| **A1** | All | Fixed Qwen3 family; size justified | **Done** | **N/A** | Qwen3-1.7B | — | — |
+| **A2** | All | Accuracy on host OK; latency/memory/power on Pi | **Partial** | **Partial** | BF16 **3/12** · **29/50**; Q8+cache 27/2.4 tok/s, ~31 min; paired 12-test open | 6–24 h Pi | 21–22 Dec |
+| **A3** | All | Reproducibility (commits, flags, GGUF) | **Done** | **Done** | [§ A3](#reproducibility-handout-a3) | — | — |
+| **SP** | 1 | `llama-server`; family with ≥2 sizes | **Done** | **N/A** | — | — | — |
+| **SP** | 1 | BF16 16k baseline; stateless; no prefix cache | **Done** | **Done** | sweep + task 118 in dashboard | — | — |
+| **SP** | 1 | BFCL per-turn + session success | **Partial** | **Partial** | BF16 **3/12** · **29/50**; Q8+cache **x/12** pending | 6–24 h Pi | 21 Dec |
+| **1a** | 1 | ≥5 tasks at 16k–32k tokens | **Partial** | **Partial** | 1× long_extra PASS 100% | 2–8 h Pi/task (1–2 d) | 22 Dec |
+| **1b** | 1 | ≥2 early-detail tasks | **Done** | **N/A** | in trace set | — | — |
+| **1c** | 1 | Held-out test split (12) | **Done** | **N/A** | 12 tasks defined | — | — |
+| **1d** | 1 | Trace set documented | **Done** | **N/A** | — | — | — |
+| **2** | 1 | Harness metrics + call validity | **Done** | **Done** | tok/ms/RSS/calls in JSONL | — | — |
+| **3a** | 1 | Prefill/decode ≥3 lengths | **Done** | **Done** | 512/2048/4096 sweeps on dashboard | — | — |
+| **3b** | 1 | Memory breakdown (write-up) | **Done** | **Done** | [§ 3b](#task-3b--memory-breakdown-handout) | — | — |
+| **3c** | 1 | Bandwidth-bound decode (write-up) | **Done** | **Done** | [§ 3c](#task-3c--bandwidth-and-decode-handout) | — | — |
+| **3d** | 1 | Per-turn / per-session wall-clock | **Done** | **Done** | per-stack wall in metrics table | — | — |
+| **3e** | 1 | Single-turn vs session experiment | **Not started** | **Not started** | — | 4–8 h Pi/host | 22 Dec |
+| **3f** | 1 | Full 12-test on Pi before optimization | **Partial** | **Partial** | BF16 scored **3/12** · **29/50** (58%); Q8+cache not run; dashboard export pending | 6–24 h Pi | 21 Dec |
+| **4a** | 2 | Threads; pin cores (document) | **Done** | **Done** | 4 threads, `taskset` 0–3 | — | — |
+| **4b** | 2 | Prompt caching | **Done** | **Done** | session ~31 min vs ~1 h stateless Q8 | — | — |
+| **4c** | 2 | Template/cache prefix check | **Done** | **Done** | `cache_n` / append-only harness | — | — |
+| **4d** | Opt | Optional grammar / speculative | **Optional** | **Optional** | — | 3–7 days | — |
+| **5a** | 2 | Weight quant ≥2 formats | **Done** | **Done** | Q8 & Q4 sweeps logged | — | — |
+| **5b** | 2 | Imatrix own vs generic | **Done** | **Done** | [dashboard](data/dashboard.json) `2026-12-19T06-51-40Z` — imatrix **40%** vs generic Q4 **0%** on 118; still discard | — | 19 Dec |
+| **5c** | 2 | KV-cache quantization | **Done** | **Partial** | RSS ↓; task 118 wall ~12.7 h alone | — | — |
+| **5d** | 2 | KV quant on early-detail tasks | **Done** | **Done** | [§ 5d](#task-5d--kv-on-early-detail-handout) — BF16+KV run **cancelled** ~8¾ h partial; closed by report + lineage | — | 19 Dec |
+| **5e** | 2 | Quant quality + perf in report | **Partial** | **Partial** | perf table yes; accuracy Pareto no | 2–3 h human | 24 Dec |
+| **5f** | Opt | Optional size @ precision | **Done** | **Done** | [§ 5f/5g](#tasks-5f--5g--mixed-kv-k-q8--v-q4--cancelled) — Q8+cache leg **not run**; closed by rationale | — | 20 Dec |
+| **5g** | Opt | Optional mixed / advanced KV | **Done** | **Done** | same — BF16 K q8/V q4 **cancelled** ~7 h partial on 118 | — | 20 Dec |
+| **6** | 3 | Further compression (≥1) | **Not started** | **Not started** | — | 1–3 d host + 4–12 h Pi | 23 Dec |
+| **7** | 3 | Context management (≥1) | **Partial** | **Partial** | long_extra PASS; filter reverted | 1–2 days | 22 Dec |
+| **7o** | Opt | Optional context budget sweep | **Optional** | **Optional** | — | 1–3 days Pi | — |
+| **8a** | 3 | CLI or web final stack | **Done** | **N/A** | `start_final_stack.sh` · Q8+cache Web UI | — | 19 Dec |
+| **8b** | 3 | Live demo outside trace set | **Done** | **Done** | `demo_viva_goog_watch` · [§ 8](#tasks-8a--8b--8c--integration-final-stack) | — | 19 Dec |
+| **8c** | 3 | Cold start + latency split | **Done** | **Done** | `task8c_cold_warm.json` + harness `first_call_ms` | — | 19 Dec |
+| **M×** | All | Full metrics each change | **Partial** | **Partial** | BF16 12-test yes; Q8+cache 12-test missing | 6–24 h Pi | 22–24 Dec |
+| **M×** | All | (a)–(d) per-change write-up | **Partial** | **Partial** | — | 4–8 h human | 24 Dec |
+| **P1** | All | Reproducible pipeline | **Done** | **Done** | export → dashboard.json | — | — |
+| **P2** | 2 | Runtime + caching (incl. 4a pin, 4c cache check) | **Done** | **Done** | primary stack measured | — | — |
+| **P3** | 2–3 | Tasks 5+6+7 | **Partial** | **Partial** | **Task 5** closed; **6** not started | **6**, **7** | 23 Dec |
+| **P4** | All | Lineage keep/discard | **Partial** | **Done** | keep Q8+cache; discard Q4/KV/mixed KV | 2–4 h human | 24 Dec |
+| **TM** | All | Power / temp / throttle | **Done** | **Done** | kJ, °C, throttle per run | — | — |
+| **TM** | All | Record llama commit, GGUF | **Done** | **Done** | [§ A3](#reproducibility-handout-a3) | — | — |
+| **O1** | All | Pareto + narrative | **Partial** | **Partial** | BF16 floor **3/12**; needs Q8+cache **x/12** + prose | 4–6 h human | 24 Dec |
+| **O2** | 3 | Harness + live demo | **Done** | **Done** | demo_live run 19 Dec | — | 19 Dec |
+| **W1** | 1 | Milestone Week 1 | **Partial** | **Partial** | characterization + BF16 12-test floor **3/12** | **3f** Q8 leg | 20 Dec |
+| **W2** | 2 | Milestone Week 2 | **Partial** | **Partial** | quant/caching done; **3f** Q8+cache open | **3f** Q8+cache | 22 Dec |
+| **W3** | 3 | Milestone Week 3 | **Partial** | **Partial** | integration **8** done | **6**, **7**, **D3** | 20–24 Dec |
+| **D1** | 1 | Presentation 1 | **Done** | **Done** | Week 1 numbers presented | — | Was 29 Nov |
+| **D2** | 2 | Presentation 2 | **Partial** | **Partial** | perf in deck; BF16 **3/12** cite; Q8+cache open | human + **3f** Q8 | Was 6 Dec |
+| **D3** | 3 | Final pres + viva | **Partial** | **Partial** | demo (**8b**); cite BF16 floor + Q8+cache when ready | 1–2 days human | **~20 Dec** |
+| **D4** | 3 | Code + report | **Partial** | **Partial** | Presentation + dashboard | 2–4 days human | **24 Dec** |
+| **G** | All | Breadth + complete reqs | **Partial** | **Partial** | **3f** Q8 leg, **6**, **5e** | sum above | 24 Dec |
 
-- [x] Experiment YAMLs and server helper (`configs/experiments/`, `read_server_config.py`, `start_server.sh` + `A1_CONFIG`)
-- [x] FP16 + Q8 GGUF artifacts on the Pi
-- [x] Prompt cache — held-out + sweep
-- [x] FP16 weights — held-out + sweep
-- [x] Q8 weights — held-out + sweep
-- [x] KV cache q8_0 — held-out + sweep (discarded as a lone knob; see lineage above)
-- [x] Kept vs discarded summary for the talk
-- [x] Combined stack (`configs/experiments/q8_prompt_cache.yaml`) — measured Dec 2026
-- [ ] Full **12-task** accuracy on baseline — **in progress** (Dec 2026)
-- [ ] Full **12-task** accuracy on Q8 + cache
-- [ ] imatrix + Q4_K_M (`phase_a2_quant_extras.sh`, then `q4_k_m.yaml` / `q4_k_m_imatrix.yaml`)
-- [ ] KV q8 + prompt cache, early-fact KV task, `long_extra` session, thinking-off stack — see PENDING_RUNBOOK
+#### Totals (minimum close-out)
 
-#### Final milestone (20–24 Dec 2026)
+**~6–35 h** Pi wall remaining · **~12–28 h** human · report **due 24 Dec 2026**.
 
-- [ ] `long_extra` 16k–32k session with functional success
-- [ ] Thinking on vs off at the chosen serving stack
-- [ ] Context management policy
-- [ ] One further compression method (LoRA / pruning / …)
-- [ ] Live demo on a fresh question
-- [ ] Written report, due 24 Dec 2026
+| Bucket | Estimate |
+|--------|----------|
+| Pi unattended (remaining) | **~6–35 h** — **3f** Q8+cache 12-test; optional **6** |
+| Human (report + slides + **5e**/**O1**) | **~12–28 h** |
+| Host (**Task 6** compression) | **~4–24 h** if pursued |
+| **Calendar** | **20 Dec → 24 Dec**: prioritize **3f** + **D3**/**D4**; **6** is optional squeeze |
 
----
+**Dashboard vs repo:** Rows through `q8_prompt_cache`, Q4, `kv_q8_prompt_cache`, and `thinking_off_q8_cache` match `configs/experiments/`. `long_extra_q8_cache_full` / `_filter` are historical (filter code reverted).
 
-### A way to give the talk
-
-1. Part 1, the board. Name the Pi 5, 8 GB, 4 cores, and that watts and degrees come from the board itself.
-2. The memory picture in Part 1. The model file is 3.8 GB. The notes are 112 KB per token. A 32k chat does not fit. We serve the PDF baseline at 16,384 tokens.
-3. Part 2, the programs. Two terminals: start the server, then run the baseline. Point at the program table only if someone asks which file does what.
-4. Part 3, one page. One model, tools whose replies make the chat longer, and the whole chat is reread every time.
-5. The request diagram. Walk one turn: harness, server, fake app, and the power log beside it.
-6. The starting settings. Full file, thinking on, Qwen's sampling, no reuse. Mention the funding task: without thinking, the model promised to add money and never called the tool.
-7. The padding story. Digits become tokens. Cutting the padding brings TradingBot back toward the length the handout describes.
-8. The **finished baseline**: ~12.6 h session, ~1.45 / ~0.50 tok/s sweep, 5/5 call validity. Mention the 26 Nov throttled snapshot only as a counterexample.
-9. **Week 2 results:** prompt cache **2 h** (keep); FP16 **1.4 h** and Q8 **1 h** (keep); KV q8_0 alone **12.7 h** (discard). Show the sweep table — FP16/Q8 jump prefill/decode; KV helps sweep decode only.
-10. **Lineage and next steps:** combined Q8 + prompt cache, full 12-task accuracy, `long_extra`, then final-milestone items from [checklist.md](checklist.md).
+Short redirect: [checklist.md](checklist.md) points here.
 
 ---
 
@@ -860,13 +902,14 @@ Then export: `./scripts/run_baseline.sh --only export` (with `git_push: true` in
 | 5 | Peak RSS · energy | Report every stack |
 | 6 | Call validity | Necessary, not sufficient |
 
-Faster alone is not enough (**Q4** is fastest, **0%** turn accuracy on held-out). **Ship Q8 + prompt cache** if **3f** shows no accuracy regression.
+Faster alone is not enough (**Q4** is fastest, **0%** turn accuracy on held-out). **Ship Q8 + prompt cache** if **3f** shows no accuracy regression vs BF16 **3/12** (**29/50** turns).
 
-**Measured stacks (Q8 era; BF16/FP16 omitted):** held-out task 118 unless noted. Full status rows: [checklist.md](checklist.md).
+**Measured stacks (Q8 era; BF16/FP16 omitted):** held-out task 118 unless noted. Full rubric: [checklist table](#handout-checklist-status--metrics--effort--target).
 
 | Stack | Verdict | tok/s @4096 | Wall | RSS | Energy | Accuracy |
 |-------|---------|------------:|-----:|----:|-------:|----------|
-| **Q8 + prompt cache** | **primary** | 27.3 / 2.43 | ~31 min | 4.9 GiB | 11 kJ | calls 5/5 · 12-test pending |
+| BF16 baseline (12-test) | **floor** | ~1.45 / ~0.50 | days (12 tasks) | — | — | **3/12** sessions · **29/50** turns |
+| **Q8 + prompt cache** | **primary** | 27.3 / 2.43 | ~31 min | 4.9 GiB | 11 kJ | calls 5/5 · 12-test **pending** |
 | Q8 stateless | compare | 32.3 / 2.55 | ~1 h | 5.2 | 30 | calls 6/6 · 12-test pending |
 | Q4_K_M | discard | 39.4 / 2.85 | ~43 min | 3.8 | 13 | **FAIL 0%** |
 | Q4_K_M + imatrix | discard | 38.7 / 3.01 | ~33 min | 3.5 | 14 | **FAIL 40%** (2/5) · better than generic, still not viable |
@@ -875,7 +918,7 @@ Faster alone is not enough (**Q4** is fastest, **0%** turn accuracy on held-out)
 | thinking off + Q8+cache | discard | 28.9 / 2.57 | ~8 min | 5.3 | 4 | **FAIL 40%** |
 | Q8+cache (`long_extra`) | probe | 28.4 / 2.53 | ~20 min | 6.7 | 8 | **PASS 100%** |
 
-**Task → metrics (summary):** **3b/3c** [above](#task-3b--memory-breakdown-handout); **4a/4c** [below](#task-4a-and-4c--runtime-serving-handout); **3f** 12-test pending; **5b** Q4 imatrix measured (discard); **5d** / **5f–5g** [cancelled BF16-slow paths](#task-5d--kv-on-early-detail-handout); **8a–8c** [integration](#tasks-8a--8b--8c--integration-final-stack); **O1** after **3f**.
+**Task → metrics (summary):** **3b/3c** [above](#task-3b--memory-breakdown-handout); **4a/4c** [below](#task-4a-and-4c--runtime-serving-handout); **3f** BF16 **3/12** done · Q8+cache pending; **5b** Q4 imatrix (discard); **5d** / **5f–5g** [cancelled](#task-5d--kv-on-early-detail-handout); **8a–8c** [integration](#tasks-8a--8b--8c--integration-final-stack); **O1** after paired **3f**.
 
 ---
 
