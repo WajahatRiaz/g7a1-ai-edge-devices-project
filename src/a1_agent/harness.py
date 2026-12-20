@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Any
 
 from a1_agent.backends import ToolRuntime
+from a1_agent.checker import EMPTY_NUDGE, NUDGE, RULES, UNFINISHED, CallChecker
 from a1_agent.client import LlamaServerClient
 from a1_agent.context import OutputPolicy
 from a1_agent.parse import parse_tool_calls, validate_call
@@ -53,6 +54,9 @@ class TurnMetrics:
     elapsed_ms: float | None = None
     # The parsed calls with their arguments, needed for accuracy scoring.
     tool_calls: list[dict[str, Any]] = field(default_factory=list)
+    # Calls the checker stopped. They never ran, so they are not scored.
+    blocked_calls: list[dict[str, Any]] = field(default_factory=list)
+    nudged: bool = False
 
 
 @dataclass
@@ -85,6 +89,9 @@ class AgentHarness:
         tool_choice: str | None = "auto",
         max_tool_iters: int = 8,
         policy: OutputPolicy | None = None,
+        rules: bool = False,
+        checker: bool = False,
+        nudge: bool = False,
     ) -> None:
         self.client = client
         self.backends = backends
@@ -94,6 +101,8 @@ class AgentHarness:
         self.tool_choice = tool_choice
         self.max_tool_iters = max_tool_iters
         self.policy = policy or OutputPolicy()
+        self.checker = checker
+        self.nudge = nudge
         self.last_check_detail: dict[str, Any] | None = None
         self._orders_before_final: dict[Any, Any] | None = None
 
@@ -111,6 +120,8 @@ class AgentHarness:
                 '\nFor each call write <tool_call>{"name":"TOOL_NAME","arguments":{}}</tool_call>.'
                 ' Replace TOOL_NAME and supply the required arguments. Wait for the tool result.'
             )
+        if rules:
+            self.system_prompt += "\n" + RULES
         # Per-backend OpenAI tool lists (API can expose only involved backends).
         self._tools_by_backend = {
             backend: tools_as_openai(load_bfcl_tool_docs([backend]))
@@ -149,6 +160,9 @@ class AgentHarness:
         prev_prompt_tokens = None
         previous_render = None
         tools = self._tools_for_task(task["involved_classes"])
+        if teacher_forced and (self.checker or self.nudge):
+            raise ValueError("The checker follows a whole session, not isolated turns")
+        checker = CallChecker()
 
         self.last_check_detail = None
         self._orders_before_final = None
@@ -171,13 +185,16 @@ class AgentHarness:
                     messages.append(
                         {"role": user_msg["role"], "content": user_msg["content"]}
                     )
+                checker.new_turn(" ".join(m.get("content") or "" for m in user_bundle))
+                called = nudged = reminded = force_call = False
+                stopped: list[str] = []  # tools the checker blocked that have not run since
                 user_chars = sum(len(m.get("content") or "") for m in user_bundle)
 
                 for _ in range(self.max_tool_iters):
                     resp = self.client.chat(
                         messages,
                         tools=tools,
-                        tool_choice=self.tool_choice if tools else None,
+                        tool_choice=("required" if force_call else self.tool_choice) if tools else None,
                     )
                     elapsed_ms = (time.perf_counter() - started) * 1000
                     rendered = resp.get("rendered_prompt")
@@ -235,11 +252,30 @@ class AgentHarness:
 
                     tool_ms = None
                     raw_chars = sent_chars = 0
+                    ran: list[dict[str, Any]] = []
+                    blocked: list[dict[str, Any]] = []
+                    called = called or bool(calls)
+                    empty = not calls and not (message.get("content") or "").strip()
+                    remind_now = self.nudge and not calls and bool(stopped) and not reminded
+                    nudge_now = self.nudge and not nudged and not remind_now and (empty or not called)
                     if calls:
                         t0 = time.perf_counter()
-                        results = runtime.execute(calls)
-                        for call, result in zip(calls, results):
+                        # One at a time, so a later call can use an earlier result.
+                        for call in calls:
+                            reason = checker.problem(call) if self.checker else None
+                            if reason:
+                                blocked.append({"name": call["name"], "arguments": call.get("arguments") or {},
+                                                "reason": reason})
+                                result = json.dumps({"error": reason})
+                                if not checker.already_done(call):
+                                    stopped.append(call["name"])
+                            else:
+                                result = runtime.execute([call])[0]
+                                ran.append(call)
+                                stopped = [tool for tool in stopped if tool != call["name"]]
                             text = self.policy.render(call["name"], result)
+                            if not reason:
+                                checker.record(call, text)
                             raw_chars += len(result)
                             sent_chars += len(text)
                             messages.append(
@@ -277,14 +313,25 @@ class AgentHarness:
                                     "name": c.get("name"),
                                     "arguments": c.get("arguments") or {},
                                 }
-                                for c in calls
+                                for c in ran
                             ],
+                            blocked_calls=blocked,
+                            nudged=nudge_now or remind_now,
                         )
                     )
 
                     prev_prompt_tokens = prompt_tokens
                     if on_step is not None:
                         on_step(turns[-1], message)
+                    if remind_now:
+                        reminded = force_call = True
+                        messages.append({"role": "user", "content": UNFINISHED.format(tool=stopped[-1])})
+                        continue
+                    if nudge_now:
+                        nudged, force_call = True, not called
+                        messages.append({"role": "user", "content": EMPTY_NUDGE if empty else NUDGE})
+                        continue
+                    force_call = False
                     if not calls:
                         break
                     # Continue the inner loop so the model can chain tools

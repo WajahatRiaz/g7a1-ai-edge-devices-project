@@ -58,6 +58,7 @@ def make_harness(
         put_schemas_in_system=bool(settings["schemas_in_system_prompt"]),
         pass_tools_api=bool(settings.get("pass_tools_api", True)),
         tool_choice=settings.get("tool_choice", "auto"),
+        **{key: bool(settings.get(key, False)) for key in ("rules", "checker", "nudge")},
         policy=OutputPolicy(
             policy or settings.get("context_policy", "legacy"),
             budget if budget is not None else settings.get("output_budget", 12000),
