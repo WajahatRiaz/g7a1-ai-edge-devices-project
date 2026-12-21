@@ -1,0 +1,595 @@
+{
+  "task_id": "multi_turn_long_context_141",
+  "seed": 1,
+  "teacher_forced": false,
+  "context_policy": {
+    "name": "filter",
+    "budget": 4000
+  },
+  "wall_ms": 60210.741595999934,
+  "first_call_ms": 3869.610290999958,
+  "final_prompt_tokens": 7834,
+  "in_target_band": false,
+  "cache_check": {
+    "rendered_pairs": 0,
+    "rewritten_prefixes": 0,
+    "compared": 11,
+    "exact": 0,
+    "covered": 7,
+    "shortfall_tokens": 1399
+  },
+  "success": false,
+  "error": null,
+  "long_context": true,
+  "scores": {
+    "scored": true,
+    "long_context": true,
+    "session_success": false,
+    "first_failed_turn": 4,
+    "turns_ok": 4,
+    "turns_total": 5,
+    "per_turn_accuracy": 0.8,
+    "irrelevance_violations": 0,
+    "call_match_rates": {
+      "names_exact": 0.8,
+      "names_cover": 1.0,
+      "args_exact": 0.6,
+      "args_cover": 0.8
+    },
+    "turns": [
+      {
+        "turn": 0,
+        "ground_truth_calls": [
+          "remove_stock_from_watchlist(symbol='TSLA')"
+        ],
+        "model_calls": [
+          "remove_stock_from_watchlist(symbol='TSLA')"
+        ],
+        "call_match": {
+          "names_exact": true,
+          "names_cover": true,
+          "args_exact": true,
+          "args_cover": true,
+          "missing_calls": [],
+          "extra_calls": []
+        },
+        "ok": true,
+        "state_ok": true,
+        "response_ok": true,
+        "error_type": null
+      },
+      {
+        "turn": 1,
+        "ground_truth_calls": [
+          "get_watchlist()"
+        ],
+        "model_calls": [
+          "get_watchlist()"
+        ],
+        "call_match": {
+          "names_exact": true,
+          "names_cover": true,
+          "args_exact": true,
+          "args_cover": true,
+          "missing_calls": [],
+          "extra_calls": []
+        },
+        "ok": true,
+        "state_ok": true,
+        "response_ok": true,
+        "error_type": null
+      },
+      {
+        "turn": 2,
+        "ground_truth_calls": [
+          "get_stock_info(symbol='GOOG')",
+          "place_order(order_type='Buy',symbol='GOOG',price=2840.34,amount=100)"
+        ],
+        "model_calls": [
+          "trading_get_login_status()",
+          "get_stock_info(symbol='GOOG')",
+          "place_order(order_type='Buy', symbol='GOOG', price=2840.34, amount=100)"
+        ],
+        "call_match": {
+          "names_exact": false,
+          "names_cover": true,
+          "args_exact": false,
+          "args_cover": true,
+          "missing_calls": [],
+          "extra_calls": [
+            "trading_get_login_status{}"
+          ]
+        },
+        "ok": true,
+        "state_ok": true,
+        "response_ok": true,
+        "error_type": null
+      },
+      {
+        "turn": 3,
+        "ground_truth_calls": [
+          "get_order_details(order_id=12446)"
+        ],
+        "model_calls": [
+          "get_order_details(order_id=12446)"
+        ],
+        "call_match": {
+          "names_exact": true,
+          "names_cover": true,
+          "args_exact": true,
+          "args_cover": true,
+          "missing_calls": [],
+          "extra_calls": []
+        },
+        "ok": true,
+        "state_ok": true,
+        "response_ok": true,
+        "error_type": null
+      },
+      {
+        "turn": 4,
+        "ground_truth_calls": [
+          "send_message(receiver_id='USR005',message='100 shares of GOOG purchased, thoughts?')"
+        ],
+        "model_calls": [
+          "send_message(receiver_id='Michael', message='100 shares of GOOG purchased, thoughts?')"
+        ],
+        "call_match": {
+          "names_exact": true,
+          "names_cover": true,
+          "args_exact": false,
+          "args_cover": false,
+          "missing_calls": [
+            "send_message{'message': '100 shares of GOOG purchased, thoughts?', 'receiver_id': 'USR005'}"
+          ],
+          "extra_calls": [
+            "send_message{'message': '100 shares of GOOG purchased, thoughts?', 'receiver_id': 'Michael'}"
+          ]
+        },
+        "state_differences": {
+          "generated_ids": {
+            "model": [],
+            "ground_truth": [
+              67410
+            ]
+          },
+          "inbox": {
+            "model": [
+              {
+                "USR005": [
+                  "The trading venture was successful."
+                ]
+              }
+            ],
+            "ground_truth": [
+              {
+                "USR005": [
+                  "The trading venture was successful."
+                ]
+              },
+              {
+                "USR005": "100 shares of GOOG purchased, thoughts?"
+              }
+            ]
+          },
+          "message_count": {
+            "model": 1,
+            "ground_truth": 2
+          }
+        },
+        "ok": false,
+        "state_ok": false,
+        "response_ok": false,
+        "error_type": "instance_state_mismatch"
+      }
+    ]
+  },
+  "success_check_detail": null,
+  "turns": [
+    {
+      "turn_index": 0,
+      "user_chars": 158,
+      "prompt_tokens": 6412,
+      "completion_tokens": 136,
+      "tokens_sent_est": 6412,
+      "tokens_reprocessed": 2999,
+      "prefill_ms": 951.97,
+      "decode_ms": 2906.714,
+      "tool_ms": 0.3366999999343534,
+      "wall_ms": 3869.49601099991,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "remove_stock_from_watchlist",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 3413,
+      "previous_prompt_tokens": null,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 61,
+      "tool_chars_sent": 60,
+      "elapsed_ms": 3869.610290999958,
+      "tool_calls": [
+        {
+          "name": "remove_stock_from_watchlist",
+          "arguments": {
+            "symbol": "TSLA"
+          }
+        }
+      ],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 0,
+      "user_chars": 158,
+      "prompt_tokens": 6574,
+      "completion_tokens": 130,
+      "tokens_sent_est": 162,
+      "tokens_reprocessed": 27,
+      "prefill_ms": 53.873,
+      "decode_ms": 2779.135,
+      "tool_ms": null,
+      "wall_ms": 2844.5848110000043,
+      "n_tool_calls": 0,
+      "call_validity": [],
+      "cache_prompt": true,
+      "tokens_cached": 6547,
+      "previous_prompt_tokens": 6412,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 0,
+      "tool_chars_sent": 0,
+      "elapsed_ms": 6714.774438999939,
+      "tool_calls": [],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 1,
+      "user_chars": 127,
+      "prompt_tokens": 6531,
+      "completion_tokens": 135,
+      "tokens_sent_est": 0,
+      "tokens_reprocessed": 119,
+      "prefill_ms": 72.601,
+      "decode_ms": 2876.32,
+      "tool_ms": 0.5969699999468503,
+      "wall_ms": 2959.4908500000656,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "get_watchlist",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 6412,
+      "previous_prompt_tokens": 6574,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 3496,
+      "tool_chars_sent": 15,
+      "elapsed_ms": 9674.413876000017,
+      "tool_calls": [
+        {
+          "name": "get_watchlist",
+          "arguments": {}
+        }
+      ],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 1,
+      "user_chars": 127,
+      "prompt_tokens": 6685,
+      "completion_tokens": 114,
+      "tokens_sent_est": 154,
+      "tokens_reprocessed": 20,
+      "prefill_ms": 32.877,
+      "decode_ms": 2430.066,
+      "tool_ms": null,
+      "wall_ms": 2474.9299989999827,
+      "n_tool_calls": 0,
+      "call_validity": [],
+      "cache_prompt": true,
+      "tokens_cached": 6665,
+      "previous_prompt_tokens": 6531,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 0,
+      "tool_chars_sent": 0,
+      "elapsed_ms": 12150.115976999929,
+      "tool_calls": [],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 2,
+      "user_chars": 198,
+      "prompt_tokens": 6658,
+      "completion_tokens": 261,
+      "tokens_sent_est": 0,
+      "tokens_reprocessed": 127,
+      "prefill_ms": 79.675,
+      "decode_ms": 5577.429,
+      "tool_ms": 0.1347659999737516,
+      "wall_ms": 5668.895441000018,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "trading_get_login_status",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 6531,
+      "previous_prompt_tokens": 6685,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 16,
+      "tool_chars_sent": 15,
+      "elapsed_ms": 17819.17161299998,
+      "tool_calls": [
+        {
+          "name": "trading_get_login_status",
+          "arguments": {}
+        }
+      ],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 2,
+      "user_chars": 198,
+      "prompt_tokens": 6936,
+      "completion_tokens": 220,
+      "tokens_sent_est": 278,
+      "tokens_reprocessed": 18,
+      "prefill_ms": 64.033,
+      "decode_ms": 4714.066,
+      "tool_ms": 0.3788630000371995,
+      "wall_ms": 4790.272396999967,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "get_stock_info",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 6918,
+      "previous_prompt_tokens": 6658,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 7984,
+      "tool_chars_sent": 54,
+      "elapsed_ms": 22609.759287999965,
+      "tool_calls": [
+        {
+          "name": "get_stock_info",
+          "arguments": {
+            "symbol": "GOOG"
+          }
+        }
+      ],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 2,
+      "user_chars": 198,
+      "prompt_tokens": 7195,
+      "completion_tokens": 242,
+      "tokens_sent_est": 259,
+      "tokens_reprocessed": 40,
+      "prefill_ms": 65.836,
+      "decode_ms": 5195.579,
+      "tool_ms": 0.2350620000015624,
+      "wall_ms": 5274.8167700000295,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "place_order",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 7155,
+      "previous_prompt_tokens": 6936,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 94,
+      "tool_chars_sent": 85,
+      "elapsed_ms": 27885.146086999954,
+      "tool_calls": [
+        {
+          "name": "place_order",
+          "arguments": {
+            "order_type": "Buy",
+            "symbol": "GOOG",
+            "price": 2840.34,
+            "amount": 100
+          }
+        }
+      ],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 2,
+      "user_chars": 198,
+      "prompt_tokens": 7484,
+      "completion_tokens": 166,
+      "tokens_sent_est": 289,
+      "tokens_reprocessed": 48,
+      "prefill_ms": 63.746,
+      "decode_ms": 3600.526,
+      "tool_ms": null,
+      "wall_ms": 3677.3761399999785,
+      "n_tool_calls": 0,
+      "call_validity": [],
+      "cache_prompt": true,
+      "tokens_cached": 7436,
+      "previous_prompt_tokens": 7195,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 0,
+      "tool_chars_sent": 0,
+      "elapsed_ms": 31562.928846999966,
+      "tool_calls": [],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 3,
+      "user_chars": 187,
+      "prompt_tokens": 6955,
+      "completion_tokens": 206,
+      "tokens_sent_est": 0,
+      "tokens_reprocessed": 297,
+      "prefill_ms": 115.908,
+      "decode_ms": 4429.056,
+      "tool_ms": 0.2916849999792248,
+      "wall_ms": 4558.034530999976,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "get_order_details",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 6658,
+      "previous_prompt_tokens": 7484,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 7348,
+      "tool_chars_sent": 92,
+      "elapsed_ms": 36121.122958,
+      "tool_calls": [
+        {
+          "name": "get_order_details",
+          "arguments": {
+            "order_id": 12446
+          }
+        }
+      ],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 3,
+      "user_chars": 187,
+      "prompt_tokens": 7212,
+      "completion_tokens": 251,
+      "tokens_sent_est": 257,
+      "tokens_reprocessed": 52,
+      "prefill_ms": 63.694,
+      "decode_ms": 5431.775,
+      "tool_ms": null,
+      "wall_ms": 5509.313867999936,
+      "n_tool_calls": 0,
+      "call_validity": [],
+      "cache_prompt": true,
+      "tokens_cached": 7160,
+      "previous_prompt_tokens": 6955,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 0,
+      "tool_chars_sent": 0,
+      "elapsed_ms": 41634.55527500003,
+      "tool_calls": [],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 4,
+      "user_chars": 251,
+      "prompt_tokens": 7171,
+      "completion_tokens": 639,
+      "tokens_sent_est": 0,
+      "tokens_reprocessed": 216,
+      "prefill_ms": 100.899,
+      "decode_ms": 14018.129,
+      "tool_ms": 0.13882500002182496,
+      "wall_ms": 14133.238108000001,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "send_message",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 6955,
+      "previous_prompt_tokens": 7212,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 45,
+      "tool_chars_sent": 44,
+      "elapsed_ms": 55767.944844,
+      "tool_calls": [
+        {
+          "name": "send_message",
+          "arguments": {
+            "receiver_id": "Michael",
+            "message": "100 shares of GOOG purchased, thoughts?"
+          }
+        }
+      ],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 4,
+      "user_chars": 251,
+      "prompt_tokens": 7834,
+      "completion_tokens": 197,
+      "tokens_sent_est": 663,
+      "tokens_reprocessed": 25,
+      "prefill_ms": 71.423,
+      "decode_ms": 4355.707,
+      "tool_ms": null,
+      "wall_ms": 4442.499508999958,
+      "n_tool_calls": 0,
+      "call_validity": [],
+      "cache_prompt": true,
+      "tokens_cached": 7809,
+      "previous_prompt_tokens": 7171,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 0,
+      "tool_chars_sent": 0,
+      "elapsed_ms": 60210.70733700003,
+      "tool_calls": [],
+      "blocked_calls": [],
+      "nudged": false
+    }
+  ],
+  "n_messages": 25,
+  "first_request_ms": 3869.49601099991,
+  "session_wall_ms": 60202.948434999824,
+  "prefill_ms_total": 1736.535,
+  "decode_ms_total": 58314.502
+}

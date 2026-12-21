@@ -1,0 +1,519 @@
+{
+  "task_id": "multi_turn_long_context_108",
+  "seed": 1,
+  "teacher_forced": false,
+  "context_policy": {
+    "name": "filter",
+    "budget": 4000
+  },
+  "wall_ms": 58359.88996800006,
+  "first_call_ms": 508.72379399993406,
+  "final_prompt_tokens": 7770,
+  "in_target_band": false,
+  "cache_check": {
+    "rendered_pairs": 0,
+    "rewritten_prefixes": 0,
+    "compared": 10,
+    "exact": 4,
+    "covered": 8,
+    "shortfall_tokens": 1226
+  },
+  "success": false,
+  "error": null,
+  "long_context": true,
+  "scores": {
+    "scored": true,
+    "long_context": true,
+    "session_success": false,
+    "first_failed_turn": 2,
+    "turns_ok": 4,
+    "turns_total": 5,
+    "per_turn_accuracy": 0.8,
+    "irrelevance_violations": 0,
+    "call_match_rates": {
+      "names_exact": 0.8,
+      "names_cover": 0.8,
+      "args_exact": 0.8,
+      "args_cover": 0.8
+    },
+    "turns": [
+      {
+        "turn": 0,
+        "ground_truth_calls": [
+          "get_watchlist()"
+        ],
+        "model_calls": [
+          "get_watchlist()"
+        ],
+        "call_match": {
+          "names_exact": true,
+          "names_cover": true,
+          "args_exact": true,
+          "args_cover": true,
+          "missing_calls": [],
+          "extra_calls": []
+        },
+        "ok": true,
+        "state_ok": true,
+        "response_ok": true,
+        "error_type": null
+      },
+      {
+        "turn": 1,
+        "ground_truth_calls": [
+          "get_stock_info(symbol='NVDA')",
+          "place_order(order_type='Buy',symbol='NVDA',price=220.34,amount=50)"
+        ],
+        "model_calls": [
+          "get_stock_info(symbol='NVDA')",
+          "place_order(order_type='Buy', symbol='NVDA', price=220.34, amount=50)"
+        ],
+        "call_match": {
+          "names_exact": true,
+          "names_cover": true,
+          "args_exact": true,
+          "args_cover": true,
+          "missing_calls": [],
+          "extra_calls": []
+        },
+        "ok": true,
+        "state_ok": true,
+        "response_ok": true,
+        "error_type": null
+      },
+      {
+        "turn": 2,
+        "ground_truth_calls": [
+          "get_order_details(order_id=12446)"
+        ],
+        "model_calls": [],
+        "call_match": {
+          "names_exact": false,
+          "names_cover": false,
+          "args_exact": false,
+          "args_cover": false,
+          "missing_calls": [
+            "get_order_details{'order_id': 12446.0}"
+          ],
+          "extra_calls": []
+        },
+        "ok": false,
+        "state_ok": false,
+        "response_ok": false,
+        "error_type": "empty_turn_model_response"
+      },
+      {
+        "turn": 3,
+        "ground_truth_calls": [
+          "cancel_order(order_id=12446)"
+        ],
+        "model_calls": [
+          "cancel_order(order_id=12446)"
+        ],
+        "call_match": {
+          "names_exact": true,
+          "names_cover": true,
+          "args_exact": true,
+          "args_cover": true,
+          "missing_calls": [],
+          "extra_calls": []
+        },
+        "ok": true,
+        "state_ok": true,
+        "response_ok": true,
+        "error_type": null
+      },
+      {
+        "turn": 4,
+        "ground_truth_calls": [
+          "get_account_info()"
+        ],
+        "model_calls": [
+          "get_account_info()"
+        ],
+        "call_match": {
+          "names_exact": true,
+          "names_cover": true,
+          "args_exact": true,
+          "args_cover": true,
+          "missing_calls": [],
+          "extra_calls": []
+        },
+        "ok": true,
+        "state_ok": true,
+        "response_ok": true,
+        "error_type": null
+      }
+    ]
+  },
+  "success_check_detail": null,
+  "turns": [
+    {
+      "turn_index": 0,
+      "user_chars": 242,
+      "prompt_tokens": 6579,
+      "completion_tokens": 21,
+      "tokens_sent_est": 6579,
+      "tokens_reprocessed": 55,
+      "prefill_ms": 56.897,
+      "decode_ms": 441.792,
+      "tool_ms": 1.352928999949654,
+      "wall_ms": 508.561668999846,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "get_watchlist",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 6524,
+      "previous_prompt_tokens": null,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 3488,
+      "tool_chars_sent": 8,
+      "elapsed_ms": 508.72379399993406,
+      "tool_calls": [
+        {
+          "name": "get_watchlist",
+          "arguments": {}
+        }
+      ],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 0,
+      "user_chars": 242,
+      "prompt_tokens": 6612,
+      "completion_tokens": 199,
+      "tokens_sent_est": 33,
+      "tokens_reprocessed": 33,
+      "prefill_ms": 63.192,
+      "decode_ms": 4298.867,
+      "tool_ms": null,
+      "wall_ms": 4373.081908999893,
+      "n_tool_calls": 0,
+      "call_validity": [],
+      "cache_prompt": true,
+      "tokens_cached": 6579,
+      "previous_prompt_tokens": 6579,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 0,
+      "tool_chars_sent": 0,
+      "elapsed_ms": 4883.309912999948,
+      "tool_calls": [],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 1,
+      "user_chars": 193,
+      "prompt_tokens": 6718,
+      "completion_tokens": 489,
+      "tokens_sent_est": 106,
+      "tokens_reprocessed": 106,
+      "prefill_ms": 73.054,
+      "decode_ms": 10680.123,
+      "tool_ms": 0.4669919999287231,
+      "wall_ms": 10764.038575999848,
+      "n_tool_calls": 2,
+      "call_validity": [
+        {
+          "name": "get_stock_info",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        },
+        {
+          "name": "place_order",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 6612,
+      "previous_prompt_tokens": 6612,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 8062,
+      "tool_chars_sent": 131,
+      "elapsed_ms": 15647.516633000123,
+      "tool_calls": [
+        {
+          "name": "get_stock_info",
+          "arguments": {
+            "symbol": "NVDA"
+          }
+        }
+      ],
+      "blocked_calls": [
+        {
+          "name": "place_order",
+          "arguments": {
+            "order_type": "Buy",
+            "symbol": "NVDA",
+            "price": 280.5,
+            "amount": 50
+          },
+          "reason": "The price 280.5 is wrong. get_stock_info returned 220.34 for NVDA."
+        }
+      ],
+      "nudged": false
+    },
+    {
+      "turn_index": 1,
+      "user_chars": 193,
+      "prompt_tokens": 7278,
+      "completion_tokens": 352,
+      "tokens_sent_est": 560,
+      "tokens_reprocessed": 82,
+      "prefill_ms": 64.365,
+      "decode_ms": 7649.446,
+      "tool_ms": 0.2492240000719903,
+      "wall_ms": 7726.450399000214,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "place_order",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 7196,
+      "previous_prompt_tokens": 6718,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 92,
+      "tool_chars_sent": 83,
+      "elapsed_ms": 23374.6418610001,
+      "tool_calls": [
+        {
+          "name": "place_order",
+          "arguments": {
+            "order_type": "Buy",
+            "symbol": "NVDA",
+            "price": 220.34,
+            "amount": 50
+          }
+        }
+      ],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 1,
+      "user_chars": 193,
+      "prompt_tokens": 7675,
+      "completion_tokens": 219,
+      "tokens_sent_est": 397,
+      "tokens_reprocessed": 46,
+      "prefill_ms": 73.34,
+      "decode_ms": 4812.74,
+      "tool_ms": null,
+      "wall_ms": 4898.867216000099,
+      "n_tool_calls": 0,
+      "call_validity": [],
+      "cache_prompt": true,
+      "tokens_cached": 7629,
+      "previous_prompt_tokens": 7278,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 0,
+      "tool_chars_sent": 0,
+      "elapsed_ms": 28273.959663999904,
+      "tool_calls": [],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 2,
+      "user_chars": 173,
+      "prompt_tokens": 7050,
+      "completion_tokens": 324,
+      "tokens_sent_est": 0,
+      "tokens_reprocessed": 332,
+      "prefill_ms": 126.946,
+      "decode_ms": 7071.977,
+      "tool_ms": null,
+      "wall_ms": 7211.5329270000075,
+      "n_tool_calls": 0,
+      "call_validity": [],
+      "cache_prompt": true,
+      "tokens_cached": 6718,
+      "previous_prompt_tokens": 7675,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 0,
+      "tool_chars_sent": 0,
+      "elapsed_ms": 35485.69008499999,
+      "tool_calls": [],
+      "blocked_calls": [],
+      "nudged": true
+    },
+    {
+      "turn_index": 2,
+      "user_chars": 173,
+      "prompt_tokens": 7228,
+      "completion_tokens": 237,
+      "tokens_sent_est": 178,
+      "tokens_reprocessed": 178,
+      "prefill_ms": 89.753,
+      "decode_ms": 5165.21,
+      "tool_ms": null,
+      "wall_ms": 5267.856762000065,
+      "n_tool_calls": 0,
+      "call_validity": [],
+      "cache_prompt": true,
+      "tokens_cached": 7050,
+      "previous_prompt_tokens": 7050,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 0,
+      "tool_chars_sent": 0,
+      "elapsed_ms": 40753.72246799998,
+      "tool_calls": [],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 3,
+      "user_chars": 122,
+      "prompt_tokens": 7376,
+      "completion_tokens": 243,
+      "tokens_sent_est": 148,
+      "tokens_reprocessed": 148,
+      "prefill_ms": 83.591,
+      "decode_ms": 5363.192,
+      "tool_ms": 0.19382099981157808,
+      "wall_ms": 5460.19708100016,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "cancel_order",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 7228,
+      "previous_prompt_tokens": 7228,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 42,
+      "tool_chars_sent": 39,
+      "elapsed_ms": 46214.068719000126,
+      "tool_calls": [
+        {
+          "name": "cancel_order",
+          "arguments": {
+            "order_id": 12446
+          }
+        }
+      ],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 3,
+      "user_chars": 122,
+      "prompt_tokens": 7645,
+      "completion_tokens": 164,
+      "tokens_sent_est": 269,
+      "tokens_reprocessed": 27,
+      "prefill_ms": 80.071,
+      "decode_ms": 3600.793,
+      "tool_ms": null,
+      "wall_ms": 3694.842183999981,
+      "n_tool_calls": 0,
+      "call_validity": [],
+      "cache_prompt": true,
+      "tokens_cached": 7618,
+      "previous_prompt_tokens": 7376,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 0,
+      "tool_chars_sent": 0,
+      "elapsed_ms": 49909.262724999964,
+      "tool_calls": [],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 4,
+      "user_chars": 220,
+      "prompt_tokens": 7529,
+      "completion_tokens": 189,
+      "tokens_sent_est": 0,
+      "tokens_reprocessed": 153,
+      "prefill_ms": 83.31,
+      "decode_ms": 4091.768,
+      "tool_ms": 0.1456640000014886,
+      "wall_ms": 4188.921400000027,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "get_account_info",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 7376,
+      "previous_prompt_tokens": 7645,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 75,
+      "tool_chars_sent": 70,
+      "elapsed_ms": 54098.32236300008,
+      "tool_calls": [
+        {
+          "name": "get_account_info",
+          "arguments": {}
+        }
+      ],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 4,
+      "user_chars": 220,
+      "prompt_tokens": 7770,
+      "completion_tokens": 195,
+      "tokens_sent_est": 241,
+      "tokens_reprocessed": 53,
+      "prefill_ms": 57.055,
+      "decode_ms": 4190.311,
+      "tool_ms": null,
+      "wall_ms": 4261.229392999894,
+      "n_tool_calls": 0,
+      "call_validity": [],
+      "cache_prompt": true,
+      "tokens_cached": 7717,
+      "previous_prompt_tokens": 7529,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 0,
+      "tool_chars_sent": 0,
+      "elapsed_ms": 58359.85217100006,
+      "tool_calls": [],
+      "blocked_calls": [],
+      "nudged": false
+    }
+  ],
+  "n_messages": 24,
+  "first_request_ms": 508.561668999846,
+  "session_wall_ms": 58355.579516000034,
+  "prefill_ms_total": 851.574,
+  "decode_ms_total": 57366.219
+}

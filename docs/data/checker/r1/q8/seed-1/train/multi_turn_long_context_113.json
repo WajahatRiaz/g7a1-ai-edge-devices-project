@@ -1,0 +1,265 @@
+{
+  "task_id": "multi_turn_long_context_113",
+  "seed": 1,
+  "teacher_forced": false,
+  "context_policy": {
+    "name": "filter",
+    "budget": 4000
+  },
+  "wall_ms": 22875.393537000036,
+  "first_call_ms": 6386.866337000015,
+  "final_prompt_tokens": 6852,
+  "in_target_band": false,
+  "cache_check": {
+    "rendered_pairs": 0,
+    "rewritten_prefixes": 0,
+    "compared": 3,
+    "exact": 0,
+    "covered": 2,
+    "shortfall_tokens": 303
+  },
+  "success": false,
+  "error": null,
+  "long_context": true,
+  "scores": {
+    "scored": true,
+    "long_context": true,
+    "session_success": false,
+    "first_failed_turn": 0,
+    "turns_ok": 0,
+    "turns_total": 2,
+    "per_turn_accuracy": 0.0,
+    "irrelevance_violations": 0,
+    "call_match_rates": {
+      "names_exact": 0.0,
+      "names_cover": 0.5,
+      "args_exact": 0.0,
+      "args_cover": 0.0
+    },
+    "turns": [
+      {
+        "turn": 0,
+        "ground_truth_calls": [
+          "add_to_watchlist(stock='QUAS')"
+        ],
+        "model_calls": [
+          "add_to_watchlist(stock='QUASAR')",
+          "get_watchlist()"
+        ],
+        "call_match": {
+          "names_exact": false,
+          "names_cover": true,
+          "args_exact": false,
+          "args_cover": false,
+          "missing_calls": [
+            "add_to_watchlist{'stock': 'QUAS'}"
+          ],
+          "extra_calls": [
+            "add_to_watchlist{'stock': 'QUASAR'}",
+            "get_watchlist{}"
+          ]
+        },
+        "state_differences": {
+          "watch_list": {
+            "model": [
+              "NVDA"
+            ],
+            "ground_truth": [
+              "NVDA",
+              "QUAS"
+            ]
+          }
+        },
+        "ok": false,
+        "state_ok": false,
+        "response_ok": false,
+        "error_type": "instance_state_mismatch"
+      },
+      {
+        "turn": 1,
+        "ground_truth_calls": [
+          "get_watchlist()",
+          "get_stock_info(symbol='NVDA')",
+          "get_stock_info(symbol='QUAS')"
+        ],
+        "model_calls": [
+          "get_stock_info(symbol='NVDA')"
+        ],
+        "call_match": {
+          "names_exact": false,
+          "names_cover": false,
+          "args_exact": false,
+          "args_cover": false,
+          "missing_calls": [
+            "get_watchlist{}",
+            "get_stock_info{'symbol': 'QUAS'}"
+          ],
+          "extra_calls": []
+        },
+        "state_differences": {
+          "watch_list": {
+            "model": [
+              "NVDA"
+            ],
+            "ground_truth": [
+              "NVDA",
+              "QUAS"
+            ]
+          }
+        },
+        "ok": false,
+        "state_ok": false,
+        "response_ok": false,
+        "error_type": "instance_state_mismatch"
+      }
+    ]
+  },
+  "success_check_detail": null,
+  "turns": [
+    {
+      "turn_index": 0,
+      "user_chars": 161,
+      "prompt_tokens": 6416,
+      "completion_tokens": 276,
+      "tokens_sent_est": 6416,
+      "tokens_reprocessed": 46,
+      "prefill_ms": 62.563,
+      "decode_ms": 5823.405,
+      "tool_ms": 0.9045649999279703,
+      "wall_ms": 6386.72322299999,
+      "n_tool_calls": 2,
+      "call_validity": [
+        {
+          "name": "add_to_watchlist",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        },
+        {
+          "name": "get_watchlist",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 6370,
+      "previous_prompt_tokens": null,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 3511,
+      "tool_chars_sent": 30,
+      "elapsed_ms": 6386.866337000015,
+      "tool_calls": [
+        {
+          "name": "add_to_watchlist",
+          "arguments": {
+            "stock": "QUASAR"
+          }
+        },
+        {
+          "name": "get_watchlist",
+          "arguments": {}
+        }
+      ],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 0,
+      "user_chars": 161,
+      "prompt_tokens": 6719,
+      "completion_tokens": 378,
+      "tokens_sent_est": 303,
+      "tokens_reprocessed": 28,
+      "prefill_ms": 58.962,
+      "decode_ms": 8054.488,
+      "tool_ms": null,
+      "wall_ms": 8124.3471550000095,
+      "n_tool_calls": 0,
+      "call_validity": [],
+      "cache_prompt": true,
+      "tokens_cached": 6691,
+      "previous_prompt_tokens": 6416,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 0,
+      "tool_chars_sent": 0,
+      "elapsed_ms": 14512.283841999988,
+      "tool_calls": [],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 1,
+      "user_chars": 131,
+      "prompt_tokens": 6578,
+      "completion_tokens": 236,
+      "tokens_sent_est": 0,
+      "tokens_reprocessed": 162,
+      "prefill_ms": 83.333,
+      "decode_ms": 5040.446,
+      "tool_ms": 0.3140829999210837,
+      "wall_ms": 5134.197121999932,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "get_stock_info",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 6416,
+      "previous_prompt_tokens": 6719,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 7983,
+      "tool_chars_sent": 53,
+      "elapsed_ms": 19646.642187999987,
+      "tool_calls": [
+        {
+          "name": "get_stock_info",
+          "arguments": {
+            "symbol": "NVDA"
+          }
+        }
+      ],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 1,
+      "user_chars": 131,
+      "prompt_tokens": 6852,
+      "completion_tokens": 149,
+      "tokens_sent_est": 274,
+      "tokens_reprocessed": 39,
+      "prefill_ms": 63.563,
+      "decode_ms": 3152.619,
+      "tool_ms": null,
+      "wall_ms": 3228.2348759999877,
+      "n_tool_calls": 0,
+      "call_validity": [],
+      "cache_prompt": true,
+      "tokens_cached": 6813,
+      "previous_prompt_tokens": 6578,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 0,
+      "tool_chars_sent": 0,
+      "elapsed_ms": 22875.33569799996,
+      "tool_calls": [],
+      "blocked_calls": [],
+      "nudged": false
+    }
+  ],
+  "n_messages": 10,
+  "first_request_ms": 6386.72322299999,
+  "session_wall_ms": 22873.50237599992,
+  "prefill_ms_total": 268.421,
+  "decode_ms_total": 22070.958
+}

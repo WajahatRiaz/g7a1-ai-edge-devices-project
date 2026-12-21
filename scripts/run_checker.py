@@ -1,6 +1,6 @@
 """Prompt rules, call checker and nudge on the final setup (Q8, prompt cache, filter, 16k).
 
-Each setup adds one part to the one before. Develop on the train tasks only; run the test
+Each setup adds one part to the one before. q4 is Q4_K_M with the train imatrix. Develop on the train tasks only; run the test
 tasks once, after the checker is fixed. Times are host times, not Pi times.
 """
 
@@ -25,7 +25,15 @@ SETUPS = {
     "q8_rules": {"rules": True},
     "q8_checker": {"rules": True, "checker": True},
     "q8_checker_nudge": {"rules": True, "checker": True, "nudge": True},
+    "q4_rules": {"rules": True},
+    "q4_checker_nudge": {"rules": True, "checker": True, "nudge": True},
+    "ft_q8_rules": {"rules": True},
+    "ft_q8_checker_nudge": {"rules": True, "checker": True, "nudge": True},
+    "ft_q4_rules": {"rules": True},
+    "ft_q4_checker_nudge": {"rules": True, "checker": True, "nudge": True},
 }
+# Fine-tuned weights from scripts/finetune_lora.py. The other setups use the original weights.
+TUNED = {"ft_q8": "models/qwen3-1.7b-tools-q8_0.gguf", "ft_q4": "models/qwen3-1.7b-tools-q4_k_m_imatrix.gguf"}
 KEYS = ["turn_accuracy", "session_success", "call_validity", "generated_tokens", "prompt_tokens_processed",
         "max_prompt_tokens", "errors"]
 
@@ -37,8 +45,9 @@ def run_one(name, seed, ports, out, split, limit):
     port = ports.get()
     try:
         folder.mkdir(parents=True, exist_ok=True)
-        cfg = local.config_for("free_long_filter", port)
+        cfg = local.config_for("q4_imatrix_filter" if "q4_" in name else "free_long_filter", port)
         cfg["name"] = name
+        cfg["gguf"] = TUNED.get(name[:5], cfg["gguf"])
         cfg["client"].update(SETUPS[name])
         config = folder / "config.yaml"
         config.write_text(yaml.safe_dump(cfg, sort_keys=False), encoding="utf-8")

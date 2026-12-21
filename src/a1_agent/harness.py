@@ -145,9 +145,11 @@ class AgentHarness:
         )
 
     def run_task(
-        self, task: dict[str, Any], *, teacher_forced: bool = False,
+        self, task: dict[str, Any], *, teacher_forced: bool = False, only_turn: int | None = None,
         on_step: Callable[[TurnMetrics, dict], None] | None = None,
     ) -> SessionResult:
+        if only_turn is not None and not teacher_forced:
+            raise ValueError("A single turn needs the reference history before it")
         if teacher_forced and not task.get("ground_truth"):
             raise ValueError("Isolated-turn evaluation requires ground truth")
         task_id = task["id"]
@@ -168,6 +170,8 @@ class AgentHarness:
         self._orders_before_final = None
         try:
             for turn_index, user_bundle in enumerate(task["question"]):
+                if only_turn is not None and turn_index != only_turn:
+                    continue
                 if teacher_forced and turn_index:
                     # Discard the prediction and its side effects before the next turn.
                     runtime.close()

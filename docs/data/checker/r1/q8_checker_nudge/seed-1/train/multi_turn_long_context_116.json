@@ -1,0 +1,636 @@
+{
+  "task_id": "multi_turn_long_context_116",
+  "seed": 1,
+  "teacher_forced": false,
+  "context_policy": {
+    "name": "filter",
+    "budget": 4000
+  },
+  "wall_ms": 63521.72022600001,
+  "first_call_ms": 1679.4354909999925,
+  "final_prompt_tokens": 7020,
+  "in_target_band": false,
+  "cache_check": {
+    "rendered_pairs": 0,
+    "rewritten_prefixes": 0,
+    "compared": 12,
+    "exact": 1,
+    "covered": 7,
+    "shortfall_tokens": 1344
+  },
+  "success": true,
+  "error": null,
+  "long_context": true,
+  "scores": {
+    "scored": true,
+    "long_context": true,
+    "session_success": true,
+    "first_failed_turn": null,
+    "turns_ok": 6,
+    "turns_total": 6,
+    "per_turn_accuracy": 1.0,
+    "irrelevance_violations": 0,
+    "call_match_rates": {
+      "names_exact": 0.8333333333333334,
+      "names_cover": 1.0,
+      "args_exact": 0.8333333333333334,
+      "args_cover": 1.0
+    },
+    "turns": [
+      {
+        "turn": 0,
+        "ground_truth_calls": [
+          "get_watchlist()"
+        ],
+        "model_calls": [
+          "get_watchlist()",
+          "get_stock_info(symbol='NVDA')",
+          "get_stock_info(symbol='OMEG')",
+          "get_stock_info(symbol='ZETA')"
+        ],
+        "call_match": {
+          "names_exact": false,
+          "names_cover": true,
+          "args_exact": false,
+          "args_cover": true,
+          "missing_calls": [],
+          "extra_calls": [
+            "get_stock_info{'symbol': 'NVDA'}",
+            "get_stock_info{'symbol': 'OMEG'}",
+            "get_stock_info{'symbol': 'ZETA'}"
+          ]
+        },
+        "ok": true,
+        "state_ok": true,
+        "response_ok": true,
+        "error_type": null
+      },
+      {
+        "turn": 1,
+        "ground_truth_calls": [
+          "remove_stock_from_watchlist(symbol='ZETA')"
+        ],
+        "model_calls": [
+          "remove_stock_from_watchlist(symbol='ZETA')"
+        ],
+        "call_match": {
+          "names_exact": true,
+          "names_cover": true,
+          "args_exact": true,
+          "args_cover": true,
+          "missing_calls": [],
+          "extra_calls": []
+        },
+        "ok": true,
+        "state_ok": true,
+        "response_ok": true,
+        "error_type": null
+      },
+      {
+        "turn": 2,
+        "ground_truth_calls": [
+          "get_stock_info(symbol='OMEG')"
+        ],
+        "model_calls": [
+          "get_stock_info(symbol='OMEG')"
+        ],
+        "call_match": {
+          "names_exact": true,
+          "names_cover": true,
+          "args_exact": true,
+          "args_cover": true,
+          "missing_calls": [],
+          "extra_calls": []
+        },
+        "ok": true,
+        "state_ok": true,
+        "response_ok": true,
+        "error_type": null
+      },
+      {
+        "turn": 3,
+        "ground_truth_calls": [
+          "get_available_stocks(sector='Technology')"
+        ],
+        "model_calls": [
+          "get_available_stocks(sector='Technology')"
+        ],
+        "call_match": {
+          "names_exact": true,
+          "names_cover": true,
+          "args_exact": true,
+          "args_cover": true,
+          "missing_calls": [],
+          "extra_calls": []
+        },
+        "ok": true,
+        "state_ok": true,
+        "response_ok": true,
+        "error_type": null
+      },
+      {
+        "turn": 4,
+        "ground_truth_calls": [
+          "fund_account(amount=10000)"
+        ],
+        "model_calls": [
+          "fund_account(amount=10000)"
+        ],
+        "call_match": {
+          "names_exact": true,
+          "names_cover": true,
+          "args_exact": true,
+          "args_cover": true,
+          "missing_calls": [],
+          "extra_calls": []
+        },
+        "ok": true,
+        "state_ok": true,
+        "response_ok": true,
+        "error_type": null
+      },
+      {
+        "turn": 5,
+        "ground_truth_calls": [
+          "place_order(order_type='Buy', symbol='AAPL', price=150.0, amount=50)"
+        ],
+        "model_calls": [
+          "place_order(order_type='Buy', symbol='AAPL', price=150, amount=50)"
+        ],
+        "call_match": {
+          "names_exact": true,
+          "names_cover": true,
+          "args_exact": true,
+          "args_cover": true,
+          "missing_calls": [],
+          "extra_calls": []
+        },
+        "ok": true,
+        "state_ok": true,
+        "response_ok": true,
+        "error_type": null
+      }
+    ]
+  },
+  "success_check_detail": null,
+  "turns": [
+    {
+      "turn_index": 0,
+      "user_chars": 83,
+      "prompt_tokens": 5671,
+      "completion_tokens": 21,
+      "tokens_sent_est": 5671,
+      "tokens_reprocessed": 2104,
+      "prefill_ms": 662.79,
+      "decode_ms": 446.946,
+      "tool_ms": 1.1701909999715099,
+      "wall_ms": 1679.3227030000253,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "get_watchlist",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 3567,
+      "previous_prompt_tokens": null,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 3504,
+      "tool_chars_sent": 22,
+      "elapsed_ms": 1679.4354909999925,
+      "tool_calls": [
+        {
+          "name": "get_watchlist",
+          "arguments": {}
+        }
+      ],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 0,
+      "user_chars": 83,
+      "prompt_tokens": 5710,
+      "completion_tokens": 294,
+      "tokens_sent_est": 39,
+      "tokens_reprocessed": 39,
+      "prefill_ms": 75.223,
+      "decode_ms": 6126.277,
+      "tool_ms": 0.7350779999910628,
+      "wall_ms": 6211.766318999991,
+      "n_tool_calls": 3,
+      "call_validity": [
+        {
+          "name": "get_stock_info",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        },
+        {
+          "name": "get_stock_info",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        },
+        {
+          "name": "get_stock_info",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 5671,
+      "previous_prompt_tokens": 5671,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 16014,
+      "tool_chars_sent": 153,
+      "elapsed_ms": 7892.532921999987,
+      "tool_calls": [
+        {
+          "name": "get_stock_info",
+          "arguments": {
+            "symbol": "NVDA"
+          }
+        },
+        {
+          "name": "get_stock_info",
+          "arguments": {
+            "symbol": "OMEG"
+          }
+        },
+        {
+          "name": "get_stock_info",
+          "arguments": {
+            "symbol": "ZETA"
+          }
+        }
+      ],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 0,
+      "user_chars": 83,
+      "prompt_tokens": 6090,
+      "completion_tokens": 229,
+      "tokens_sent_est": 380,
+      "tokens_reprocessed": 87,
+      "prefill_ms": 62.916,
+      "decode_ms": 4796.792,
+      "tool_ms": null,
+      "wall_ms": 4871.844601999954,
+      "n_tool_calls": 0,
+      "call_validity": [],
+      "cache_prompt": true,
+      "tokens_cached": 6003,
+      "previous_prompt_tokens": 5710,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 0,
+      "tool_chars_sent": 0,
+      "elapsed_ms": 12765.249213999994,
+      "tool_calls": [],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 1,
+      "user_chars": 108,
+      "prompt_tokens": 6017,
+      "completion_tokens": 169,
+      "tokens_sent_est": 0,
+      "tokens_reprocessed": 307,
+      "prefill_ms": 115.103,
+      "decode_ms": 3530.061,
+      "tool_ms": 0.2005609999855551,
+      "wall_ms": 3656.567045000031,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "remove_stock_from_watchlist",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 5710,
+      "previous_prompt_tokens": 6090,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 61,
+      "tool_chars_sent": 60,
+      "elapsed_ms": 16421.969484999976,
+      "tool_calls": [
+        {
+          "name": "remove_stock_from_watchlist",
+          "arguments": {
+            "symbol": "ZETA"
+          }
+        }
+      ],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 1,
+      "user_chars": 108,
+      "prompt_tokens": 6211,
+      "completion_tokens": 167,
+      "tokens_sent_est": 194,
+      "tokens_reprocessed": 26,
+      "prefill_ms": 75.905,
+      "decode_ms": 3469.359,
+      "tool_ms": null,
+      "wall_ms": 3557.0352420000404,
+      "n_tool_calls": 0,
+      "call_validity": [],
+      "cache_prompt": true,
+      "tokens_cached": 6185,
+      "previous_prompt_tokens": 6017,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 0,
+      "tool_chars_sent": 0,
+      "elapsed_ms": 19979.34885500001,
+      "tool_calls": [],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 2,
+      "user_chars": 122,
+      "prompt_tokens": 6130,
+      "completion_tokens": 203,
+      "tokens_sent_est": 0,
+      "tokens_reprocessed": 113,
+      "prefill_ms": 68.39,
+      "decode_ms": 4269.013,
+      "tool_ms": 0.37134699999796794,
+      "wall_ms": 4349.328447000005,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "get_stock_info",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 6017,
+      "previous_prompt_tokens": 6211,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 7983,
+      "tool_chars_sent": 53,
+      "elapsed_ms": 24328.835160999974,
+      "tool_calls": [
+        {
+          "name": "get_stock_info",
+          "arguments": {
+            "symbol": "OMEG"
+          }
+        }
+      ],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 2,
+      "user_chars": 122,
+      "prompt_tokens": 6371,
+      "completion_tokens": 229,
+      "tokens_sent_est": 241,
+      "tokens_reprocessed": 39,
+      "prefill_ms": 66.226,
+      "decode_ms": 4773.133,
+      "tool_ms": null,
+      "wall_ms": 4851.969138000015,
+      "n_tool_calls": 0,
+      "call_validity": [],
+      "cache_prompt": true,
+      "tokens_cached": 6332,
+      "previous_prompt_tokens": 6130,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 0,
+      "tool_chars_sent": 0,
+      "elapsed_ms": 29181.342551,
+      "tool_calls": [],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 3,
+      "user_chars": 131,
+      "prompt_tokens": 6298,
+      "completion_tokens": 125,
+      "tokens_sent_est": 0,
+      "tokens_reprocessed": 168,
+      "prefill_ms": 80.093,
+      "decode_ms": 2643.641,
+      "tool_ms": 0.2812089999792988,
+      "wall_ms": 2736.562603999971,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "get_available_stocks",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 6130,
+      "previous_prompt_tokens": 6371,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 7051,
+      "tool_chars_sent": 44,
+      "elapsed_ms": 31918.08303800002,
+      "tool_calls": [
+        {
+          "name": "get_available_stocks",
+          "arguments": {
+            "sector": "Technology"
+          }
+        }
+      ],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 3,
+      "user_chars": 131,
+      "prompt_tokens": 6451,
+      "completion_tokens": 363,
+      "tokens_sent_est": 153,
+      "tokens_reprocessed": 29,
+      "prefill_ms": 76.155,
+      "decode_ms": 7697.095,
+      "tool_ms": null,
+      "wall_ms": 7787.569788999974,
+      "n_tool_calls": 0,
+      "call_validity": [],
+      "cache_prompt": true,
+      "tokens_cached": 6422,
+      "previous_prompt_tokens": 6298,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 0,
+      "tool_chars_sent": 0,
+      "elapsed_ms": 39706.12100300002,
+      "tool_calls": [],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 4,
+      "user_chars": 110,
+      "prompt_tokens": 6452,
+      "completion_tokens": 346,
+      "tokens_sent_est": 1,
+      "tokens_reprocessed": 154,
+      "prefill_ms": 72.958,
+      "decode_ms": 7279.306,
+      "tool_ms": 0.24158499996929095,
+      "wall_ms": 7366.005518000009,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "fund_account",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 6298,
+      "previous_prompt_tokens": 6451,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 65,
+      "tool_chars_sent": 62,
+      "elapsed_ms": 47073.17748999998,
+      "tool_calls": [
+        {
+          "name": "fund_account",
+          "arguments": {
+            "amount": 10000
+          }
+        }
+      ],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 4,
+      "user_chars": 110,
+      "prompt_tokens": 6828,
+      "completion_tokens": 184,
+      "tokens_sent_est": 376,
+      "tokens_reprocessed": 31,
+      "prefill_ms": 84.727,
+      "decode_ms": 3907.515,
+      "tool_ms": null,
+      "wall_ms": 4005.8734259999937,
+      "n_tool_calls": 0,
+      "call_validity": [],
+      "cache_prompt": true,
+      "tokens_cached": 6797,
+      "previous_prompt_tokens": 6452,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 0,
+      "tool_chars_sent": 0,
+      "elapsed_ms": 51079.45268899999,
+      "tool_calls": [],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 5,
+      "user_chars": 139,
+      "prompt_tokens": 6605,
+      "completion_tokens": 371,
+      "tokens_sent_est": 0,
+      "tokens_reprocessed": 153,
+      "prefill_ms": 71.182,
+      "decode_ms": 7892.011,
+      "tool_ms": 0.38470600003392974,
+      "wall_ms": 7976.956204999965,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "place_order",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 6452,
+      "previous_prompt_tokens": 6828,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 91,
+      "tool_chars_sent": 82,
+      "elapsed_ms": 59056.54094800002,
+      "tool_calls": [
+        {
+          "name": "place_order",
+          "arguments": {
+            "order_type": "Buy",
+            "symbol": "AAPL",
+            "price": 150,
+            "amount": 50
+          }
+        }
+      ],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 5,
+      "user_chars": 139,
+      "prompt_tokens": 7020,
+      "completion_tokens": 209,
+      "tokens_sent_est": 415,
+      "tokens_reprocessed": 45,
+      "prefill_ms": 55.334,
+      "decode_ms": 4393.508,
+      "tool_ms": null,
+      "wall_ms": 4464.583188999995,
+      "n_tool_calls": 0,
+      "call_validity": [],
+      "cache_prompt": true,
+      "tokens_cached": 6975,
+      "previous_prompt_tokens": 6605,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 0,
+      "tool_chars_sent": 0,
+      "elapsed_ms": 63521.66083700001,
+      "tool_calls": [],
+      "blocked_calls": [],
+      "nudged": false
+    }
+  ],
+  "n_messages": 29,
+  "first_request_ms": 1679.3227030000253,
+  "session_wall_ms": 63515.38422699997,
+  "prefill_ms_total": 1567.002,
+  "decode_ms_total": 61224.657
+}
