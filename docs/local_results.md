@@ -99,6 +99,7 @@ All three were tuned on the 26 train tasks only. The code was committed (`cb1d22
 | Q4_K_M + imatrix, rules + checker + retry | 85.3% ± 2.1 | 87, 85, 83 | 59.0% | 0.45 | 10.3 |
 | Fine-tuned Q8, rules only | 71.2% ± 11.7 | 76, 58, 80 | 41.0% | – | 8.7 |
 | Fine-tuned Q8, rules + checker + retry | 87.0% ± 2.2 | 86, 85, 90 | 61.5% | 0.27 | 9.9 |
+| Fine-tuned Q4_K_M + imatrix, rules + checker + retry | 88.4% ± 3.2 | 92, 85, 88 | 62.8% | 0.35 | 9.8 |
 
 **Test tasks, one run** (12 tasks, seeds 1–3):
 
@@ -117,6 +118,8 @@ All three were tuned on the 26 train tasks only. The code was committed (`cb1d22
 
 **Discard** fine-tuning for now. Without the checker it scores 7 points above the original with rules, but its seeds range from 58% to 80%. With the checker it scores 4 points below the original. It needs fewer stopped calls (0.27 vs 0.51 per session), so it learned something, but not enough. The fine-tuned model was not run on the test tasks, because it did not win on the practice tasks. It also changes the weights, which the shared-weights rule forbids.
 
+**Fine-tuned Q4 + imatrix + checker** (round 4, `docs/data/checker/r4`, thinking on, same tasks and settings as round 3): 88.4% ± 3.2. That is 3.1 points above Q4 + imatrix + checker without fine-tuning (85.3%) and 1.4 points above fine-tuned Q8 + checker, but still 2.5 points below the original Q8 + checker. The gaps are about the size of the seed spread, so the order is not settled. It writes about 18% more tokens than the untuned Q4 (2,360 vs 2,000 per session), mostly thinking, so it would be slower on the Pi: an estimated 18–22 min per session, from Pi Q4 speeds (about 2.3 tokens/s writing, 32 tokens/s reading) with the prompt cache on. Not run on the test tasks or the Pi. Rerun with `python scripts/run_checker.py --split train --setups ft_q4_checker_nudge --out results/checker_r4`.
+
 Rerun with `python scripts/run_checker.py --split train` (test: `--split test --setups q8_checker_nudge`). Data:
 - `docs/data/checker/<round>/summary_<split>.json`, plus one JSON per session.
 - `docs/data/finetune/`: kept turns in `turns/`, `turns/report.json` (yield per kind), `finetune.json` (loss curves and settings), and the logs.
@@ -130,7 +133,7 @@ Rerun with `python scripts/run_checker.py --split train` (test: `--split test --
 | `qwen3-1.7b-drop2-recovered-q8_0.gguf` | `8b5c748ac795d1e363788237b0fb43bd4f81f6af95e65c301eed749e3698637a` |
 | `qwen3-1.7b-q4_k_m_imatrix_train.gguf` | `22b4c688c5e3616d9a1af58c3e71c91ae3eddbc0b7860caf7fc7d28186df18a6` |
 | `qwen3-1.7b-tools-q8_0.gguf` (fine-tuned, not used) | `87d2cc2c0775963e7a5c4b2c26360930e69ec701eee1877590fae9b98f48e72c` |
-| `qwen3-1.7b-tools-q4_k_m_imatrix.gguf` (fine-tuned, not run) | `5103e40e8663d0ad72dccd0aeb38a06261d5e42211fc6816fc6ee7330a1c2d57` |
+| `qwen3-1.7b-tools-q4_k_m_imatrix.gguf` (fine-tuned, practice tasks only, round 4) | `5103e40e8663d0ad72dccd0aeb38a06261d5e42211fc6816fc6ee7330a1c2d57` |
 
 Data in `docs/data/local_tasks/`: `summary.json` (averages and per-seed values), `summary_32k.json` (the two full-output setups at 32k), `metadata.json` (hardware, versions, model checksums) and `runs/<setup>/seed-N/` (exact settings, and one JSON per session with tokens, times, calls, validity and scores). Times there are laptop GPU times, not Pi times.
 
