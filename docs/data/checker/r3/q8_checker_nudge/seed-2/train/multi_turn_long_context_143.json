@@ -1,0 +1,678 @@
+{
+  "task_id": "multi_turn_long_context_143",
+  "seed": 2,
+  "teacher_forced": false,
+  "context_policy": {
+    "name": "filter",
+    "budget": 4000
+  },
+  "wall_ms": 97779.8183750001,
+  "first_call_ms": 2994.061562999832,
+  "final_prompt_tokens": 8789,
+  "in_target_band": false,
+  "cache_check": {
+    "rendered_pairs": 0,
+    "rewritten_prefixes": 0,
+    "compared": 12,
+    "exact": 3,
+    "covered": 9,
+    "shortfall_tokens": 2089
+  },
+  "success": false,
+  "error": null,
+  "long_context": true,
+  "scores": {
+    "scored": true,
+    "long_context": true,
+    "session_success": false,
+    "first_failed_turn": 1,
+    "turns_ok": 1,
+    "turns_total": 4,
+    "per_turn_accuracy": 0.25,
+    "irrelevance_violations": 0,
+    "call_match_rates": {
+      "names_exact": 0.25,
+      "names_cover": 0.75,
+      "args_exact": 0.0,
+      "args_cover": 0.25
+    },
+    "turns": [
+      {
+        "turn": 0,
+        "ground_truth_calls": [
+          "add_to_watchlist(stock='ZETA')"
+        ],
+        "model_calls": [
+          "get_symbol_by_name(name='Zeta Corp')",
+          "add_to_watchlist(stock='ZETA')"
+        ],
+        "call_match": {
+          "names_exact": false,
+          "names_cover": true,
+          "args_exact": false,
+          "args_cover": true,
+          "missing_calls": [],
+          "extra_calls": [
+            "get_symbol_by_name{'name': 'Zeta Corp'}"
+          ]
+        },
+        "ok": true,
+        "state_ok": true,
+        "response_ok": true,
+        "error_type": null
+      },
+      {
+        "turn": 1,
+        "ground_truth_calls": [
+          "get_order_details(order_id=12446)"
+        ],
+        "model_calls": [
+          "get_order_history()",
+          "get_order_details(order_id=12345)"
+        ],
+        "call_match": {
+          "names_exact": false,
+          "names_cover": true,
+          "args_exact": false,
+          "args_cover": false,
+          "missing_calls": [
+            "get_order_details{'order_id': 12446.0}"
+          ],
+          "extra_calls": [
+            "get_order_history{}",
+            "get_order_details{'order_id': 12345.0}"
+          ]
+        },
+        "missing_results": [
+          "'{\"id\": 12446, \"order_type\": \"Sell\", \"symbol\": \"GOOG\", \"price\": 2840.56, \"amount\": 5, \"status\": \"Pending\", \"metadata\": {\"company_overview\": \"\\\\n    GOOG is one of the most influential companies in its sector. With a global reach, GOOG has been instrumental\\\\n    in shaping its industry. From groundb..."
+        ],
+        "ok": false,
+        "state_ok": true,
+        "response_ok": false,
+        "error_type": "execution_response_mismatch"
+      },
+      {
+        "turn": 2,
+        "ground_truth_calls": [
+          "cancel_order(order_id=12446)"
+        ],
+        "model_calls": [
+          "cancel_order(order_id=12345)"
+        ],
+        "call_match": {
+          "names_exact": true,
+          "names_cover": true,
+          "args_exact": false,
+          "args_cover": false,
+          "missing_calls": [
+            "cancel_order{'order_id': 12446.0}"
+          ],
+          "extra_calls": [
+            "cancel_order{'order_id': 12345.0}"
+          ]
+        },
+        "state_differences": {
+          "orders": {
+            "model": {
+              "12345": {
+                "id": 12345,
+                "order_type": "Buy",
+                "symbol": "AAPL",
+                "price": 210.65,
+                "amount": 10,
+                "status": "Completed"
+              },
+              "12446": {
+                "id": 12446,
+                "order_type": "Sell",
+                "symbol": "GOOG",
+                "price": 2840.56,
+                "amount": 5,
+                "status": "Pending"
+              }
+            },
+            "ground_truth": {
+              "12345": {
+                "id": 12345,
+                "order_type": "Buy",
+                "symbol": "AAPL",
+                "price": 210.65,
+                "amount": 10,
+                "status": "Completed"
+              },
+              "12446": {
+                "id": 12446,
+                "order_type": "Sell",
+                "symbol": "GOOG",
+                "price": 2840.56,
+                "amount": 5,
+                "status": "Cancelled"
+              }
+            }
+          }
+        },
+        "ok": false,
+        "state_ok": false,
+        "response_ok": false,
+        "error_type": "instance_state_mismatch"
+      },
+      {
+        "turn": 3,
+        "ground_truth_calls": [
+          "message_login(user_id='USR001')",
+          "get_account_info()",
+          "send_message(receiver_id='USR003',message='My strategy is shifting due to recent market movements and the cancellation of a specific order. Current balance in my account is $10000.00.')"
+        ],
+        "model_calls": [
+          "get_account_info()",
+          "get_user_id(user='USR001')"
+        ],
+        "call_match": {
+          "names_exact": false,
+          "names_cover": false,
+          "args_exact": false,
+          "args_cover": false,
+          "missing_calls": [
+            "message_login{'user_id': 'USR001'}",
+            "send_message{'message': 'My strategy is shifting due to recent market movements and the cancellation of a specific order. Current balance in my account is $10000.00.', 'receiver_id': 'USR003'}"
+          ],
+          "extra_calls": [
+            "get_user_id{'user': 'USR001'}"
+          ]
+        },
+        "state_differences": {
+          "generated_ids": {
+            "model": [],
+            "ground_truth": [
+              67410
+            ]
+          },
+          "inbox": {
+            "model": [
+              {
+                "USR002": "My name is Alice. I want to connect."
+              },
+              {
+                "USR003": "Could you upload the file?"
+              },
+              {
+                "USR004": "Could you upload the file?"
+              }
+            ],
+            "ground_truth": [
+              {
+                "USR002": "My name is Alice. I want to connect."
+              },
+              {
+                "USR003": "Could you upload the file?"
+              },
+              {
+                "USR004": "Could you upload the file?"
+              },
+              {
+                "USR003": "My strategy is shifting due to recent market movements and the cancellation of a specific order. Current balance in my account is $10000.00."
+              }
+            ]
+          },
+          "message_count": {
+            "model": 3,
+            "ground_truth": 4
+          },
+          "current_user": {
+            "model": null,
+            "ground_truth": "USR001"
+          }
+        },
+        "ok": false,
+        "state_ok": false,
+        "response_ok": false,
+        "error_type": "instance_state_mismatch"
+      }
+    ]
+  },
+  "success_check_detail": null,
+  "turns": [
+    {
+      "turn_index": 0,
+      "user_chars": 145,
+      "prompt_tokens": 6620,
+      "completion_tokens": 27,
+      "tokens_sent_est": 6620,
+      "tokens_reprocessed": 6620,
+      "prefill_ms": 2212.643,
+      "decode_ms": 770.435,
+      "tool_ms": 0.1689489999989746,
+      "wall_ms": 2993.9363270000285,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "add_to_watchlist",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 0,
+      "previous_prompt_tokens": null,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 184,
+      "tool_chars_sent": 183,
+      "elapsed_ms": 2994.061562999832,
+      "tool_calls": [],
+      "blocked_calls": [
+        {
+          "name": "add_to_watchlist",
+          "arguments": {
+            "stock": "ZETA"
+          },
+          "reason": "'ZETA' is not a ticker symbol seen in this conversation. Call get_symbol_by_name with the company name exactly as the user wrote it, then repeat this call with the symbol."
+        }
+      ],
+      "nudged": false
+    },
+    {
+      "turn_index": 0,
+      "user_chars": 145,
+      "prompt_tokens": 6696,
+      "completion_tokens": 203,
+      "tokens_sent_est": 76,
+      "tokens_reprocessed": 76,
+      "prefill_ms": 112.408,
+      "decode_ms": 4812.516,
+      "tool_ms": 1.3802230000692362,
+      "wall_ms": 4936.62864099997,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "get_symbol_by_name",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 6620,
+      "previous_prompt_tokens": 6620,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 18,
+      "tool_chars_sent": 17,
+      "elapsed_ms": 7931.042334999802,
+      "tool_calls": [
+        {
+          "name": "get_symbol_by_name",
+          "arguments": {
+            "name": "Zeta Corp"
+          }
+        }
+      ],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 0,
+      "user_chars": 145,
+      "prompt_tokens": 6917,
+      "completion_tokens": 102,
+      "tokens_sent_est": 221,
+      "tokens_reprocessed": 19,
+      "prefill_ms": 101.158,
+      "decode_ms": 2085.591,
+      "tool_ms": 0.15116599979592138,
+      "wall_ms": 2198.3133570001883,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "add_to_watchlist",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 6898,
+      "previous_prompt_tokens": 6696,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 31,
+      "tool_chars_sent": 29,
+      "elapsed_ms": 10130.872756999906,
+      "tool_calls": [
+        {
+          "name": "add_to_watchlist",
+          "arguments": {
+            "stock": "ZETA"
+          }
+        }
+      ],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 0,
+      "user_chars": 145,
+      "prompt_tokens": 7041,
+      "completion_tokens": 177,
+      "tokens_sent_est": 124,
+      "tokens_reprocessed": 23,
+      "prefill_ms": 47.132,
+      "decode_ms": 3710.501,
+      "tool_ms": null,
+      "wall_ms": 3770.0151379999625,
+      "n_tool_calls": 0,
+      "call_validity": [],
+      "cache_prompt": true,
+      "tokens_cached": 7018,
+      "previous_prompt_tokens": 6917,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 0,
+      "tool_chars_sent": 0,
+      "elapsed_ms": 13901.212339999802,
+      "tool_calls": [],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 1,
+      "user_chars": 153,
+      "prompt_tokens": 6880,
+      "completion_tokens": 225,
+      "tokens_sent_est": 0,
+      "tokens_reprocessed": 184,
+      "prefill_ms": 103.235,
+      "decode_ms": 4788.663,
+      "tool_ms": null,
+      "wall_ms": 4904.294992999894,
+      "n_tool_calls": 0,
+      "call_validity": [],
+      "cache_prompt": true,
+      "tokens_cached": 6696,
+      "previous_prompt_tokens": 7041,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 0,
+      "tool_chars_sent": 0,
+      "elapsed_ms": 18805.830876000073,
+      "tool_calls": [],
+      "blocked_calls": [],
+      "nudged": true
+    },
+    {
+      "turn_index": 1,
+      "user_chars": 153,
+      "prompt_tokens": 6949,
+      "completion_tokens": 1277,
+      "tokens_sent_est": 69,
+      "tokens_reprocessed": 69,
+      "prefill_ms": 65.192,
+      "decode_ms": 27734.069,
+      "tool_ms": 0.16231499967034324,
+      "wall_ms": 27811.673549999796,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "get_order_history",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 6880,
+      "previous_prompt_tokens": 6880,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 27,
+      "tool_chars_sent": 25,
+      "elapsed_ms": 46617.63097599987,
+      "tool_calls": [
+        {
+          "name": "get_order_history",
+          "arguments": {}
+        }
+      ],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 1,
+      "user_chars": 153,
+      "prompt_tokens": 8253,
+      "completion_tokens": 226,
+      "tokens_sent_est": 1304,
+      "tokens_reprocessed": 28,
+      "prefill_ms": 109.083,
+      "decode_ms": 4979.523,
+      "tool_ms": 0.3028350001841318,
+      "wall_ms": 5102.133511999909,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "get_order_details",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 8225,
+      "previous_prompt_tokens": 6949,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 7351,
+      "tool_chars_sent": 95,
+      "elapsed_ms": 51720.034127999956,
+      "tool_calls": [
+        {
+          "name": "get_order_details",
+          "arguments": {
+            "order_id": 12345
+          }
+        }
+      ],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 1,
+      "user_chars": 153,
+      "prompt_tokens": 8528,
+      "completion_tokens": 210,
+      "tokens_sent_est": 275,
+      "tokens_reprocessed": 50,
+      "prefill_ms": 81.629,
+      "decode_ms": 4722.298,
+      "tool_ms": null,
+      "wall_ms": 4819.358520999685,
+      "n_tool_calls": 0,
+      "call_validity": [],
+      "cache_prompt": true,
+      "tokens_cached": 8478,
+      "previous_prompt_tokens": 8253,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 0,
+      "tool_chars_sent": 0,
+      "elapsed_ms": 56544.473524999834,
+      "tool_calls": [],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 2,
+      "user_chars": 183,
+      "prompt_tokens": 7192,
+      "completion_tokens": 133,
+      "tokens_sent_est": 0,
+      "tokens_reprocessed": 243,
+      "prefill_ms": 111.68,
+      "decode_ms": 2893.121,
+      "tool_ms": 0.1616940003259515,
+      "wall_ms": 3018.2453080001324,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "cancel_order",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 6949,
+      "previous_prompt_tokens": 8528,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 66,
+      "tool_chars_sent": 65,
+      "elapsed_ms": 59562.87463799981,
+      "tool_calls": [
+        {
+          "name": "cancel_order",
+          "arguments": {
+            "order_id": 12345
+          }
+        }
+      ],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 2,
+      "user_chars": 183,
+      "prompt_tokens": 7357,
+      "completion_tokens": 168,
+      "tokens_sent_est": 165,
+      "tokens_reprocessed": 33,
+      "prefill_ms": 94.202,
+      "decode_ms": 3655.45,
+      "tool_ms": null,
+      "wall_ms": 3764.387467999768,
+      "n_tool_calls": 0,
+      "call_validity": [],
+      "cache_prompt": true,
+      "tokens_cached": 7324,
+      "previous_prompt_tokens": 7192,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 0,
+      "tool_chars_sent": 0,
+      "elapsed_ms": 63327.56539000002,
+      "tool_calls": [],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 3,
+      "user_chars": 504,
+      "prompt_tokens": 7415,
+      "completion_tokens": 21,
+      "tokens_sent_est": 58,
+      "tokens_reprocessed": 223,
+      "prefill_ms": 113.299,
+      "decode_ms": 455.621,
+      "tool_ms": 0.19574799989641178,
+      "wall_ms": 583.9909999999691,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "get_account_info",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 7192,
+      "previous_prompt_tokens": 7357,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 75,
+      "tool_chars_sent": 70,
+      "elapsed_ms": 63911.723746,
+      "tool_calls": [
+        {
+          "name": "get_account_info",
+          "arguments": {}
+        }
+      ],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 3,
+      "user_chars": 504,
+      "prompt_tokens": 7484,
+      "completion_tokens": 1276,
+      "tokens_sent_est": 69,
+      "tokens_reprocessed": 69,
+      "prefill_ms": 65.363,
+      "decode_ms": 27596.425,
+      "tool_ms": 0.2899969999816676,
+      "wall_ms": 27677.830382999673,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "get_user_id",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 7415,
+      "previous_prompt_tokens": 7415,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 54,
+      "tool_chars_sent": 53,
+      "elapsed_ms": 91589.90063100008,
+      "tool_calls": [
+        {
+          "name": "get_user_id",
+          "arguments": {
+            "user": "USR001"
+          }
+        }
+      ],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 3,
+      "user_chars": 504,
+      "prompt_tokens": 8789,
+      "completion_tokens": 268,
+      "tokens_sent_est": 1305,
+      "tokens_reprocessed": 30,
+      "prefill_ms": 81.142,
+      "decode_ms": 6091.265,
+      "tool_ms": null,
+      "wall_ms": 6189.4415100000515,
+      "n_tool_calls": 0,
+      "call_validity": [],
+      "cache_prompt": true,
+      "tokens_cached": 8759,
+      "previous_prompt_tokens": 7484,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 0,
+      "tool_chars_sent": 0,
+      "elapsed_ms": 97779.76401099977,
+      "tool_calls": [],
+      "blocked_calls": [],
+      "nudged": false
+    }
+  ],
+  "n_messages": 27,
+  "first_request_ms": 2993.9363270000285,
+  "session_wall_ms": 97770.24970799903,
+  "prefill_ms_total": 3298.166,
+  "decode_ms_total": 94295.478
+}

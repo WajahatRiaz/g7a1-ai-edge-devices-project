@@ -1,0 +1,139 @@
+{
+  "task_id": "long_extra_01_early_price",
+  "seed": 1,
+  "teacher_forced": false,
+  "context_policy": {
+    "name": "full",
+    "budget": 12000
+  },
+  "wall_ms": 12280.229750000217,
+  "first_call_ms": 2410.4453730001296,
+  "final_prompt_tokens": 13560,
+  "in_target_band": null,
+  "cache_check": {
+    "rendered_pairs": 0,
+    "rewritten_prefixes": 0,
+    "compared": 2,
+    "exact": 0,
+    "covered": 1,
+    "shortfall_tokens": 8067
+  },
+  "success": false,
+  "error": "400 Client Error: Bad Request for url: http://127.0.0.1:8091/v1/chat/completions | server: {\"error\":{\"code\":400,\"message\":\"request (22524 tokens) exceeds the available context size (16384 tokens), try increasing it\",\"type\":\"exceed_context_size_error\",\"n_prompt_tokens\":22524,\"n_ctx\":16384}}",
+  "long_context": true,
+  "scores": null,
+  "success_check_detail": null,
+  "turns": [
+    {
+      "turn_index": 0,
+      "user_chars": 98,
+      "prompt_tokens": 5524,
+      "completion_tokens": 111,
+      "tokens_sent_est": 5524,
+      "tokens_reprocessed": 26,
+      "prefill_ms": 30.42,
+      "decode_ms": 1589.834,
+      "tool_ms": 0.9491749999597232,
+      "wall_ms": 2410.35510100005,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "get_stock_info",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 5498,
+      "previous_prompt_tokens": null,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 7983,
+      "tool_chars_sent": 7983,
+      "elapsed_ms": 2410.4453730001296,
+      "tool_calls": [
+        {
+          "name": "get_stock_info",
+          "arguments": {
+            "symbol": "NVDA"
+          }
+        }
+      ]
+    },
+    {
+      "turn_index": 0,
+      "user_chars": 98,
+      "prompt_tokens": 13591,
+      "completion_tokens": 220,
+      "tokens_sent_est": 8067,
+      "tokens_reprocessed": 7957,
+      "prefill_ms": 2144.95,
+      "decode_ms": 4088.787,
+      "tool_ms": null,
+      "wall_ms": 6243.786121999847,
+      "n_tool_calls": 0,
+      "call_validity": [],
+      "cache_prompt": true,
+      "tokens_cached": 5634,
+      "previous_prompt_tokens": 5524,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 0,
+      "tool_chars_sent": 0,
+      "elapsed_ms": 8655.351549000216,
+      "tool_calls": []
+    },
+    {
+      "turn_index": 1,
+      "user_chars": 84,
+      "prompt_tokens": 13560,
+      "completion_tokens": 43,
+      "tokens_sent_est": 0,
+      "tokens_reprocessed": 8036,
+      "prefill_ms": 2134.958,
+      "decode_ms": 767.002,
+      "tool_ms": 0.2692650000426511,
+      "wall_ms": 3608.1285350001053,
+      "n_tool_calls": 2,
+      "call_validity": [
+        {
+          "name": "get_available_stocks",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        },
+        {
+          "name": "get_transaction_history",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 5524,
+      "previous_prompt_tokens": 13591,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 15482,
+      "tool_chars_sent": 15482,
+      "elapsed_ms": 12263.808275000201,
+      "tool_calls": [
+        {
+          "name": "get_available_stocks",
+          "arguments": {
+            "sector": "Technology"
+          }
+        },
+        {
+          "name": "get_transaction_history",
+          "arguments": {}
+        }
+      ]
+    }
+  ],
+  "n_messages": 9
+}

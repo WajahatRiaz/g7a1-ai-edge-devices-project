@@ -1,0 +1,671 @@
+{
+  "task_id": "multi_turn_long_context_141",
+  "seed": 2,
+  "teacher_forced": false,
+  "context_policy": {
+    "name": "filter",
+    "budget": 4000
+  },
+  "wall_ms": 61825.24307300082,
+  "first_call_ms": 3778.4569560008094,
+  "final_prompt_tokens": 8157,
+  "in_target_band": false,
+  "cache_check": {
+    "rendered_pairs": 0,
+    "rewritten_prefixes": 0,
+    "compared": 10,
+    "exact": 0,
+    "covered": 6,
+    "shortfall_tokens": 1186
+  },
+  "success": false,
+  "error": null,
+  "long_context": true,
+  "scores": {
+    "scored": true,
+    "long_context": true,
+    "session_success": false,
+    "first_failed_turn": 2,
+    "turns_ok": 2,
+    "turns_total": 5,
+    "per_turn_accuracy": 0.4,
+    "irrelevance_violations": 0,
+    "call_match_rates": {
+      "names_exact": 0.8,
+      "names_cover": 1.0,
+      "args_exact": 0.6,
+      "args_cover": 0.8
+    },
+    "turns": [
+      {
+        "turn": 0,
+        "ground_truth_calls": [
+          "remove_stock_from_watchlist(symbol='TSLA')"
+        ],
+        "model_calls": [
+          "remove_stock_from_watchlist(symbol='TSLA')"
+        ],
+        "call_match": {
+          "names_exact": true,
+          "names_cover": true,
+          "args_exact": true,
+          "args_cover": true,
+          "missing_calls": [],
+          "extra_calls": []
+        },
+        "ok": true,
+        "state_ok": true,
+        "response_ok": true,
+        "error_type": null
+      },
+      {
+        "turn": 1,
+        "ground_truth_calls": [
+          "get_watchlist()"
+        ],
+        "model_calls": [
+          "get_watchlist()"
+        ],
+        "call_match": {
+          "names_exact": true,
+          "names_cover": true,
+          "args_exact": true,
+          "args_cover": true,
+          "missing_calls": [],
+          "extra_calls": []
+        },
+        "ok": true,
+        "state_ok": true,
+        "response_ok": true,
+        "error_type": null
+      },
+      {
+        "turn": 2,
+        "ground_truth_calls": [
+          "get_stock_info(symbol='GOOG')",
+          "place_order(order_type='Buy',symbol='GOOG',price=2840.34,amount=100)"
+        ],
+        "model_calls": [
+          "get_stock_info(symbol='GOOG')",
+          "place_order(order_type='Buy', symbol='GOOG', price=1650.25, amount=100)"
+        ],
+        "call_match": {
+          "names_exact": true,
+          "names_cover": true,
+          "args_exact": false,
+          "args_cover": false,
+          "missing_calls": [
+            "place_order{'amount': 100.0, 'order_type': 'Buy', 'price': 2840.34, 'symbol': 'GOOG'}"
+          ],
+          "extra_calls": [
+            "place_order{'amount': 100.0, 'order_type': 'Buy', 'price': 1650.25, 'symbol': 'GOOG'}"
+          ]
+        },
+        "state_differences": {
+          "orders": {
+            "model": {
+              "12345": {
+                "symbol": "AAPL",
+                "price": 210.65,
+                "num_shares": 10,
+                "status": "Completed"
+              },
+              "order_type": "Buy",
+              "12446": {
+                "id": 12446,
+                "order_type": "Buy",
+                "symbol": "GOOG",
+                "price": 1650.25,
+                "amount": 100,
+                "status": "Open"
+              }
+            },
+            "ground_truth": {
+              "12345": {
+                "symbol": "AAPL",
+                "price": 210.65,
+                "num_shares": 10,
+                "status": "Completed"
+              },
+              "order_type": "Buy",
+              "12446": {
+                "id": 12446,
+                "order_type": "Buy",
+                "symbol": "GOOG",
+                "price": 2840.34,
+                "amount": 100,
+                "status": "Open"
+              }
+            }
+          }
+        },
+        "ok": false,
+        "state_ok": false,
+        "response_ok": false,
+        "error_type": "instance_state_mismatch"
+      },
+      {
+        "turn": 3,
+        "ground_truth_calls": [
+          "get_order_details(order_id=12446)"
+        ],
+        "model_calls": [
+          "get_order_details(order_id=12446)"
+        ],
+        "call_match": {
+          "names_exact": true,
+          "names_cover": true,
+          "args_exact": true,
+          "args_cover": true,
+          "missing_calls": [],
+          "extra_calls": []
+        },
+        "state_differences": {
+          "orders": {
+            "model": {
+              "12345": {
+                "symbol": "AAPL",
+                "price": 210.65,
+                "num_shares": 10,
+                "status": "Completed"
+              },
+              "order_type": "Buy",
+              "12446": {
+                "id": 12446,
+                "order_type": "Buy",
+                "symbol": "GOOG",
+                "price": 1650.25,
+                "amount": 100,
+                "status": "Open"
+              }
+            },
+            "ground_truth": {
+              "12345": {
+                "symbol": "AAPL",
+                "price": 210.65,
+                "num_shares": 10,
+                "status": "Completed"
+              },
+              "order_type": "Buy",
+              "12446": {
+                "id": 12446,
+                "order_type": "Buy",
+                "symbol": "GOOG",
+                "price": 2840.34,
+                "amount": 100,
+                "status": "Open"
+              }
+            }
+          }
+        },
+        "ok": false,
+        "state_ok": false,
+        "response_ok": false,
+        "error_type": "instance_state_mismatch"
+      },
+      {
+        "turn": 4,
+        "ground_truth_calls": [
+          "send_message(receiver_id='USR005',message='100 shares of GOOG purchased, thoughts?')"
+        ],
+        "model_calls": [
+          "get_user_id(user='Michael')",
+          "send_message(receiver_id='MI123456789', message='100 shares of GOOG purchased, thoughts?')",
+          "send_message(receiver_id='USR005', message='100 shares of GOOG purchased, thoughts?')"
+        ],
+        "call_match": {
+          "names_exact": false,
+          "names_cover": true,
+          "args_exact": false,
+          "args_cover": true,
+          "missing_calls": [],
+          "extra_calls": [
+            "get_user_id{'user': 'Michael'}",
+            "send_message{'message': '100 shares of GOOG purchased, thoughts?', 'receiver_id': 'MI123456789'}"
+          ]
+        },
+        "state_differences": {
+          "orders": {
+            "model": {
+              "12345": {
+                "symbol": "AAPL",
+                "price": 210.65,
+                "num_shares": 10,
+                "status": "Completed"
+              },
+              "order_type": "Buy",
+              "12446": {
+                "id": 12446,
+                "order_type": "Buy",
+                "symbol": "GOOG",
+                "price": 1650.25,
+                "amount": 100,
+                "status": "Open"
+              }
+            },
+            "ground_truth": {
+              "12345": {
+                "symbol": "AAPL",
+                "price": 210.65,
+                "num_shares": 10,
+                "status": "Completed"
+              },
+              "order_type": "Buy",
+              "12446": {
+                "id": 12446,
+                "order_type": "Buy",
+                "symbol": "GOOG",
+                "price": 2840.34,
+                "amount": 100,
+                "status": "Open"
+              }
+            }
+          }
+        },
+        "ok": false,
+        "state_ok": false,
+        "response_ok": true,
+        "error_type": "instance_state_mismatch"
+      }
+    ]
+  },
+  "success_check_detail": null,
+  "turns": [
+    {
+      "turn_index": 0,
+      "user_chars": 158,
+      "prompt_tokens": 6625,
+      "completion_tokens": 139,
+      "tokens_sent_est": 6625,
+      "tokens_reprocessed": 2999,
+      "prefill_ms": 852.961,
+      "decode_ms": 2915.041,
+      "tool_ms": 0.26975200125889387,
+      "wall_ms": 3778.368777000651,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "remove_stock_from_watchlist",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 3626,
+      "previous_prompt_tokens": null,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 61,
+      "tool_chars_sent": 60,
+      "elapsed_ms": 3778.4569560008094,
+      "tool_calls": [
+        {
+          "name": "remove_stock_from_watchlist",
+          "arguments": {
+            "symbol": "TSLA"
+          }
+        }
+      ],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 0,
+      "user_chars": 158,
+      "prompt_tokens": 6790,
+      "completion_tokens": 124,
+      "tokens_sent_est": 165,
+      "tokens_reprocessed": 27,
+      "prefill_ms": 46.944,
+      "decode_ms": 2659.429,
+      "tool_ms": null,
+      "wall_ms": 2717.0147289998567,
+      "n_tool_calls": 0,
+      "call_validity": [],
+      "cache_prompt": true,
+      "tokens_cached": 6763,
+      "previous_prompt_tokens": 6625,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 0,
+      "tool_chars_sent": 0,
+      "elapsed_ms": 6495.895953999934,
+      "tool_calls": [],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 1,
+      "user_chars": 127,
+      "prompt_tokens": 6742,
+      "completion_tokens": 142,
+      "tokens_sent_est": 0,
+      "tokens_reprocessed": 117,
+      "prefill_ms": 76.048,
+      "decode_ms": 3023.014,
+      "tool_ms": 0.5533149997063447,
+      "wall_ms": 3110.08167700129,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "get_watchlist",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 6625,
+      "previous_prompt_tokens": 6790,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 3496,
+      "tool_chars_sent": 15,
+      "elapsed_ms": 9606.16219000076,
+      "tool_calls": [
+        {
+          "name": "get_watchlist",
+          "arguments": {}
+        }
+      ],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 1,
+      "user_chars": 127,
+      "prompt_tokens": 6903,
+      "completion_tokens": 128,
+      "tokens_sent_est": 161,
+      "tokens_reprocessed": 20,
+      "prefill_ms": 56.273,
+      "decode_ms": 2751.978,
+      "tool_ms": null,
+      "wall_ms": 2820.2559879991895,
+      "n_tool_calls": 0,
+      "call_validity": [],
+      "cache_prompt": true,
+      "tokens_cached": 6883,
+      "previous_prompt_tokens": 6742,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 0,
+      "tool_chars_sent": 0,
+      "elapsed_ms": 12427.158077000058,
+      "tool_calls": [],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 2,
+      "user_chars": 198,
+      "prompt_tokens": 6870,
+      "completion_tokens": 409,
+      "tokens_sent_est": 0,
+      "tokens_reprocessed": 128,
+      "prefill_ms": 74.252,
+      "decode_ms": 8780.57,
+      "tool_ms": 0.48966800022753887,
+      "wall_ms": 8866.659782999704,
+      "n_tool_calls": 2,
+      "call_validity": [
+        {
+          "name": "get_stock_info",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        },
+        {
+          "name": "place_order",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 6742,
+      "previous_prompt_tokens": 6903,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 8078,
+      "tool_chars_sent": 139,
+      "elapsed_ms": 21294.062308999855,
+      "tool_calls": [
+        {
+          "name": "get_stock_info",
+          "arguments": {
+            "symbol": "GOOG"
+          }
+        },
+        {
+          "name": "place_order",
+          "arguments": {
+            "order_type": "Buy",
+            "symbol": "GOOG",
+            "price": 1650.25,
+            "amount": 100
+          }
+        }
+      ],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 2,
+      "user_chars": 198,
+      "prompt_tokens": 7357,
+      "completion_tokens": 221,
+      "tokens_sent_est": 487,
+      "tokens_reprocessed": 79,
+      "prefill_ms": 66.713,
+      "decode_ms": 4782.077,
+      "tool_ms": null,
+      "wall_ms": 4862.664526999652,
+      "n_tool_calls": 0,
+      "call_validity": [],
+      "cache_prompt": true,
+      "tokens_cached": 7278,
+      "previous_prompt_tokens": 6870,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 0,
+      "tool_chars_sent": 0,
+      "elapsed_ms": 26157.370573000662,
+      "tool_calls": [],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 3,
+      "user_chars": 187,
+      "prompt_tokens": 7132,
+      "completion_tokens": 322,
+      "tokens_sent_est": 0,
+      "tokens_reprocessed": 262,
+      "prefill_ms": 111.31,
+      "decode_ms": 6977.087,
+      "tool_ms": 0.3061560000787722,
+      "wall_ms": 7101.287506000517,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "get_order_details",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 6870,
+      "previous_prompt_tokens": 7357,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 7348,
+      "tool_chars_sent": 92,
+      "elapsed_ms": 33258.859256000505,
+      "tool_calls": [
+        {
+          "name": "get_order_details",
+          "arguments": {
+            "order_id": 12446
+          }
+        }
+      ],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 3,
+      "user_chars": 187,
+      "prompt_tokens": 7505,
+      "completion_tokens": 244,
+      "tokens_sent_est": 373,
+      "tokens_reprocessed": 52,
+      "prefill_ms": 57.492,
+      "decode_ms": 5315.174,
+      "tool_ms": null,
+      "wall_ms": 5386.366016000466,
+      "n_tool_calls": 0,
+      "call_validity": [],
+      "cache_prompt": true,
+      "tokens_cached": 7453,
+      "previous_prompt_tokens": 7132,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 0,
+      "tool_chars_sent": 0,
+      "elapsed_ms": 38645.75790000163,
+      "tool_calls": [],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 4,
+      "user_chars": 251,
+      "prompt_tokens": 7372,
+      "completion_tokens": 358,
+      "tokens_sent_est": 0,
+      "tokens_reprocessed": 240,
+      "prefill_ms": 111.835,
+      "decode_ms": 7798.532,
+      "tool_ms": 0.21919000027992297,
+      "wall_ms": 7923.973094999383,
+      "n_tool_calls": 2,
+      "call_validity": [
+        {
+          "name": "get_user_id",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        },
+        {
+          "name": "send_message",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 7132,
+      "previous_prompt_tokens": 7505,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 70,
+      "tool_chars_sent": 68,
+      "elapsed_ms": 46569.900697000776,
+      "tool_calls": [
+        {
+          "name": "get_user_id",
+          "arguments": {
+            "user": "Michael"
+          }
+        },
+        {
+          "name": "send_message",
+          "arguments": {
+            "receiver_id": "MI123456789",
+            "message": "100 shares of GOOG purchased, thoughts?"
+          }
+        }
+      ],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 4,
+      "user_chars": 251,
+      "prompt_tokens": 7776,
+      "completion_tokens": 337,
+      "tokens_sent_est": 404,
+      "tokens_reprocessed": 47,
+      "prefill_ms": 56.478,
+      "decode_ms": 7395.753,
+      "tool_ms": 0.2344169988646172,
+      "wall_ms": 7466.661292000936,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "send_message",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 7729,
+      "previous_prompt_tokens": 7372,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 107,
+      "tool_chars_sent": 101,
+      "elapsed_ms": 54036.97595599988,
+      "tool_calls": [
+        {
+          "name": "send_message",
+          "arguments": {
+            "receiver_id": "USR005",
+            "message": "100 shares of GOOG purchased, thoughts?"
+          }
+        }
+      ],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 4,
+      "user_chars": 251,
+      "prompt_tokens": 8157,
+      "completion_tokens": 346,
+      "tokens_sent_est": 381,
+      "tokens_reprocessed": 45,
+      "prefill_ms": 63.629,
+      "decode_ms": 7708.31,
+      "tool_ms": null,
+      "wall_ms": 7787.819678998858,
+      "n_tool_calls": 0,
+      "call_validity": [],
+      "cache_prompt": true,
+      "tokens_cached": 8112,
+      "previous_prompt_tokens": 7776,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 0,
+      "tool_chars_sent": 0,
+      "elapsed_ms": 61825.17271600045,
+      "tool_calls": [],
+      "blocked_calls": [],
+      "nudged": false
+    }
+  ],
+  "n_messages": 25,
+  "first_request_ms": 3778.368777000651,
+  "session_wall_ms": 61821.1530690005,
+  "prefill_ms_total": 1573.935,
+  "decode_ms_total": 60106.965000000004
+}

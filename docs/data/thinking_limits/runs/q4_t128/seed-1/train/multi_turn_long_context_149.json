@@ -1,0 +1,648 @@
+{
+  "task_id": "multi_turn_long_context_149",
+  "seed": 1,
+  "teacher_forced": false,
+  "context_policy": {
+    "name": "filter",
+    "budget": 4000
+  },
+  "wall_ms": 41970.574276000036,
+  "first_call_ms": 4145.481363000044,
+  "final_prompt_tokens": 7635,
+  "in_target_band": false,
+  "cache_check": {
+    "rendered_pairs": 0,
+    "rewritten_prefixes": 0,
+    "compared": 14,
+    "exact": 1,
+    "covered": 10,
+    "shortfall_tokens": 1240
+  },
+  "success": true,
+  "error": null,
+  "long_context": true,
+  "scores": {
+    "scored": true,
+    "long_context": true,
+    "session_success": true,
+    "first_failed_turn": null,
+    "turns_ok": 5,
+    "turns_total": 5,
+    "per_turn_accuracy": 1.0,
+    "irrelevance_violations": 0,
+    "call_match_rates": {
+      "names_exact": 0.6,
+      "names_cover": 1.0,
+      "args_exact": 0.6,
+      "args_cover": 1.0
+    },
+    "turns": [
+      {
+        "turn": 0,
+        "ground_truth_calls": [
+          "remove_stock_from_watchlist(symbol='ZETA')"
+        ],
+        "model_calls": [
+          "get_symbol_by_name(name='Zeta Corp')",
+          "get_stock_info(symbol='ZETA')",
+          "get_watchlist()",
+          "remove_stock_from_watchlist(symbol='ZETA')"
+        ],
+        "call_match": {
+          "names_exact": false,
+          "names_cover": true,
+          "args_exact": false,
+          "args_cover": true,
+          "missing_calls": [],
+          "extra_calls": [
+            "get_symbol_by_name{'name': 'Zeta Corp'}",
+            "get_stock_info{'symbol': 'ZETA'}",
+            "get_watchlist{}"
+          ]
+        },
+        "ok": true,
+        "state_ok": true,
+        "response_ok": true,
+        "error_type": null
+      },
+      {
+        "turn": 1,
+        "ground_truth_calls": [
+          "get_watchlist()"
+        ],
+        "model_calls": [
+          "get_watchlist()"
+        ],
+        "call_match": {
+          "names_exact": true,
+          "names_cover": true,
+          "args_exact": true,
+          "args_cover": true,
+          "missing_calls": [],
+          "extra_calls": []
+        },
+        "ok": true,
+        "state_ok": true,
+        "response_ok": true,
+        "error_type": null
+      },
+      {
+        "turn": 2,
+        "ground_truth_calls": [
+          "send_message(receiver_id='USR003', message='I\\'ve decided to drop those dipping stocks from my line-up.')"
+        ],
+        "model_calls": [
+          "send_message(receiver_id='USR003', message=\"I've decided to drop those dipping stocks from my line-up.\")"
+        ],
+        "call_match": {
+          "names_exact": true,
+          "names_cover": true,
+          "args_exact": true,
+          "args_cover": true,
+          "missing_calls": [],
+          "extra_calls": []
+        },
+        "ok": true,
+        "state_ok": true,
+        "response_ok": true,
+        "error_type": null
+      },
+      {
+        "turn": 3,
+        "ground_truth_calls": [
+          "view_messages_sent()"
+        ],
+        "model_calls": [
+          "view_messages_sent()"
+        ],
+        "call_match": {
+          "names_exact": true,
+          "names_cover": true,
+          "args_exact": true,
+          "args_cover": true,
+          "missing_calls": [],
+          "extra_calls": []
+        },
+        "ok": true,
+        "state_ok": true,
+        "response_ok": true,
+        "error_type": null
+      },
+      {
+        "turn": 4,
+        "ground_truth_calls": [
+          "delete_message(receiver_id='USR003')"
+        ],
+        "model_calls": [
+          "delete_message(receiver_id='USR003')",
+          "delete_message(receiver_id='USR003')",
+          "get_user_id(user='USR003')"
+        ],
+        "call_match": {
+          "names_exact": false,
+          "names_cover": true,
+          "args_exact": false,
+          "args_cover": true,
+          "missing_calls": [],
+          "extra_calls": [
+            "delete_message{'receiver_id': 'USR003'}",
+            "get_user_id{'user': 'USR003'}"
+          ]
+        },
+        "ok": true,
+        "state_ok": true,
+        "response_ok": true,
+        "error_type": null
+      }
+    ]
+  },
+  "success_check_detail": null,
+  "turns": [
+    {
+      "turn_index": 0,
+      "user_chars": 203,
+      "prompt_tokens": 6422,
+      "completion_tokens": 166,
+      "tokens_sent_est": 6422,
+      "tokens_reprocessed": 3009,
+      "prefill_ms": 1029.738,
+      "decode_ms": 3103.771,
+      "tool_ms": 0.25170999998636034,
+      "wall_ms": 4145.391603000007,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "get_symbol_by_name",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 3413,
+      "previous_prompt_tokens": null,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 18,
+      "tool_chars_sent": 17,
+      "elapsed_ms": 4145.481363000044,
+      "tool_calls": [
+        {
+          "name": "get_symbol_by_name",
+          "arguments": {
+            "name": "Zeta Corp"
+          }
+        }
+      ]
+    },
+    {
+      "turn_index": 0,
+      "user_chars": 203,
+      "prompt_tokens": 6606,
+      "completion_tokens": 164,
+      "tokens_sent_est": 184,
+      "tokens_reprocessed": 19,
+      "prefill_ms": 80.763,
+      "decode_ms": 3113.99,
+      "tool_ms": 0.3117329999895446,
+      "wall_ms": 3207.1482719999835,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "get_stock_info",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 6587,
+      "previous_prompt_tokens": 6422,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 7980,
+      "tool_chars_sent": 50,
+      "elapsed_ms": 7353.045740000027,
+      "tool_calls": [
+        {
+          "name": "get_stock_info",
+          "arguments": {
+            "symbol": "ZETA"
+          }
+        }
+      ]
+    },
+    {
+      "turn_index": 0,
+      "user_chars": 203,
+      "prompt_tokens": 6804,
+      "completion_tokens": 159,
+      "tokens_sent_est": 198,
+      "tokens_reprocessed": 35,
+      "prefill_ms": 66.495,
+      "decode_ms": 2962.74,
+      "tool_ms": 0.8892210000226441,
+      "wall_ms": 3042.814213999975,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "get_watchlist",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 6769,
+      "previous_prompt_tokens": 6606,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 3496,
+      "tool_chars_sent": 15,
+      "elapsed_ms": 10396.338766000043,
+      "tool_calls": [
+        {
+          "name": "get_watchlist",
+          "arguments": {}
+        }
+      ]
+    },
+    {
+      "turn_index": 0,
+      "user_chars": 203,
+      "prompt_tokens": 6982,
+      "completion_tokens": 95,
+      "tokens_sent_est": 178,
+      "tokens_reprocessed": 20,
+      "prefill_ms": 76.359,
+      "decode_ms": 1804.762,
+      "tool_ms": 0.22793099998352773,
+      "wall_ms": 1894.587792999971,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "remove_stock_from_watchlist",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 6962,
+      "previous_prompt_tokens": 6804,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 61,
+      "tool_chars_sent": 60,
+      "elapsed_ms": 12292.00910000003,
+      "tool_calls": [
+        {
+          "name": "remove_stock_from_watchlist",
+          "arguments": {
+            "symbol": "ZETA"
+          }
+        }
+      ]
+    },
+    {
+      "turn_index": 0,
+      "user_chars": 203,
+      "prompt_tokens": 7102,
+      "completion_tokens": 179,
+      "tokens_sent_est": 120,
+      "tokens_reprocessed": 26,
+      "prefill_ms": 68.456,
+      "decode_ms": 3357.816,
+      "tool_ms": null,
+      "wall_ms": 3440.30594000003,
+      "n_tool_calls": 0,
+      "call_validity": [],
+      "cache_prompt": true,
+      "tokens_cached": 7076,
+      "previous_prompt_tokens": 6982,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 0,
+      "tool_chars_sent": 0,
+      "elapsed_ms": 15732.70564500001,
+      "tool_calls": []
+    },
+    {
+      "turn_index": 1,
+      "user_chars": 129,
+      "prompt_tokens": 6710,
+      "completion_tokens": 105,
+      "tokens_sent_est": 0,
+      "tokens_reprocessed": 288,
+      "prefill_ms": 119.289,
+      "decode_ms": 1901.461,
+      "tool_ms": 0.6014669999672151,
+      "wall_ms": 2033.32451,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "get_watchlist",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 6422,
+      "previous_prompt_tokens": 7102,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 3488,
+      "tool_chars_sent": 8,
+      "elapsed_ms": 17770.319039000016,
+      "tool_calls": [
+        {
+          "name": "get_watchlist",
+          "arguments": {}
+        }
+      ]
+    },
+    {
+      "turn_index": 1,
+      "user_chars": 129,
+      "prompt_tokens": 6831,
+      "completion_tokens": 34,
+      "tokens_sent_est": 121,
+      "tokens_reprocessed": 17,
+      "prefill_ms": 57.036,
+      "decode_ms": 567.103,
+      "tool_ms": null,
+      "wall_ms": 639.5773969999823,
+      "n_tool_calls": 0,
+      "call_validity": [],
+      "cache_prompt": true,
+      "tokens_cached": 6814,
+      "previous_prompt_tokens": 6710,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 0,
+      "tool_chars_sent": 0,
+      "elapsed_ms": 18410.69619000001,
+      "tool_calls": []
+    },
+    {
+      "turn_index": 2,
+      "user_chars": 253,
+      "prompt_tokens": 6847,
+      "completion_tokens": 184,
+      "tokens_sent_est": 16,
+      "tokens_reprocessed": 137,
+      "prefill_ms": 78.92,
+      "decode_ms": 3383.161,
+      "tool_ms": 0.140600000008817,
+      "wall_ms": 3478.0217349999702,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "send_message",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 6710,
+      "previous_prompt_tokens": 6831,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 107,
+      "tool_chars_sent": 101,
+      "elapsed_ms": 21888.855062999995,
+      "tool_calls": [
+        {
+          "name": "send_message",
+          "arguments": {
+            "receiver_id": "USR003",
+            "message": "I've decided to drop those dipping stocks from my line-up."
+          }
+        }
+      ]
+    },
+    {
+      "turn_index": 2,
+      "user_chars": 253,
+      "prompt_tokens": 7075,
+      "completion_tokens": 162,
+      "tokens_sent_est": 228,
+      "tokens_reprocessed": 45,
+      "prefill_ms": 53.166,
+      "decode_ms": 3130.34,
+      "tool_ms": null,
+      "wall_ms": 3200.0654390000136,
+      "n_tool_calls": 0,
+      "call_validity": [],
+      "cache_prompt": true,
+      "tokens_cached": 7030,
+      "previous_prompt_tokens": 6847,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 0,
+      "tool_chars_sent": 0,
+      "elapsed_ms": 25089.202657000045,
+      "tool_calls": []
+    },
+    {
+      "turn_index": 3,
+      "user_chars": 56,
+      "prompt_tokens": 7002,
+      "completion_tokens": 159,
+      "tokens_sent_est": 0,
+      "tokens_reprocessed": 155,
+      "prefill_ms": 84.792,
+      "decode_ms": 3098.35,
+      "tool_ms": 0.1411669999811238,
+      "wall_ms": 3199.5863859999645,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "view_messages_sent",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 6847,
+      "previous_prompt_tokens": 7075,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 141,
+      "tool_chars_sent": 137,
+      "elapsed_ms": 28288.944489000016,
+      "tool_calls": [
+        {
+          "name": "view_messages_sent",
+          "arguments": {}
+        }
+      ]
+    },
+    {
+      "turn_index": 3,
+      "user_chars": 56,
+      "prompt_tokens": 7213,
+      "completion_tokens": 216,
+      "tokens_sent_est": 211,
+      "tokens_reprocessed": 53,
+      "prefill_ms": 64.511,
+      "decode_ms": 4068.571,
+      "tool_ms": null,
+      "wall_ms": 4150.176335999959,
+      "n_tool_calls": 0,
+      "call_validity": [],
+      "cache_prompt": true,
+      "tokens_cached": 7160,
+      "previous_prompt_tokens": 7002,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 0,
+      "tool_chars_sent": 0,
+      "elapsed_ms": 32439.38263000001,
+      "tool_calls": []
+    },
+    {
+      "turn_index": 4,
+      "user_chars": 128,
+      "prompt_tokens": 7184,
+      "completion_tokens": 28,
+      "tokens_sent_est": 0,
+      "tokens_reprocessed": 182,
+      "prefill_ms": 94.78,
+      "decode_ms": 525.788,
+      "tool_ms": 0.19838800000115953,
+      "wall_ms": 638.0781299999967,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "delete_message",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 7002,
+      "previous_prompt_tokens": 7213,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 118,
+      "tool_chars_sent": 113,
+      "elapsed_ms": 33077.618685999994,
+      "tool_calls": [
+        {
+          "name": "delete_message",
+          "arguments": {
+            "receiver_id": "USR003"
+          }
+        }
+      ]
+    },
+    {
+      "turn_index": 4,
+      "user_chars": 128,
+      "prompt_tokens": 7249,
+      "completion_tokens": 166,
+      "tokens_sent_est": 65,
+      "tokens_reprocessed": 65,
+      "prefill_ms": 74.414,
+      "decode_ms": 3090.467,
+      "tool_ms": 0.19285499996612998,
+      "wall_ms": 3180.649487999972,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "delete_message",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 7184,
+      "previous_prompt_tokens": 7184,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 42,
+      "tool_chars_sent": 41,
+      "elapsed_ms": 36258.62858300002,
+      "tool_calls": [
+        {
+          "name": "delete_message",
+          "arguments": {
+            "receiver_id": "USR003"
+          }
+        }
+      ]
+    },
+    {
+      "turn_index": 4,
+      "user_chars": 128,
+      "prompt_tokens": 7440,
+      "completion_tokens": 166,
+      "tokens_sent_est": 191,
+      "tokens_reprocessed": 63,
+      "prefill_ms": 37.481,
+      "decode_ms": 3193.855,
+      "tool_ms": 0.13003200001548976,
+      "wall_ms": 3246.7076210000414,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "get_user_id",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 7377,
+      "previous_prompt_tokens": 7249,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 54,
+      "tool_chars_sent": 53,
+      "elapsed_ms": 39505.654563000004,
+      "tool_calls": [
+        {
+          "name": "get_user_id",
+          "arguments": {
+            "user": "USR003"
+          }
+        }
+      ]
+    },
+    {
+      "turn_index": 4,
+      "user_chars": 128,
+      "prompt_tokens": 7635,
+      "completion_tokens": 123,
+      "tokens_sent_est": 195,
+      "tokens_reprocessed": 30,
+      "prefill_ms": 67.349,
+      "decode_ms": 2377.856,
+      "tool_ms": null,
+      "wall_ms": 2464.5959819999916,
+      "n_tool_calls": 0,
+      "call_validity": [],
+      "cache_prompt": true,
+      "tokens_cached": 7605,
+      "previous_prompt_tokens": 7440,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 0,
+      "tool_chars_sent": 0,
+      "elapsed_ms": 41970.52029400004,
+      "tool_calls": []
+    }
+  ],
+  "n_messages": 31
+}

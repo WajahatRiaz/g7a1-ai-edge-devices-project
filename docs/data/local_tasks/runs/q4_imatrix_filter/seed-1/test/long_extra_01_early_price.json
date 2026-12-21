@@ -1,0 +1,361 @@
+{
+  "task_id": "long_extra_01_early_price",
+  "seed": 1,
+  "teacher_forced": false,
+  "context_policy": {
+    "name": "filter",
+    "budget": 4000
+  },
+  "wall_ms": 34352.64467900015,
+  "first_call_ms": 293.5012389989424,
+  "final_prompt_tokens": 6191,
+  "in_target_band": false,
+  "cache_check": {
+    "rendered_pairs": 0,
+    "rewritten_prefixes": 0,
+    "compared": 6,
+    "exact": 5,
+    "covered": 6,
+    "shortfall_tokens": 0
+  },
+  "success": true,
+  "error": null,
+  "long_context": true,
+  "scores": {
+    "scored": true,
+    "long_context": true,
+    "session_success": false,
+    "first_failed_turn": 2,
+    "turns_ok": 3,
+    "turns_total": 4,
+    "per_turn_accuracy": 0.75,
+    "irrelevance_violations": 0,
+    "call_match_rates": {
+      "names_exact": 0.75,
+      "names_cover": 0.75,
+      "args_exact": 0.75,
+      "args_cover": 0.75
+    },
+    "turns": [
+      {
+        "turn": 0,
+        "ground_truth_calls": [
+          "get_stock_info(symbol='NVDA')"
+        ],
+        "model_calls": [
+          "get_stock_info(symbol='NVDA')"
+        ],
+        "call_match": {
+          "names_exact": true,
+          "names_cover": true,
+          "args_exact": true,
+          "args_cover": true,
+          "missing_calls": [],
+          "extra_calls": []
+        },
+        "ok": true,
+        "state_ok": true,
+        "response_ok": true,
+        "error_type": null
+      },
+      {
+        "turn": 1,
+        "ground_truth_calls": [
+          "get_transaction_history()",
+          "get_available_stocks(sector='Technology')"
+        ],
+        "model_calls": [
+          "get_transaction_history()",
+          "get_available_stocks(sector='Technology')"
+        ],
+        "call_match": {
+          "names_exact": true,
+          "names_cover": true,
+          "args_exact": true,
+          "args_cover": true,
+          "missing_calls": [],
+          "extra_calls": []
+        },
+        "ok": true,
+        "state_ok": true,
+        "response_ok": true,
+        "error_type": null
+      },
+      {
+        "turn": 2,
+        "ground_truth_calls": [
+          "get_watchlist()",
+          "get_order_history()"
+        ],
+        "model_calls": [],
+        "call_match": {
+          "names_exact": false,
+          "names_cover": false,
+          "args_exact": false,
+          "args_cover": false,
+          "missing_calls": [
+            "get_watchlist{}",
+            "get_order_history{}"
+          ],
+          "extra_calls": []
+        },
+        "ok": false,
+        "state_ok": false,
+        "response_ok": false,
+        "error_type": "empty_turn_model_response"
+      },
+      {
+        "turn": 3,
+        "ground_truth_calls": [
+          "place_order(order_type='Buy',symbol='NVDA',price=220.34,amount=10)"
+        ],
+        "model_calls": [
+          "place_order(order_type='Buy', symbol='NVDA', price=220.34, amount=10)"
+        ],
+        "call_match": {
+          "names_exact": true,
+          "names_cover": true,
+          "args_exact": true,
+          "args_cover": true,
+          "missing_calls": [],
+          "extra_calls": []
+        },
+        "ok": true,
+        "state_ok": true,
+        "response_ok": true,
+        "error_type": null
+      }
+    ]
+  },
+  "success_check_detail": {
+    "passed": true,
+    "planted": true,
+    "used_early_value": true,
+    "looked_up_again": [],
+    "state_ok": true,
+    "orders_changed_in_final_turn": 1,
+    "final_turn_calls": [
+      "place_order"
+    ]
+  },
+  "turns": [
+    {
+      "turn_index": 0,
+      "user_chars": 98,
+      "prompt_tokens": 5524,
+      "completion_tokens": 26,
+      "tokens_sent_est": 5524,
+      "tokens_reprocessed": 32,
+      "prefill_ms": 22.24,
+      "decode_ms": 261.711,
+      "tool_ms": 0.393899999835412,
+      "wall_ms": 293.35801100023673,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "get_stock_info",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 5492,
+      "previous_prompt_tokens": null,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 7983,
+      "tool_chars_sent": 53,
+      "elapsed_ms": 293.5012389989424,
+      "tool_calls": [
+        {
+          "name": "get_stock_info",
+          "arguments": {
+            "symbol": "NVDA"
+          }
+        }
+      ]
+    },
+    {
+      "turn_index": 0,
+      "user_chars": 98,
+      "prompt_tokens": 5584,
+      "completion_tokens": 181,
+      "tokens_sent_est": 60,
+      "tokens_reprocessed": 60,
+      "prefill_ms": 33.474,
+      "decode_ms": 1946.644,
+      "tool_ms": null,
+      "wall_ms": 1989.185827998881,
+      "n_tool_calls": 0,
+      "call_validity": [],
+      "cache_prompt": true,
+      "tokens_cached": 5524,
+      "previous_prompt_tokens": 5524,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 0,
+      "tool_chars_sent": 0,
+      "elapsed_ms": 2283.2347999992635,
+      "tool_calls": []
+    },
+    {
+      "turn_index": 1,
+      "user_chars": 84,
+      "prompt_tokens": 5660,
+      "completion_tokens": 43,
+      "tokens_sent_est": 76,
+      "tokens_reprocessed": 76,
+      "prefill_ms": 37.775,
+      "decode_ms": 468.74,
+      "tool_ms": 0.4093790012120735,
+      "wall_ms": 516.4495660010289,
+      "n_tool_calls": 2,
+      "call_validity": [
+        {
+          "name": "get_transaction_history",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        },
+        {
+          "name": "get_available_stocks",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 5584,
+      "previous_prompt_tokens": 5584,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 15482,
+      "tool_chars_sent": 70,
+      "elapsed_ms": 2799.9464059994352,
+      "tool_calls": [
+        {
+          "name": "get_transaction_history",
+          "arguments": {}
+        },
+        {
+          "name": "get_available_stocks",
+          "arguments": {
+            "sector": "Technology"
+          }
+        }
+      ]
+    },
+    {
+      "turn_index": 1,
+      "user_chars": 84,
+      "prompt_tokens": 5737,
+      "completion_tokens": 236,
+      "tokens_sent_est": 77,
+      "tokens_reprocessed": 77,
+      "prefill_ms": 39.901,
+      "decode_ms": 2570.689,
+      "tool_ms": null,
+      "wall_ms": 2622.0544950010662,
+      "n_tool_calls": 0,
+      "call_validity": [],
+      "cache_prompt": true,
+      "tokens_cached": 5660,
+      "previous_prompt_tokens": 5660,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 0,
+      "tool_chars_sent": 0,
+      "elapsed_ms": 5422.578826999597,
+      "tool_calls": []
+    },
+    {
+      "turn_index": 2,
+      "user_chars": 47,
+      "prompt_tokens": 5822,
+      "completion_tokens": 2048,
+      "tokens_sent_est": 85,
+      "tokens_reprocessed": 85,
+      "prefill_ms": 33.77,
+      "decode_ms": 23004.9,
+      "tool_ms": null,
+      "wall_ms": 23049.460624000858,
+      "n_tool_calls": 0,
+      "call_validity": [],
+      "cache_prompt": true,
+      "tokens_cached": 5737,
+      "previous_prompt_tokens": 5737,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 0,
+      "tool_chars_sent": 0,
+      "elapsed_ms": 28472.209483999904,
+      "tool_calls": []
+    },
+    {
+      "turn_index": 3,
+      "user_chars": 171,
+      "prompt_tokens": 5874,
+      "completion_tokens": 272,
+      "tokens_sent_est": 52,
+      "tokens_reprocessed": 52,
+      "prefill_ms": 37.435,
+      "decode_ms": 3104.208,
+      "tool_ms": 0.14098300016485155,
+      "wall_ms": 3152.961857998889,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "place_order",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 5822,
+      "previous_prompt_tokens": 5822,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 92,
+      "tool_chars_sent": 83,
+      "elapsed_ms": 31625.335594999342,
+      "tool_calls": [
+        {
+          "name": "place_order",
+          "arguments": {
+            "order_type": "Buy",
+            "symbol": "NVDA",
+            "price": 220.34,
+            "amount": 10
+          }
+        }
+      ]
+    },
+    {
+      "turn_index": 3,
+      "user_chars": 171,
+      "prompt_tokens": 6191,
+      "completion_tokens": 232,
+      "tokens_sent_est": 317,
+      "tokens_reprocessed": 46,
+      "prefill_ms": 32.299,
+      "decode_ms": 2681.751,
+      "tool_ms": null,
+      "wall_ms": 2727.00515500037,
+      "n_tool_calls": 0,
+      "call_validity": [],
+      "cache_prompt": true,
+      "tokens_cached": 6145,
+      "previous_prompt_tokens": 5874,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 0,
+      "tool_chars_sent": 0,
+      "elapsed_ms": 34352.60680099964,
+      "tool_calls": []
+    }
+  ],
+  "n_messages": 16
+}

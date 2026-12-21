@@ -1,0 +1,835 @@
+{
+  "task_id": "multi_turn_long_context_108",
+  "seed": 3,
+  "teacher_forced": false,
+  "context_policy": {
+    "name": "filter",
+    "budget": 4000
+  },
+  "wall_ms": 55428.94386299997,
+  "first_call_ms": 427.73906299999,
+  "final_prompt_tokens": 7620,
+  "in_target_band": false,
+  "cache_check": {
+    "rendered_pairs": 0,
+    "rewritten_prefixes": 0,
+    "compared": 15,
+    "exact": 7,
+    "covered": 13,
+    "shortfall_tokens": 1398
+  },
+  "success": false,
+  "error": null,
+  "long_context": true,
+  "scores": {
+    "scored": true,
+    "long_context": true,
+    "session_success": false,
+    "first_failed_turn": 1,
+    "turns_ok": 1,
+    "turns_total": 5,
+    "per_turn_accuracy": 0.2,
+    "irrelevance_violations": 0,
+    "call_match_rates": {
+      "names_exact": 0.4,
+      "names_cover": 0.6,
+      "args_exact": 0.4,
+      "args_cover": 0.4
+    },
+    "turns": [
+      {
+        "turn": 0,
+        "ground_truth_calls": [
+          "get_watchlist()"
+        ],
+        "model_calls": [
+          "get_watchlist()"
+        ],
+        "call_match": {
+          "names_exact": true,
+          "names_cover": true,
+          "args_exact": true,
+          "args_cover": true,
+          "missing_calls": [],
+          "extra_calls": []
+        },
+        "ok": true,
+        "state_ok": true,
+        "response_ok": true,
+        "error_type": null
+      },
+      {
+        "turn": 1,
+        "ground_truth_calls": [
+          "get_stock_info(symbol='NVDA')",
+          "place_order(order_type='Buy',symbol='NVDA',price=220.34,amount=50)"
+        ],
+        "model_calls": [
+          "get_symbol_by_name(name='NVIDIA')",
+          "get_symbol_by_name(name='AMD')",
+          "get_symbol_by_name(name='NVIDIA')",
+          "get_symbol_by_name(name='NVIDIA')"
+        ],
+        "call_match": {
+          "names_exact": false,
+          "names_cover": false,
+          "args_exact": false,
+          "args_cover": false,
+          "missing_calls": [
+            "get_stock_info{'symbol': 'NVDA'}",
+            "place_order{'amount': 50.0, 'order_type': 'Buy', 'price': 220.34, 'symbol': 'NVDA'}"
+          ],
+          "extra_calls": [
+            "get_symbol_by_name{'name': 'NVIDIA'}",
+            "get_symbol_by_name{'name': 'NVIDIA'}",
+            "get_symbol_by_name{'name': 'NVIDIA'}",
+            "get_symbol_by_name{'name': 'AMD'}"
+          ]
+        },
+        "state_differences": {
+          "orders": {
+            "model": {
+              "12345": {
+                "symbol": "AAPL",
+                "price": 210.65,
+                "num_shares": 10,
+                "status": "Completed"
+              },
+              "order_type": "Buy"
+            },
+            "ground_truth": {
+              "12345": {
+                "symbol": "AAPL",
+                "price": 210.65,
+                "num_shares": 10,
+                "status": "Completed"
+              },
+              "order_type": "Buy",
+              "12446": {
+                "id": 12446,
+                "order_type": "Buy",
+                "symbol": "NVDA",
+                "price": 220.34,
+                "amount": 50,
+                "status": "Open"
+              }
+            }
+          },
+          "order_counter": {
+            "model": 12446,
+            "ground_truth": 12447
+          }
+        },
+        "ok": false,
+        "state_ok": false,
+        "response_ok": false,
+        "error_type": "instance_state_mismatch"
+      },
+      {
+        "turn": 2,
+        "ground_truth_calls": [
+          "get_order_details(order_id=12446)"
+        ],
+        "model_calls": [
+          "get_stock_info(symbol='NVDA')"
+        ],
+        "call_match": {
+          "names_exact": false,
+          "names_cover": false,
+          "args_exact": false,
+          "args_cover": false,
+          "missing_calls": [
+            "get_order_details{'order_id': 12446.0}"
+          ],
+          "extra_calls": [
+            "get_stock_info{'symbol': 'NVDA'}"
+          ]
+        },
+        "state_differences": {
+          "orders": {
+            "model": {
+              "12345": {
+                "symbol": "AAPL",
+                "price": 210.65,
+                "num_shares": 10,
+                "status": "Completed"
+              },
+              "order_type": "Buy"
+            },
+            "ground_truth": {
+              "12345": {
+                "symbol": "AAPL",
+                "price": 210.65,
+                "num_shares": 10,
+                "status": "Completed"
+              },
+              "order_type": "Buy",
+              "12446": {
+                "id": 12446,
+                "order_type": "Buy",
+                "symbol": "NVDA",
+                "price": 220.34,
+                "amount": 50,
+                "status": "Open"
+              }
+            }
+          },
+          "order_counter": {
+            "model": 12446,
+            "ground_truth": 12447
+          }
+        },
+        "ok": false,
+        "state_ok": false,
+        "response_ok": false,
+        "error_type": "instance_state_mismatch"
+      },
+      {
+        "turn": 3,
+        "ground_truth_calls": [
+          "cancel_order(order_id=12446)"
+        ],
+        "model_calls": [
+          "get_order_history()",
+          "cancel_order(order_id=12345)"
+        ],
+        "call_match": {
+          "names_exact": false,
+          "names_cover": true,
+          "args_exact": false,
+          "args_cover": false,
+          "missing_calls": [
+            "cancel_order{'order_id': 12446.0}"
+          ],
+          "extra_calls": [
+            "get_order_history{}",
+            "cancel_order{'order_id': 12345.0}"
+          ]
+        },
+        "state_differences": {
+          "orders": {
+            "model": {
+              "12345": {
+                "symbol": "AAPL",
+                "price": 210.65,
+                "num_shares": 10,
+                "status": "Completed"
+              },
+              "order_type": "Buy"
+            },
+            "ground_truth": {
+              "12345": {
+                "symbol": "AAPL",
+                "price": 210.65,
+                "num_shares": 10,
+                "status": "Completed"
+              },
+              "order_type": "Buy",
+              "12446": {
+                "id": 12446,
+                "order_type": "Buy",
+                "symbol": "NVDA",
+                "price": 220.34,
+                "amount": 50,
+                "status": "Cancelled"
+              }
+            }
+          },
+          "order_counter": {
+            "model": 12446,
+            "ground_truth": 12447
+          }
+        },
+        "ok": false,
+        "state_ok": false,
+        "response_ok": false,
+        "error_type": "instance_state_mismatch"
+      },
+      {
+        "turn": 4,
+        "ground_truth_calls": [
+          "get_account_info()"
+        ],
+        "model_calls": [
+          "get_account_info()"
+        ],
+        "call_match": {
+          "names_exact": true,
+          "names_cover": true,
+          "args_exact": true,
+          "args_cover": true,
+          "missing_calls": [],
+          "extra_calls": []
+        },
+        "state_differences": {
+          "orders": {
+            "model": {
+              "12345": {
+                "symbol": "AAPL",
+                "price": 210.65,
+                "num_shares": 10,
+                "status": "Completed"
+              },
+              "order_type": "Buy"
+            },
+            "ground_truth": {
+              "12345": {
+                "symbol": "AAPL",
+                "price": 210.65,
+                "num_shares": 10,
+                "status": "Completed"
+              },
+              "order_type": "Buy",
+              "12446": {
+                "id": 12446,
+                "order_type": "Buy",
+                "symbol": "NVDA",
+                "price": 220.34,
+                "amount": 50,
+                "status": "Cancelled"
+              }
+            }
+          },
+          "order_counter": {
+            "model": 12446,
+            "ground_truth": 12447
+          }
+        },
+        "ok": false,
+        "state_ok": false,
+        "response_ok": true,
+        "error_type": "instance_state_mismatch"
+      }
+    ]
+  },
+  "success_check_detail": null,
+  "turns": [
+    {
+      "turn_index": 0,
+      "user_chars": 242,
+      "prompt_tokens": 6638,
+      "completion_tokens": 21,
+      "tokens_sent_est": 6638,
+      "tokens_reprocessed": 55,
+      "prefill_ms": 61.693,
+      "decode_ms": 355.16,
+      "tool_ms": 0.7169509999584989,
+      "wall_ms": 427.61657100004413,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "get_watchlist",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 6583,
+      "previous_prompt_tokens": null,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 3488,
+      "tool_chars_sent": 8,
+      "elapsed_ms": 427.73906299999,
+      "tool_calls": [
+        {
+          "name": "get_watchlist",
+          "arguments": {}
+        }
+      ],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 0,
+      "user_chars": 242,
+      "prompt_tokens": 6671,
+      "completion_tokens": 196,
+      "tokens_sent_est": 33,
+      "tokens_reprocessed": 33,
+      "prefill_ms": 61.389,
+      "decode_ms": 3211.784,
+      "tool_ms": null,
+      "wall_ms": 3285.0053630000957,
+      "n_tool_calls": 0,
+      "call_validity": [],
+      "cache_prompt": true,
+      "tokens_cached": 6638,
+      "previous_prompt_tokens": 6638,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 0,
+      "tool_chars_sent": 0,
+      "elapsed_ms": 3713.627709999969,
+      "tool_calls": [],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 1,
+      "user_chars": 193,
+      "prompt_tokens": 6796,
+      "completion_tokens": 319,
+      "tokens_sent_est": 125,
+      "tokens_reprocessed": 125,
+      "prefill_ms": 70.972,
+      "decode_ms": 5186.23,
+      "tool_ms": 0.2571779999698265,
+      "wall_ms": 5268.513204999977,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "get_symbol_by_name",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 6671,
+      "previous_prompt_tokens": 6671,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 29,
+      "tool_chars_sent": 28,
+      "elapsed_ms": 8982.320618999893,
+      "tool_calls": [
+        {
+          "name": "get_symbol_by_name",
+          "arguments": {
+            "name": "NVIDIA"
+          }
+        }
+      ],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 1,
+      "user_chars": 193,
+      "prompt_tokens": 7134,
+      "completion_tokens": 169,
+      "tokens_sent_est": 338,
+      "tokens_reprocessed": 20,
+      "prefill_ms": 81.887,
+      "decode_ms": 3185.489,
+      "tool_ms": 0.2901269999711076,
+      "wall_ms": 3279.3219399999316,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "get_symbol_by_name",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 7114,
+      "previous_prompt_tokens": 6796,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 29,
+      "tool_chars_sent": 28,
+      "elapsed_ms": 12262.048979999918,
+      "tool_calls": [
+        {
+          "name": "get_symbol_by_name",
+          "arguments": {
+            "name": "AMD"
+          }
+        }
+      ],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 1,
+      "user_chars": 193,
+      "prompt_tokens": 7322,
+      "completion_tokens": 291,
+      "tokens_sent_est": 188,
+      "tokens_reprocessed": 20,
+      "prefill_ms": 50.92,
+      "decode_ms": 5510.778,
+      "tool_ms": 0.2565670000649334,
+      "wall_ms": 5576.175319000072,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "get_symbol_by_name",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 7302,
+      "previous_prompt_tokens": 7134,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 29,
+      "tool_chars_sent": 28,
+      "elapsed_ms": 17838.720973999898,
+      "tool_calls": [
+        {
+          "name": "get_symbol_by_name",
+          "arguments": {
+            "name": "NVIDIA"
+          }
+        }
+      ],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 1,
+      "user_chars": 193,
+      "prompt_tokens": 7632,
+      "completion_tokens": 165,
+      "tokens_sent_est": 310,
+      "tokens_reprocessed": 20,
+      "prefill_ms": 74.598,
+      "decode_ms": 3197.717,
+      "tool_ms": 0.22573499995814927,
+      "wall_ms": 3285.849767000059,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "get_symbol_by_name",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 7612,
+      "previous_prompt_tokens": 7322,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 29,
+      "tool_chars_sent": 28,
+      "elapsed_ms": 21125.01126099994,
+      "tool_calls": [
+        {
+          "name": "get_symbol_by_name",
+          "arguments": {
+            "name": "NVIDIA"
+          }
+        }
+      ],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 1,
+      "user_chars": 193,
+      "prompt_tokens": 7816,
+      "completion_tokens": 141,
+      "tokens_sent_est": 184,
+      "tokens_reprocessed": 20,
+      "prefill_ms": 70.689,
+      "decode_ms": 2697.06,
+      "tool_ms": null,
+      "wall_ms": 2781.8960890000426,
+      "n_tool_calls": 0,
+      "call_validity": [],
+      "cache_prompt": true,
+      "tokens_cached": 7796,
+      "previous_prompt_tokens": 7632,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 0,
+      "tool_chars_sent": 0,
+      "elapsed_ms": 23907.32148099994,
+      "tool_calls": [],
+      "blocked_calls": [],
+      "nudged": true
+    },
+    {
+      "turn_index": 1,
+      "user_chars": 193,
+      "prompt_tokens": 6995,
+      "completion_tokens": 302,
+      "tokens_sent_est": 0,
+      "tokens_reprocessed": 199,
+      "prefill_ms": 101.881,
+      "decode_ms": 5353.994,
+      "tool_ms": null,
+      "wall_ms": 5468.756959999951,
+      "n_tool_calls": 0,
+      "call_validity": [],
+      "cache_prompt": true,
+      "tokens_cached": 6796,
+      "previous_prompt_tokens": 7816,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 0,
+      "tool_chars_sent": 0,
+      "elapsed_ms": 29376.206699999897,
+      "tool_calls": [],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 2,
+      "user_chars": 173,
+      "prompt_tokens": 7085,
+      "completion_tokens": 26,
+      "tokens_sent_est": 90,
+      "tokens_reprocessed": 90,
+      "prefill_ms": 72.853,
+      "decode_ms": 492.53,
+      "tool_ms": 0.35369700003684557,
+      "wall_ms": 578.5892579999654,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "get_stock_info",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 6995,
+      "previous_prompt_tokens": 6995,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 7983,
+      "tool_chars_sent": 53,
+      "elapsed_ms": 29954.936332999976,
+      "tool_calls": [
+        {
+          "name": "get_stock_info",
+          "arguments": {
+            "symbol": "NVDA"
+          }
+        }
+      ],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 2,
+      "user_chars": 173,
+      "prompt_tokens": 7145,
+      "completion_tokens": 273,
+      "tokens_sent_est": 60,
+      "tokens_reprocessed": 60,
+      "prefill_ms": 71.284,
+      "decode_ms": 4855.118,
+      "tool_ms": null,
+      "wall_ms": 4939.239949000012,
+      "n_tool_calls": 0,
+      "call_validity": [],
+      "cache_prompt": true,
+      "tokens_cached": 7085,
+      "previous_prompt_tokens": 7085,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 0,
+      "tool_chars_sent": 0,
+      "elapsed_ms": 34894.6461779999,
+      "tool_calls": [],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 3,
+      "user_chars": 122,
+      "prompt_tokens": 7278,
+      "completion_tokens": 294,
+      "tokens_sent_est": 133,
+      "tokens_reprocessed": 133,
+      "prefill_ms": 87.842,
+      "decode_ms": 5421.144,
+      "tool_ms": null,
+      "wall_ms": 5522.817694999958,
+      "n_tool_calls": 0,
+      "call_validity": [],
+      "cache_prompt": true,
+      "tokens_cached": 7145,
+      "previous_prompt_tokens": 7145,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 0,
+      "tool_chars_sent": 0,
+      "elapsed_ms": 40417.620154999895,
+      "tool_calls": [],
+      "blocked_calls": [],
+      "nudged": true
+    },
+    {
+      "turn_index": 3,
+      "user_chars": 122,
+      "prompt_tokens": 7352,
+      "completion_tokens": 161,
+      "tokens_sent_est": 74,
+      "tokens_reprocessed": 74,
+      "prefill_ms": 74.695,
+      "decode_ms": 2996.194,
+      "tool_ms": 0.13758099998995021,
+      "wall_ms": 3086.0946459999923,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "get_order_history",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 7278,
+      "previous_prompt_tokens": 7278,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 34,
+      "tool_chars_sent": 32,
+      "elapsed_ms": 43503.85955099989,
+      "tool_calls": [
+        {
+          "name": "get_order_history",
+          "arguments": {}
+        }
+      ],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 3,
+      "user_chars": 122,
+      "prompt_tokens": 7537,
+      "completion_tokens": 161,
+      "tokens_sent_est": 185,
+      "tokens_reprocessed": 25,
+      "prefill_ms": 64.503,
+      "decode_ms": 3055.762,
+      "tool_ms": 0.2195499999970707,
+      "wall_ms": 3135.832477000008,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "cancel_order",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 7512,
+      "previous_prompt_tokens": 7352,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 66,
+      "tool_chars_sent": 65,
+      "elapsed_ms": 46640.02231199993,
+      "tool_calls": [
+        {
+          "name": "cancel_order",
+          "arguments": {
+            "order_id": 12345
+          }
+        }
+      ],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 3,
+      "user_chars": 122,
+      "prompt_tokens": 7730,
+      "completion_tokens": 144,
+      "tokens_sent_est": 193,
+      "tokens_reprocessed": 33,
+      "prefill_ms": 88.358,
+      "decode_ms": 2801.822,
+      "tool_ms": null,
+      "wall_ms": 2906.53685399991,
+      "n_tool_calls": 0,
+      "call_validity": [],
+      "cache_prompt": true,
+      "tokens_cached": 7697,
+      "previous_prompt_tokens": 7537,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 0,
+      "tool_chars_sent": 0,
+      "elapsed_ms": 49546.939713999906,
+      "tool_calls": [],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 4,
+      "user_chars": 220,
+      "prompt_tokens": 7551,
+      "completion_tokens": 21,
+      "tokens_sent_est": 0,
+      "tokens_reprocessed": 199,
+      "prefill_ms": 106.635,
+      "decode_ms": 411.361,
+      "tool_ms": 0.2008710000609426,
+      "wall_ms": 533.705939000015,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "get_account_info",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 7352,
+      "previous_prompt_tokens": 7730,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 75,
+      "tool_chars_sent": 70,
+      "elapsed_ms": 50080.86957199998,
+      "tool_calls": [
+        {
+          "name": "get_account_info",
+          "arguments": {}
+        }
+      ],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 4,
+      "user_chars": 220,
+      "prompt_tokens": 7620,
+      "completion_tokens": 275,
+      "tokens_sent_est": 69,
+      "tokens_reprocessed": 69,
+      "prefill_ms": 73.517,
+      "decode_ms": 5258.284,
+      "tool_ms": null,
+      "wall_ms": 5347.66640600003,
+      "n_tool_calls": 0,
+      "call_validity": [],
+      "cache_prompt": true,
+      "tokens_cached": 7551,
+      "previous_prompt_tokens": 7551,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 0,
+      "tool_chars_sent": 0,
+      "elapsed_ms": 55428.907869,
+      "tool_calls": [],
+      "blocked_calls": [],
+      "nudged": false
+    }
+  ],
+  "n_messages": 33,
+  "first_request_ms": 427.61657100004413,
+  "session_wall_ms": 55423.61843800006,
+  "prefill_ms_total": 1213.716,
+  "decode_ms_total": 53990.427
+}

@@ -1,0 +1,563 @@
+{
+  "task_id": "multi_turn_long_context_135",
+  "seed": 3,
+  "teacher_forced": false,
+  "context_policy": {
+    "name": "filter",
+    "budget": 4000
+  },
+  "wall_ms": 35270.87878699996,
+  "first_call_ms": 2510.3700769999477,
+  "final_prompt_tokens": 6628,
+  "in_target_band": false,
+  "cache_check": {
+    "rendered_pairs": 0,
+    "rewritten_prefixes": 0,
+    "compared": 10,
+    "exact": 8,
+    "covered": 9,
+    "shortfall_tokens": 354
+  },
+  "success": true,
+  "error": null,
+  "long_context": true,
+  "scores": {
+    "scored": true,
+    "long_context": true,
+    "session_success": true,
+    "first_failed_turn": null,
+    "turns_ok": 4,
+    "turns_total": 4,
+    "per_turn_accuracy": 1.0,
+    "irrelevance_violations": 0,
+    "call_match_rates": {
+      "names_exact": 0.5,
+      "names_cover": 1.0,
+      "args_exact": 0.5,
+      "args_cover": 1.0
+    },
+    "turns": [
+      {
+        "turn": 0,
+        "ground_truth_calls": [
+          "add_to_watchlist(stock='ZETA')",
+          "get_watchlist()"
+        ],
+        "model_calls": [
+          "get_symbol_by_name(name='Zeta Corp')",
+          "get_watchlist()",
+          "get_watchlist()",
+          "add_to_watchlist(stock='ZETA')"
+        ],
+        "call_match": {
+          "names_exact": false,
+          "names_cover": true,
+          "args_exact": false,
+          "args_cover": true,
+          "missing_calls": [],
+          "extra_calls": [
+            "get_symbol_by_name{'name': 'Zeta Corp'}",
+            "get_watchlist{}"
+          ]
+        },
+        "ok": true,
+        "state_ok": true,
+        "response_ok": true,
+        "error_type": null
+      },
+      {
+        "turn": 1,
+        "ground_truth_calls": [
+          "get_available_stocks(sector='Technology')",
+          "get_stock_info(symbol='NVDA')"
+        ],
+        "model_calls": [
+          "get_stock_info(symbol='NVDA')",
+          "get_available_stocks(sector='Technology')"
+        ],
+        "call_match": {
+          "names_exact": true,
+          "names_cover": true,
+          "args_exact": true,
+          "args_cover": true,
+          "missing_calls": [],
+          "extra_calls": []
+        },
+        "ok": true,
+        "state_ok": true,
+        "response_ok": true,
+        "error_type": null
+      },
+      {
+        "turn": 2,
+        "ground_truth_calls": [
+          "place_order(order_type='Buy',symbol='ZETA',price=120,amount=100)"
+        ],
+        "model_calls": [
+          "get_symbol_by_name(name='Zeta Corp')",
+          "place_order(order_type='Buy', symbol='ZETA', price=120, amount=100)"
+        ],
+        "call_match": {
+          "names_exact": false,
+          "names_cover": true,
+          "args_exact": false,
+          "args_cover": true,
+          "missing_calls": [],
+          "extra_calls": [
+            "get_symbol_by_name{'name': 'Zeta Corp'}"
+          ]
+        },
+        "ok": true,
+        "state_ok": true,
+        "response_ok": true,
+        "error_type": null
+      },
+      {
+        "turn": 3,
+        "ground_truth_calls": [
+          "get_order_details(order_id=12446)"
+        ],
+        "model_calls": [
+          "get_order_details(order_id=12446)"
+        ],
+        "call_match": {
+          "names_exact": true,
+          "names_cover": true,
+          "args_exact": true,
+          "args_cover": true,
+          "missing_calls": [],
+          "extra_calls": []
+        },
+        "ok": true,
+        "state_ok": true,
+        "response_ok": true,
+        "error_type": null
+      }
+    ]
+  },
+  "success_check_detail": null,
+  "turns": [
+    {
+      "turn_index": 0,
+      "user_chars": 110,
+      "prompt_tokens": 5732,
+      "completion_tokens": 69,
+      "tokens_sent_est": 5732,
+      "tokens_reprocessed": 2106,
+      "prefill_ms": 762.573,
+      "decode_ms": 1161.977,
+      "tool_ms": 0.78393500001539,
+      "wall_ms": 2510.2477149999913,
+      "n_tool_calls": 3,
+      "call_validity": [
+        {
+          "name": "get_symbol_by_name",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        },
+        {
+          "name": "add_to_watchlist",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        },
+        {
+          "name": "get_watchlist",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 3626,
+      "previous_prompt_tokens": null,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 3735,
+      "tool_chars_sent": 252,
+      "elapsed_ms": 2510.3700769999477,
+      "tool_calls": [
+        {
+          "name": "get_symbol_by_name",
+          "arguments": {
+            "name": "Zeta Corp"
+          }
+        },
+        {
+          "name": "get_watchlist",
+          "arguments": {}
+        }
+      ],
+      "blocked_calls": [
+        {
+          "name": "add_to_watchlist",
+          "arguments": {
+            "stock": "Zeta Corp"
+          },
+          "reason": "'Zeta Corp' is not a ticker symbol seen in this conversation. Call get_symbol_by_name with the company name exactly as the user wrote it, then repeat this call with the symbol. Symbols looked up so far: ZETA."
+        }
+      ],
+      "nudged": false
+    },
+    {
+      "turn_index": 0,
+      "user_chars": 110,
+      "prompt_tokens": 5881,
+      "completion_tokens": 335,
+      "tokens_sent_est": 149,
+      "tokens_reprocessed": 149,
+      "prefill_ms": 81.81,
+      "decode_ms": 5478.468,
+      "tool_ms": 0.6316799999694922,
+      "wall_ms": 5570.083029999978,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "get_watchlist",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 5732,
+      "previous_prompt_tokens": 5732,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 3496,
+      "tool_chars_sent": 15,
+      "elapsed_ms": 8081.372932999955,
+      "tool_calls": [
+        {
+          "name": "get_watchlist",
+          "arguments": {}
+        }
+      ],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 0,
+      "user_chars": 110,
+      "prompt_tokens": 6235,
+      "completion_tokens": 46,
+      "tokens_sent_est": 354,
+      "tokens_reprocessed": 20,
+      "prefill_ms": 77.083,
+      "decode_ms": 788.672,
+      "tool_ms": null,
+      "wall_ms": 876.6441110000187,
+      "n_tool_calls": 0,
+      "call_validity": [],
+      "cache_prompt": true,
+      "tokens_cached": 6215,
+      "previous_prompt_tokens": 5881,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 0,
+      "tool_chars_sent": 0,
+      "elapsed_ms": 8958.780222999962,
+      "tool_calls": [],
+      "blocked_calls": [],
+      "nudged": true
+    },
+    {
+      "turn_index": 0,
+      "user_chars": 110,
+      "prompt_tokens": 5953,
+      "completion_tokens": 27,
+      "tokens_sent_est": 0,
+      "tokens_reprocessed": 72,
+      "prefill_ms": 79.215,
+      "decode_ms": 455.653,
+      "tool_ms": 0.1977470000156245,
+      "wall_ms": 545.617032999985,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "add_to_watchlist",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 5881,
+      "previous_prompt_tokens": 6235,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 31,
+      "tool_chars_sent": 29,
+      "elapsed_ms": 9504.56986499995,
+      "tool_calls": [
+        {
+          "name": "add_to_watchlist",
+          "arguments": {
+            "stock": "ZETA"
+          }
+        }
+      ],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 0,
+      "user_chars": 110,
+      "prompt_tokens": 5998,
+      "completion_tokens": 258,
+      "tokens_sent_est": 45,
+      "tokens_reprocessed": 45,
+      "prefill_ms": 61.284,
+      "decode_ms": 3939.947,
+      "tool_ms": null,
+      "wall_ms": 4012.5302269999565,
+      "n_tool_calls": 0,
+      "call_validity": [],
+      "cache_prompt": true,
+      "tokens_cached": 5953,
+      "previous_prompt_tokens": 5953,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 0,
+      "tool_chars_sent": 0,
+      "elapsed_ms": 13517.491653999969,
+      "tool_calls": [],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 1,
+      "user_chars": 74,
+      "prompt_tokens": 6059,
+      "completion_tokens": 48,
+      "tokens_sent_est": 61,
+      "tokens_reprocessed": 61,
+      "prefill_ms": 77.827,
+      "decode_ms": 764.691,
+      "tool_ms": 0.5001739999670463,
+      "wall_ms": 854.3722960000082,
+      "n_tool_calls": 2,
+      "call_validity": [
+        {
+          "name": "get_stock_info",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        },
+        {
+          "name": "get_available_stocks",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 5998,
+      "previous_prompt_tokens": 5998,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 15034,
+      "tool_chars_sent": 97,
+      "elapsed_ms": 14372.026945999949,
+      "tool_calls": [
+        {
+          "name": "get_stock_info",
+          "arguments": {
+            "symbol": "NVDA"
+          }
+        },
+        {
+          "name": "get_available_stocks",
+          "arguments": {
+            "sector": "Technology"
+          }
+        }
+      ],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 1,
+      "user_chars": 74,
+      "prompt_tokens": 6161,
+      "completion_tokens": 333,
+      "tokens_sent_est": 102,
+      "tokens_reprocessed": 102,
+      "prefill_ms": 74.663,
+      "decode_ms": 5656.761,
+      "tool_ms": null,
+      "wall_ms": 5743.731847999981,
+      "n_tool_calls": 0,
+      "call_validity": [],
+      "cache_prompt": true,
+      "tokens_cached": 6059,
+      "previous_prompt_tokens": 6059,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 0,
+      "tool_chars_sent": 0,
+      "elapsed_ms": 20116.398163999977,
+      "tool_calls": [],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 2,
+      "user_chars": 148,
+      "prompt_tokens": 6315,
+      "completion_tokens": 72,
+      "tokens_sent_est": 154,
+      "tokens_reprocessed": 154,
+      "prefill_ms": 75.871,
+      "decode_ms": 1208.183,
+      "tool_ms": 0.2793220000398833,
+      "wall_ms": 1296.674557000017,
+      "n_tool_calls": 2,
+      "call_validity": [
+        {
+          "name": "get_symbol_by_name",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        },
+        {
+          "name": "place_order",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 6161,
+      "previous_prompt_tokens": 6161,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 110,
+      "tool_chars_sent": 100,
+      "elapsed_ms": 21413.231544999973,
+      "tool_calls": [
+        {
+          "name": "get_symbol_by_name",
+          "arguments": {
+            "name": "Zeta Corp"
+          }
+        },
+        {
+          "name": "place_order",
+          "arguments": {
+            "order_type": "Buy",
+            "symbol": "ZETA",
+            "price": 120,
+            "amount": 100
+          }
+        }
+      ],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 2,
+      "user_chars": 148,
+      "prompt_tokens": 6438,
+      "completion_tokens": 515,
+      "tokens_sent_est": 123,
+      "tokens_reprocessed": 123,
+      "prefill_ms": 83.59,
+      "decode_ms": 8828.467,
+      "tool_ms": null,
+      "wall_ms": 8924.629447999961,
+      "n_tool_calls": 0,
+      "call_validity": [],
+      "cache_prompt": true,
+      "tokens_cached": 6315,
+      "previous_prompt_tokens": 6315,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 0,
+      "tool_chars_sent": 0,
+      "elapsed_ms": 30338.339908999955,
+      "tool_calls": [],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 3,
+      "user_chars": 89,
+      "prompt_tokens": 6553,
+      "completion_tokens": 30,
+      "tokens_sent_est": 115,
+      "tokens_reprocessed": 115,
+      "prefill_ms": 64.988,
+      "decode_ms": 518.216,
+      "tool_ms": 0.18301200003634222,
+      "wall_ms": 595.9285429999568,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "get_order_details",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 6438,
+      "previous_prompt_tokens": 6438,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 7346,
+      "tool_chars_sent": 90,
+      "elapsed_ms": 30934.427562999987,
+      "tool_calls": [
+        {
+          "name": "get_order_details",
+          "arguments": {
+            "order_id": 12446
+          }
+        }
+      ],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 3,
+      "user_chars": 89,
+      "prompt_tokens": 6628,
+      "completion_tokens": 266,
+      "tokens_sent_est": 75,
+      "tokens_reprocessed": 75,
+      "prefill_ms": 52.433,
+      "decode_ms": 4269.644,
+      "tool_ms": null,
+      "wall_ms": 4336.114234999968,
+      "n_tool_calls": 0,
+      "call_validity": [],
+      "cache_prompt": true,
+      "tokens_cached": 6553,
+      "previous_prompt_tokens": 6553,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 0,
+      "tool_chars_sent": 0,
+      "elapsed_ms": 35270.83987599997,
+      "tool_calls": [],
+      "blocked_calls": [],
+      "nudged": false
+    }
+  ],
+  "n_messages": 27,
+  "first_request_ms": 2510.2477149999913,
+  "session_wall_ms": 35266.57304299982,
+  "prefill_ms_total": 1491.337,
+  "decode_ms_total": 33070.679000000004
+}

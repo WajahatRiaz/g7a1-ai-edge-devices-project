@@ -1,0 +1,341 @@
+{
+  "task_id": "multi_turn_long_context_105",
+  "seed": 1,
+  "teacher_forced": false,
+  "context_policy": {
+    "name": "filter",
+    "budget": 4000
+  },
+  "wall_ms": 32217.258130998744,
+  "first_call_ms": 606.9172329989669,
+  "final_prompt_tokens": 6727,
+  "in_target_band": false,
+  "cache_check": {
+    "rendered_pairs": 0,
+    "rewritten_prefixes": 0,
+    "compared": 5,
+    "exact": 0,
+    "covered": 4,
+    "shortfall_tokens": 254
+  },
+  "success": true,
+  "error": null,
+  "long_context": true,
+  "scores": {
+    "scored": true,
+    "long_context": true,
+    "session_success": true,
+    "first_failed_turn": null,
+    "turns_ok": 2,
+    "turns_total": 2,
+    "per_turn_accuracy": 1.0,
+    "irrelevance_violations": 0,
+    "call_match_rates": {
+      "names_exact": 0.5,
+      "names_cover": 1.0,
+      "args_exact": 0.0,
+      "args_cover": 0.5
+    },
+    "turns": [
+      {
+        "turn": 0,
+        "ground_truth_calls": [
+          "get_stock_info(symbol='QUAS')"
+        ],
+        "model_calls": [
+          "get_symbol_by_name(name='Quasar Ltd.')",
+          "get_stock_info(symbol='QUAS')"
+        ],
+        "call_match": {
+          "names_exact": false,
+          "names_cover": true,
+          "args_exact": false,
+          "args_cover": true,
+          "missing_calls": [],
+          "extra_calls": [
+            "get_symbol_by_name{'name': 'Quasar Ltd.'}"
+          ]
+        },
+        "ok": true,
+        "state_ok": true,
+        "response_ok": true,
+        "error_type": null
+      },
+      {
+        "turn": 1,
+        "ground_truth_calls": [
+          "get_available_stocks('Technology')",
+          "add_to_watchlist(stock='AAPL')",
+          "add_to_watchlist(stock='GOOG')",
+          "add_to_watchlist(stock='MSFT')"
+        ],
+        "model_calls": [
+          "get_available_stocks(sector='Technology')",
+          "add_to_watchlist(stock='AAPL')",
+          "add_to_watchlist(stock='GOOG')",
+          "add_to_watchlist(stock='MSFT')"
+        ],
+        "call_match": {
+          "names_exact": true,
+          "names_cover": true,
+          "args_exact": false,
+          "args_cover": false,
+          "missing_calls": [
+            "get_available_stocks{'_pos0': 'Technology'}"
+          ],
+          "extra_calls": [
+            "get_available_stocks{'sector': 'Technology'}"
+          ]
+        },
+        "ok": true,
+        "state_ok": true,
+        "response_ok": true,
+        "error_type": null
+      }
+    ]
+  },
+  "success_check_detail": null,
+  "turns": [
+    {
+      "turn_index": 0,
+      "user_chars": 59,
+      "prompt_tokens": 5722,
+      "completion_tokens": 25,
+      "tokens_sent_est": 5722,
+      "tokens_reprocessed": 17,
+      "prefill_ms": 78.989,
+      "decode_ms": 518.618,
+      "tool_ms": 0.31644400041841436,
+      "wall_ms": 606.8053340004553,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "get_symbol_by_name",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 5705,
+      "previous_prompt_tokens": null,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 18,
+      "tool_chars_sent": 17,
+      "elapsed_ms": 606.9172329989669,
+      "tool_calls": [
+        {
+          "name": "get_symbol_by_name",
+          "arguments": {
+            "name": "Quasar Ltd."
+          }
+        }
+      ],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 0,
+      "user_chars": 59,
+      "prompt_tokens": 5765,
+      "completion_tokens": 216,
+      "tokens_sent_est": 43,
+      "tokens_reprocessed": 19,
+      "prefill_ms": 46.723,
+      "decode_ms": 4583.302,
+      "tool_ms": 0.4160919997957535,
+      "wall_ms": 4640.080401999512,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "get_stock_info",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 5746,
+      "previous_prompt_tokens": 5722,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 7984,
+      "tool_chars_sent": 54,
+      "elapsed_ms": 5247.501449999618,
+      "tool_calls": [
+        {
+          "name": "get_stock_info",
+          "arguments": {
+            "symbol": "QUAS"
+          }
+        }
+      ],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 0,
+      "user_chars": 59,
+      "prompt_tokens": 6019,
+      "completion_tokens": 221,
+      "tokens_sent_est": 254,
+      "tokens_reprocessed": 39,
+      "prefill_ms": 51.863,
+      "decode_ms": 4700.96,
+      "tool_ms": null,
+      "wall_ms": 4762.9452269993635,
+      "n_tool_calls": 0,
+      "call_validity": [],
+      "cache_prompt": true,
+      "tokens_cached": 5980,
+      "previous_prompt_tokens": 5765,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 0,
+      "tool_chars_sent": 0,
+      "elapsed_ms": 10011.0238569996,
+      "tool_calls": [],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 1,
+      "user_chars": 196,
+      "prompt_tokens": 5950,
+      "completion_tokens": 371,
+      "tokens_sent_est": 0,
+      "tokens_reprocessed": 185,
+      "prefill_ms": 87.564,
+      "decode_ms": 7848.832,
+      "tool_ms": 0.2134589994966518,
+      "wall_ms": 7946.2523740003235,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "get_available_stocks",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 5765,
+      "previous_prompt_tokens": 6019,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 7051,
+      "tool_chars_sent": 44,
+      "elapsed_ms": 17957.428657999117,
+      "tool_calls": [
+        {
+          "name": "get_available_stocks",
+          "arguments": {
+            "sector": "Technology"
+          }
+        }
+      ],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 1,
+      "user_chars": 196,
+      "prompt_tokens": 6349,
+      "completion_tokens": 319,
+      "tokens_sent_est": 399,
+      "tokens_reprocessed": 29,
+      "prefill_ms": 62.344,
+      "decode_ms": 6802.351,
+      "tool_ms": 0.4500880004343344,
+      "wall_ms": 6875.843797999551,
+      "n_tool_calls": 3,
+      "call_validity": [
+        {
+          "name": "add_to_watchlist",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        },
+        {
+          "name": "add_to_watchlist",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        },
+        {
+          "name": "add_to_watchlist",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 6320,
+      "previous_prompt_tokens": 5950,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 117,
+      "tool_chars_sent": 108,
+      "elapsed_ms": 24833.66002099865,
+      "tool_calls": [
+        {
+          "name": "add_to_watchlist",
+          "arguments": {
+            "stock": "AAPL"
+          }
+        },
+        {
+          "name": "add_to_watchlist",
+          "arguments": {
+            "stock": "GOOG"
+          }
+        },
+        {
+          "name": "add_to_watchlist",
+          "arguments": {
+            "stock": "MSFT"
+          }
+        }
+      ],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 1,
+      "user_chars": 196,
+      "prompt_tokens": 6727,
+      "completion_tokens": 342,
+      "tokens_sent_est": 378,
+      "tokens_reprocessed": 60,
+      "prefill_ms": 66.656,
+      "decode_ms": 7302.651,
+      "tool_ms": null,
+      "wall_ms": 7382.900255001005,
+      "n_tool_calls": 0,
+      "call_validity": [],
+      "cache_prompt": true,
+      "tokens_cached": 6667,
+      "previous_prompt_tokens": 6349,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 0,
+      "tool_chars_sent": 0,
+      "elapsed_ms": 32217.20481599914,
+      "tool_calls": [],
+      "blocked_calls": [],
+      "nudged": false
+    }
+  ],
+  "n_messages": 15,
+  "first_request_ms": 606.8053340004553,
+  "session_wall_ms": 32214.82739000021,
+  "prefill_ms_total": 394.139,
+  "decode_ms_total": 31756.714
+}

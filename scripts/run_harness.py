@@ -19,6 +19,7 @@ sys.path.insert(
 )
 
 from a1_agent.client import LlamaServerClient
+from a1_agent.context import OutputPolicy
 from a1_agent.harness import AgentHarness, write_session_log
 
 
@@ -30,6 +31,39 @@ def load_jsonl(path: Path) -> list[dict]:
             if line:
                 rows.append(json.loads(line))
     return rows
+
+
+def make_harness(
+    cfg: dict, *, seed: int | None = None, base_url: str | None = None,
+    long_context: bool | None = None, policy: str | None = None, budget: int | None = None,
+) -> AgentHarness:
+    with open(ROOT / cfg["tool_subset"], encoding="utf-8") as f:
+        subset = json.load(f)
+    server = cfg["server"]
+    settings = cfg["client"]
+    client = LlamaServerClient(
+        base_url=base_url or f"http://{server['host']}:{server['port']}",
+        cache_prompt=bool(settings["cache_prompt"]),
+        temperature=float(settings["temperature"]),
+        top_p=float(settings["top_p"]),
+        top_k=int(settings.get("top_k", 20)),
+        max_tokens=int(settings["max_tokens"]),
+        timeout_s=float(os.environ.get("A1_CLIENT_TIMEOUT_S", settings.get("timeout_s", 1800))),
+        chat_template_kwargs={"enable_thinking": settings.get("enable_thinking", True)},
+        seed=seed if seed is not None else settings.get("seed"),
+    )
+    return AgentHarness(
+        client, subset["backends"],
+        long_context=settings.get("long_context", False) if long_context is None else long_context,
+        put_schemas_in_system=bool(settings["schemas_in_system_prompt"]),
+        pass_tools_api=bool(settings.get("pass_tools_api", True)),
+        tool_choice=settings.get("tool_choice", "auto"),
+        **{key: bool(settings.get(key, False)) for key in ("rules", "checker", "nudge")},
+        policy=OutputPolicy(
+            policy or settings.get("context_policy", "legacy"),
+            budget if budget is not None else settings.get("output_budget", 12000),
+        ),
+    )
 
 
 def main() -> None:
@@ -48,29 +82,23 @@ def main() -> None:
     parser.add_argument("--task-id", default=None, help="Run a single task id")
     parser.add_argument("--limit", type=int, default=None)
     parser.add_argument("--base-url", default=None)
+    parser.add_argument("--seed", type=int)
+    parser.add_argument("--check-template", action="store_true",
+                        help="Compare rendered prompts with /apply-template during diagnostic runs")
+    parser.add_argument("--out-dir", type=Path, help="Results root for this run")
+    parser.add_argument("--teacher-forced", action="store_true",
+                        help="Evaluate each turn after replaying its reference prefix")
+    parser.add_argument("--context-policy", choices=["legacy", "full", "filter"])
+    parser.add_argument("--output-budget", type=int, help="Characters per tool output")
     parser.add_argument(
         "--long-context",
-        dest="long_context",
-        action="store_true",
-        default=False,
-        help=(
-            "Use BFCL long-context backend dumps (huge TradingBot history). "
-            "Off by default — can OOM the Pi with BF16 + very large -c."
-        ),
-    )
-    parser.add_argument(
-        "--no-long-context",
-        dest="long_context",
-        action="store_false",
-        help="Disable verbose long-context tool dumps (default; safer on the Pi)",
+        action=argparse.BooleanOptionalAction, default=None,
+        help="Override client.long_context in the experiment YAML",
     )
     args = parser.parse_args()
 
     with open(args.config, encoding="utf-8") as f:
         cfg = yaml.safe_load(f)
-    with open(ROOT / cfg["tool_subset"], encoding="utf-8") as f:
-        subset = json.load(f)
-
     if args.tasks_file:
         tasks_path = Path(args.tasks_file)
         if not tasks_path.is_absolute():
@@ -85,58 +113,36 @@ def main() -> None:
     if not tasks:
         raise SystemExit(f"No tasks selected from {tasks_path}")
 
-    host = cfg["server"]["host"]
-    port = cfg["server"]["port"]
-    base_url = args.base_url or f"http://{host}:{port}"
-    client_cfg = cfg["client"]
-    enable_thinking = bool(client_cfg.get("enable_thinking", True))
-    timeout_s = float(
-        os.environ.get("A1_CLIENT_TIMEOUT_S", client_cfg.get("timeout_s", 1800.0))
+    if args.teacher_forced and any(not t.get("ground_truth") for t in tasks):
+        parser.error("--teacher-forced requires ground truth for every selected task")
+    harness = make_harness(
+        cfg, seed=args.seed, base_url=args.base_url, long_context=args.long_context,
+        policy=args.context_policy, budget=args.output_budget,
     )
-    client = LlamaServerClient(
-        base_url=base_url,
-        cache_prompt=bool(client_cfg["cache_prompt"]),
-        temperature=float(client_cfg["temperature"]),
-        top_p=float(client_cfg["top_p"]),
-        top_k=int(client_cfg.get("top_k", 20)),
-        max_tokens=int(client_cfg["max_tokens"]),
-        timeout_s=timeout_s,
-        chat_template_kwargs={"enable_thinking": enable_thinking},
-    )
-    if not client.health():
-        raise SystemExit(
-            f"llama-server not healthy at {base_url}. Start it first "
-            "(see README Commands)."
-        )
-
-    harness = AgentHarness(
-        client,
-        subset["backends"],
-        long_context=bool(args.long_context),
-        put_schemas_in_system=bool(client_cfg["schemas_in_system_prompt"]),
-        pass_tools_api=bool(client_cfg.get("pass_tools_api", True)),
-        tool_choice=client_cfg.get("tool_choice", "auto"),
-    )
-    print(
-        f"harness: long_context={args.long_context} "
-        f"pass_tools_api={client_cfg.get('pass_tools_api', True)} "
-        f"enable_thinking={enable_thinking} "
-        f"temperature={client_cfg['temperature']} top_p={client_cfg['top_p']} "
-        f"top_k={client_cfg.get('top_k', 20)}",
-        flush=True,
-    )
+    harness.client.check_template = args.check_template
+    if not harness.client.health():
+        raise SystemExit(f"Start llama-server at {harness.client.base_url} first")
+    print(f"long_context={harness.long_context} seed={harness.client.seed} policy={harness.policy}")
 
     metrics_root = (
         Path(os.environ["A1_RESULTS_DIR"])
         if os.environ.get("A1_RESULTS_DIR")
         else ROOT / cfg["metrics_dir"]
     )
+    if args.out_dir:
+        metrics_root = args.out_dir
+    elif not os.environ.get("A1_RESULTS_DIR") and (args.seed is not None or args.teacher_forced
+                                                   or args.context_policy or args.output_budget):
+        mode = "isolated" if args.teacher_forced else "free"
+        length = "long" if harness.long_context else "short"
+        metrics_root /= cfg["name"]
+        metrics_root /= f"{mode}-{length}-{harness.policy.name}-{harness.policy.budget}-seed-{harness.client.seed}"
     out_dir = metrics_root / args.split
     out_dir.mkdir(parents=True, exist_ok=True)
     summary = []
     for task in tasks:
         print(f"running {task['id']} ...", flush=True)
-        result = harness.run_task(task)
+        result = harness.run_task(task, teacher_forced=args.teacher_forced)
         write_session_log(result, out_dir / f"{task['id']}.json")
         ok_calls = sum(
             1
@@ -156,7 +162,11 @@ def main() -> None:
                 "task_id": result.task_id,
                 "success": result.success,
                 "error": result.error,
-                "n_turns": len(result.turns),
+                "n_turns": len({turn.turn_index for turn in result.turns}),
+                "n_requests": len(result.turns),
+                "seed": result.seed,
+                "teacher_forced": result.teacher_forced,
+                "final_prompt_tokens": result.turns[-1].prompt_tokens if result.turns else None,
                 "call_validity": f"{ok_calls}/{total_calls}",
                 "per_turn_accuracy": per_turn,
                 "first_failed_turn": scores.get("first_failed_turn"),

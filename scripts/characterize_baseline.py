@@ -3,7 +3,7 @@
 Baseline characterization helpers (Task 3).
 
 Measure prefill and decode at several prompt lengths via llama-server.
-On the Pi, scripts/sample_device.sh records power, temperature, and memory (default every 10 min)
+On the Pi, scripts/sample_device.sh records power, temperature, and memory (default every 2 s)
 around this sweep.
 """
 

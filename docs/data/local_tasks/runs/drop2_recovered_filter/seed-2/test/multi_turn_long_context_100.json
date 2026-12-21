@@ -1,0 +1,748 @@
+{
+  "task_id": "multi_turn_long_context_100",
+  "seed": 2,
+  "teacher_forced": false,
+  "context_policy": {
+    "name": "filter",
+    "budget": 4000
+  },
+  "wall_ms": 6376.058441001078,
+  "first_call_ms": 1380.535565000173,
+  "final_prompt_tokens": 6551,
+  "in_target_band": false,
+  "cache_check": {
+    "rendered_pairs": 0,
+    "rewritten_prefixes": 0,
+    "compared": 15,
+    "exact": 0,
+    "covered": 15,
+    "shortfall_tokens": 0
+  },
+  "success": false,
+  "error": null,
+  "long_context": true,
+  "scores": {
+    "scored": true,
+    "long_context": true,
+    "session_success": false,
+    "first_failed_turn": 1,
+    "turns_ok": 1,
+    "turns_total": 2,
+    "per_turn_accuracy": 0.5,
+    "irrelevance_violations": 0,
+    "call_match_rates": {
+      "names_exact": 0.0,
+      "names_cover": 1.0,
+      "args_exact": 0.0,
+      "args_cover": 0.5
+    },
+    "turns": [
+      {
+        "turn": 0,
+        "ground_truth_calls": [
+          "get_stock_info(symbol='NVDA')"
+        ],
+        "model_calls": [
+          "get_stock_info(symbol='NVDA')",
+          "get_stock_info(symbol='NVDA')",
+          "get_stock_info(symbol='NVDA')",
+          "get_stock_info(symbol='NVDA')",
+          "get_stock_info(symbol='NVDA')",
+          "get_stock_info(symbol='NVDA')",
+          "get_stock_info(symbol='NVDA')",
+          "get_stock_info(symbol='NVDA')"
+        ],
+        "call_match": {
+          "names_exact": false,
+          "names_cover": true,
+          "args_exact": false,
+          "args_cover": true,
+          "missing_calls": [],
+          "extra_calls": [
+            "get_stock_info{'symbol': 'NVDA'}",
+            "get_stock_info{'symbol': 'NVDA'}",
+            "get_stock_info{'symbol': 'NVDA'}",
+            "get_stock_info{'symbol': 'NVDA'}",
+            "get_stock_info{'symbol': 'NVDA'}",
+            "get_stock_info{'symbol': 'NVDA'}",
+            "get_stock_info{'symbol': 'NVDA'}"
+          ]
+        },
+        "ok": true,
+        "state_ok": true,
+        "response_ok": true,
+        "error_type": null
+      },
+      {
+        "turn": 1,
+        "ground_truth_calls": [
+          "fund_account(amount=2203.4)"
+        ],
+        "model_calls": [
+          "trading_login(username='Ramkumar', password='hello123')",
+          "get_account_info()",
+          "fund_account(amount=10000)",
+          "get_account_info()",
+          "get_account_info()",
+          "get_account_info()",
+          "get_account_info()",
+          "get_account_info()"
+        ],
+        "call_match": {
+          "names_exact": false,
+          "names_cover": true,
+          "args_exact": false,
+          "args_cover": false,
+          "missing_calls": [
+            "fund_account{'amount': 2203.4}"
+          ],
+          "extra_calls": [
+            "trading_login{'password': 'hello123', 'username': 'Ramkumar'}",
+            "get_account_info{}",
+            "get_account_info{}",
+            "get_account_info{}",
+            "get_account_info{}",
+            "get_account_info{}",
+            "get_account_info{}",
+            "fund_account{'amount': 10000.0}"
+          ]
+        },
+        "state_differences": {
+          "account_info": {
+            "model": {
+              "account_id": 12345,
+              "balance": 20000.0,
+              "binding_card": 1974202140965533
+            },
+            "ground_truth": {
+              "account_id": 12345,
+              "balance": 12203.4,
+              "binding_card": 1974202140965533
+            }
+          },
+          "transaction_history": {
+            "model": [
+              {
+                "type": "deposit",
+                "amount": 10000,
+                "timestamp": "2024-09-02 05:40:15"
+              }
+            ],
+            "ground_truth": [
+              {
+                "type": "deposit",
+                "amount": 2203.4,
+                "timestamp": "2024-09-02 05:40:15"
+              }
+            ]
+          }
+        },
+        "ok": false,
+        "state_ok": false,
+        "response_ok": false,
+        "error_type": "instance_state_mismatch"
+      }
+    ]
+  },
+  "success_check_detail": null,
+  "turns": [
+    {
+      "turn_index": 0,
+      "user_chars": 222,
+      "prompt_tokens": 5541,
+      "completion_tokens": 22,
+      "tokens_sent_est": 5541,
+      "tokens_reprocessed": 49,
+      "prefill_ms": 37.152,
+      "decode_ms": 266.863,
+      "tool_ms": 0.602968999373843,
+      "wall_ms": 1380.4074919989944,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "get_stock_info",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 5492,
+      "previous_prompt_tokens": null,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 7983,
+      "tool_chars_sent": 53,
+      "elapsed_ms": 1380.535565000173,
+      "tool_calls": [
+        {
+          "name": "get_stock_info",
+          "arguments": {
+            "symbol": "NVDA"
+          }
+        }
+      ]
+    },
+    {
+      "turn_index": 0,
+      "user_chars": 222,
+      "prompt_tokens": 5601,
+      "completion_tokens": 22,
+      "tokens_sent_est": 60,
+      "tokens_reprocessed": 39,
+      "prefill_ms": 42.464,
+      "decode_ms": 325.938,
+      "tool_ms": 0.5541449991142144,
+      "wall_ms": 383.0507889997534,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "get_stock_info",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 5562,
+      "previous_prompt_tokens": 5541,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 7983,
+      "tool_chars_sent": 53,
+      "elapsed_ms": 1764.3920589998743,
+      "tool_calls": [
+        {
+          "name": "get_stock_info",
+          "arguments": {
+            "symbol": "NVDA"
+          }
+        }
+      ]
+    },
+    {
+      "turn_index": 0,
+      "user_chars": 222,
+      "prompt_tokens": 5661,
+      "completion_tokens": 22,
+      "tokens_sent_est": 60,
+      "tokens_reprocessed": 39,
+      "prefill_ms": 26.418,
+      "decode_ms": 254.455,
+      "tool_ms": 0.7489929994335398,
+      "wall_ms": 299.2201840006601,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "get_stock_info",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 5622,
+      "previous_prompt_tokens": 5601,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 7983,
+      "tool_chars_sent": 53,
+      "elapsed_ms": 2064.376535001429,
+      "tool_calls": [
+        {
+          "name": "get_stock_info",
+          "arguments": {
+            "symbol": "NVDA"
+          }
+        }
+      ]
+    },
+    {
+      "turn_index": 0,
+      "user_chars": 222,
+      "prompt_tokens": 5721,
+      "completion_tokens": 22,
+      "tokens_sent_est": 60,
+      "tokens_reprocessed": 39,
+      "prefill_ms": 33.021,
+      "decode_ms": 275.725,
+      "tool_ms": 0.45446399963111617,
+      "wall_ms": 324.01882500016654,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "get_stock_info",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 5682,
+      "previous_prompt_tokens": 5661,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 7983,
+      "tool_chars_sent": 53,
+      "elapsed_ms": 2389.3149180003093,
+      "tool_calls": [
+        {
+          "name": "get_stock_info",
+          "arguments": {
+            "symbol": "NVDA"
+          }
+        }
+      ]
+    },
+    {
+      "turn_index": 0,
+      "user_chars": 222,
+      "prompt_tokens": 5781,
+      "completion_tokens": 22,
+      "tokens_sent_est": 60,
+      "tokens_reprocessed": 39,
+      "prefill_ms": 46.207,
+      "decode_ms": 309.585,
+      "tool_ms": 0.44539099872054067,
+      "wall_ms": 371.99210399921867,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "get_stock_info",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 5742,
+      "previous_prompt_tokens": 5721,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 7983,
+      "tool_chars_sent": 53,
+      "elapsed_ms": 2761.922907000553,
+      "tool_calls": [
+        {
+          "name": "get_stock_info",
+          "arguments": {
+            "symbol": "NVDA"
+          }
+        }
+      ]
+    },
+    {
+      "turn_index": 0,
+      "user_chars": 222,
+      "prompt_tokens": 5841,
+      "completion_tokens": 22,
+      "tokens_sent_est": 60,
+      "tokens_reprocessed": 39,
+      "prefill_ms": 29.118,
+      "decode_ms": 266.566,
+      "tool_ms": 0.4893509994872147,
+      "wall_ms": 313.6123629992653,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "get_stock_info",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 5802,
+      "previous_prompt_tokens": 5781,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 7983,
+      "tool_chars_sent": 53,
+      "elapsed_ms": 3076.170385000296,
+      "tool_calls": [
+        {
+          "name": "get_stock_info",
+          "arguments": {
+            "symbol": "NVDA"
+          }
+        }
+      ]
+    },
+    {
+      "turn_index": 0,
+      "user_chars": 222,
+      "prompt_tokens": 5901,
+      "completion_tokens": 22,
+      "tokens_sent_est": 60,
+      "tokens_reprocessed": 39,
+      "prefill_ms": 33.031,
+      "decode_ms": 297.931,
+      "tool_ms": 0.48071799938043114,
+      "wall_ms": 350.5905749989324,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "get_stock_info",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 5862,
+      "previous_prompt_tokens": 5841,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 7983,
+      "tool_chars_sent": 53,
+      "elapsed_ms": 3427.4419710000075,
+      "tool_calls": [
+        {
+          "name": "get_stock_info",
+          "arguments": {
+            "symbol": "NVDA"
+          }
+        }
+      ]
+    },
+    {
+      "turn_index": 0,
+      "user_chars": 222,
+      "prompt_tokens": 5961,
+      "completion_tokens": 22,
+      "tokens_sent_est": 60,
+      "tokens_reprocessed": 39,
+      "prefill_ms": 47.238,
+      "decode_ms": 290.21,
+      "tool_ms": 0.489756001115893,
+      "wall_ms": 358.1723460010835,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "get_stock_info",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 5922,
+      "previous_prompt_tokens": 5901,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 7983,
+      "tool_chars_sent": 53,
+      "elapsed_ms": 3786.3052200009406,
+      "tool_calls": [
+        {
+          "name": "get_stock_info",
+          "arguments": {
+            "symbol": "NVDA"
+          }
+        }
+      ]
+    },
+    {
+      "turn_index": 1,
+      "user_chars": 327,
+      "prompt_tokens": 6101,
+      "completion_tokens": 32,
+      "tokens_sent_est": 140,
+      "tokens_reprocessed": 119,
+      "prefill_ms": 47.232,
+      "decode_ms": 416.741,
+      "tool_ms": 0.1972030004253611,
+      "wall_ms": 485.724714000753,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "trading_login",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 5982,
+      "previous_prompt_tokens": 5961,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 31,
+      "tool_chars_sent": 30,
+      "elapsed_ms": 4272.718481000993,
+      "tool_calls": [
+        {
+          "name": "trading_login",
+          "arguments": {
+            "username": "Ramkumar",
+            "password": "hello123"
+          }
+        }
+      ]
+    },
+    {
+      "turn_index": 1,
+      "user_chars": 327,
+      "prompt_tokens": 6152,
+      "completion_tokens": 17,
+      "tokens_sent_est": 51,
+      "tokens_reprocessed": 20,
+      "prefill_ms": 24.711,
+      "decode_ms": 231.691,
+      "tool_ms": 0.18864300000132062,
+      "wall_ms": 278.3245039991016,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "get_account_info",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 6132,
+      "previous_prompt_tokens": 6101,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 75,
+      "tool_chars_sent": 70,
+      "elapsed_ms": 4551.422792001176,
+      "tool_calls": [
+        {
+          "name": "get_account_info",
+          "arguments": {}
+        }
+      ]
+    },
+    {
+      "turn_index": 1,
+      "user_chars": 327,
+      "prompt_tokens": 6221,
+      "completion_tokens": 23,
+      "tokens_sent_est": 69,
+      "tokens_reprocessed": 53,
+      "prefill_ms": 36.378,
+      "decode_ms": 304.569,
+      "tool_ms": 0.2602780004963279,
+      "wall_ms": 364.97850799969456,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "fund_account",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 6168,
+      "previous_prompt_tokens": 6152,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 65,
+      "tool_chars_sent": 62,
+      "elapsed_ms": 4916.772461001528,
+      "tool_calls": [
+        {
+          "name": "fund_account",
+          "arguments": {
+            "amount": 10000
+          }
+        }
+      ]
+    },
+    {
+      "turn_index": 1,
+      "user_chars": 327,
+      "prompt_tokens": 6275,
+      "completion_tokens": 17,
+      "tokens_sent_est": 54,
+      "tokens_reprocessed": 39,
+      "prefill_ms": 29.311,
+      "decode_ms": 219.892,
+      "tool_ms": 0.18866999926103745,
+      "wall_ms": 272.41303399932804,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "get_account_info",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 6236,
+      "previous_prompt_tokens": 6221,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 75,
+      "tool_chars_sent": 70,
+      "elapsed_ms": 5189.6605740003,
+      "tool_calls": [
+        {
+          "name": "get_account_info",
+          "arguments": {}
+        }
+      ]
+    },
+    {
+      "turn_index": 1,
+      "user_chars": 327,
+      "prompt_tokens": 6344,
+      "completion_tokens": 17,
+      "tokens_sent_est": 69,
+      "tokens_reprocessed": 53,
+      "prefill_ms": 41.031,
+      "decode_ms": 233.185,
+      "tool_ms": 0.1781189985194942,
+      "wall_ms": 299.0696040014882,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "get_account_info",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 6291,
+      "previous_prompt_tokens": 6275,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 75,
+      "tool_chars_sent": 70,
+      "elapsed_ms": 5489.108442001452,
+      "tool_calls": [
+        {
+          "name": "get_account_info",
+          "arguments": {}
+        }
+      ]
+    },
+    {
+      "turn_index": 1,
+      "user_chars": 327,
+      "prompt_tokens": 6413,
+      "completion_tokens": 17,
+      "tokens_sent_est": 69,
+      "tokens_reprocessed": 53,
+      "prefill_ms": 34.727,
+      "decode_ms": 222.803,
+      "tool_ms": 0.181937999514048,
+      "wall_ms": 282.8072339998471,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "get_account_info",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 6360,
+      "previous_prompt_tokens": 6344,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 75,
+      "tool_chars_sent": 70,
+      "elapsed_ms": 5772.279789000095,
+      "tool_calls": [
+        {
+          "name": "get_account_info",
+          "arguments": {}
+        }
+      ]
+    },
+    {
+      "turn_index": 1,
+      "user_chars": 327,
+      "prompt_tokens": 6482,
+      "completion_tokens": 17,
+      "tokens_sent_est": 69,
+      "tokens_reprocessed": 53,
+      "prefill_ms": 48.718,
+      "decode_ms": 225.791,
+      "tool_ms": 0.18048799938696902,
+      "wall_ms": 299.9295230001735,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "get_account_info",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 6429,
+      "previous_prompt_tokens": 6413,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 75,
+      "tool_chars_sent": 70,
+      "elapsed_ms": 6072.583378001582,
+      "tool_calls": [
+        {
+          "name": "get_account_info",
+          "arguments": {}
+        }
+      ]
+    },
+    {
+      "turn_index": 1,
+      "user_chars": 327,
+      "prompt_tokens": 6551,
+      "completion_tokens": 17,
+      "tokens_sent_est": 69,
+      "tokens_reprocessed": 53,
+      "prefill_ms": 50.172,
+      "decode_ms": 227.519,
+      "tool_ms": 0.34021999999822583,
+      "wall_ms": 302.69208600111597,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "get_account_info",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 6498,
+      "previous_prompt_tokens": 6482,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 75,
+      "tool_chars_sent": 70,
+      "elapsed_ms": 6375.650155001495,
+      "tool_calls": [
+        {
+          "name": "get_account_info",
+          "arguments": {}
+        }
+      ]
+    }
+  ],
+  "n_messages": 35
+}

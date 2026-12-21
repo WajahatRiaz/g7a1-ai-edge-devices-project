@@ -1,0 +1,265 @@
+{
+  "task_id": "multi_turn_long_context_132",
+  "seed": 2,
+  "teacher_forced": false,
+  "context_policy": {
+    "name": "filter",
+    "budget": 4000
+  },
+  "wall_ms": 44369.84625700006,
+  "first_call_ms": 6770.744463000483,
+  "final_prompt_tokens": 7088,
+  "in_target_band": false,
+  "cache_check": {
+    "rendered_pairs": 0,
+    "rewritten_prefixes": 0,
+    "compared": 4,
+    "exact": 1,
+    "covered": 3,
+    "shortfall_tokens": 368
+  },
+  "success": false,
+  "error": null,
+  "long_context": true,
+  "scores": {
+    "scored": true,
+    "long_context": true,
+    "session_success": false,
+    "first_failed_turn": 1,
+    "turns_ok": 1,
+    "turns_total": 2,
+    "per_turn_accuracy": 0.5,
+    "irrelevance_violations": 0,
+    "call_match_rates": {
+      "names_exact": 0.5,
+      "names_cover": 0.5,
+      "args_exact": 0.5,
+      "args_cover": 0.5
+    },
+    "turns": [
+      {
+        "turn": 0,
+        "ground_truth_calls": [
+          "get_stock_info(symbol='SYNX')",
+          "add_to_watchlist(stock='SYNX')"
+        ],
+        "model_calls": [
+          "get_stock_info(symbol='SYNX')",
+          "add_to_watchlist(stock='SYNX')"
+        ],
+        "call_match": {
+          "names_exact": true,
+          "names_cover": true,
+          "args_exact": true,
+          "args_cover": true,
+          "missing_calls": [],
+          "extra_calls": []
+        },
+        "ok": true,
+        "state_ok": true,
+        "response_ok": true,
+        "error_type": null
+      },
+      {
+        "turn": 1,
+        "ground_truth_calls": [
+          "get_order_details(order_id=12446)"
+        ],
+        "model_calls": [
+          "get_order_history()"
+        ],
+        "call_match": {
+          "names_exact": false,
+          "names_cover": false,
+          "args_exact": false,
+          "args_cover": false,
+          "missing_calls": [
+            "get_order_details{'order_id': 12446.0}"
+          ],
+          "extra_calls": [
+            "get_order_history{}"
+          ]
+        },
+        "missing_results": [
+          "'{\"id\": 12446, \"order_type\": \"Sell\", \"symbol\": \"GOOG\", \"price\": 2840.56, \"amount\": 5, \"status\": \"Pending\", \"metadata\": {\"company_overview\": \"\\\\n    GOOG is one of the most influential companies in its sector. With a global reach, GOOG has been instrumental\\\\n    in shaping its industry. From groundb..."
+        ],
+        "ok": false,
+        "state_ok": true,
+        "response_ok": false,
+        "error_type": "execution_response_mismatch"
+      }
+    ]
+  },
+  "success_check_detail": null,
+  "turns": [
+    {
+      "turn_index": 0,
+      "user_chars": 150,
+      "prompt_tokens": 5743,
+      "completion_tokens": 316,
+      "tokens_sent_est": 5743,
+      "tokens_reprocessed": 38,
+      "prefill_ms": 64.201,
+      "decode_ms": 6696.674,
+      "tool_ms": 0.6111980001151096,
+      "wall_ms": 6770.620514000257,
+      "n_tool_calls": 2,
+      "call_validity": [
+        {
+          "name": "get_stock_info",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        },
+        {
+          "name": "add_to_watchlist",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 5705,
+      "previous_prompt_tokens": null,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 8014,
+      "tool_chars_sent": 82,
+      "elapsed_ms": 6770.744463000483,
+      "tool_calls": [
+        {
+          "name": "get_stock_info",
+          "arguments": {
+            "symbol": "SYNX"
+          }
+        },
+        {
+          "name": "add_to_watchlist",
+          "arguments": {
+            "stock": "SYNX"
+          }
+        }
+      ],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 0,
+      "user_chars": 150,
+      "prompt_tokens": 6111,
+      "completion_tokens": 268,
+      "tokens_sent_est": 368,
+      "tokens_reprocessed": 53,
+      "prefill_ms": 69.593,
+      "decode_ms": 5743.754,
+      "tool_ms": null,
+      "wall_ms": 5824.939637999705,
+      "n_tool_calls": 0,
+      "call_validity": [],
+      "cache_prompt": true,
+      "tokens_cached": 6058,
+      "previous_prompt_tokens": 5743,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 0,
+      "tool_chars_sent": 0,
+      "elapsed_ms": 12596.476737000557,
+      "tool_calls": [],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 1,
+      "user_chars": 102,
+      "prompt_tokens": 5969,
+      "completion_tokens": 277,
+      "tokens_sent_est": 0,
+      "tokens_reprocessed": 226,
+      "prefill_ms": 106.109,
+      "decode_ms": 5909.875,
+      "tool_ms": null,
+      "wall_ms": 6026.175211000009,
+      "n_tool_calls": 0,
+      "call_validity": [],
+      "cache_prompt": true,
+      "tokens_cached": 5743,
+      "previous_prompt_tokens": 6111,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 0,
+      "tool_chars_sent": 0,
+      "elapsed_ms": 18622.81018200065,
+      "tool_calls": [],
+      "blocked_calls": [],
+      "nudged": true
+    },
+    {
+      "turn_index": 1,
+      "user_chars": 102,
+      "prompt_tokens": 6028,
+      "completion_tokens": 1033,
+      "tokens_sent_est": 59,
+      "tokens_reprocessed": 59,
+      "prefill_ms": 58.104,
+      "decode_ms": 22132.345,
+      "tool_ms": 0.1497230005043093,
+      "wall_ms": 22200.467390000085,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "get_order_history",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 5969,
+      "previous_prompt_tokens": 5969,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 27,
+      "tool_chars_sent": 25,
+      "elapsed_ms": 40823.43556000069,
+      "tool_calls": [
+        {
+          "name": "get_order_history",
+          "arguments": {}
+        }
+      ],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 1,
+      "user_chars": 102,
+      "prompt_tokens": 7088,
+      "completion_tokens": 162,
+      "tokens_sent_est": 1060,
+      "tokens_reprocessed": 45,
+      "prefill_ms": 68.337,
+      "decode_ms": 3464.99,
+      "tool_ms": null,
+      "wall_ms": 3544.886740999573,
+      "n_tool_calls": 0,
+      "call_validity": [],
+      "cache_prompt": true,
+      "tokens_cached": 7043,
+      "previous_prompt_tokens": 6028,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 0,
+      "tool_chars_sent": 0,
+      "elapsed_ms": 44369.80539100023,
+      "tool_calls": [],
+      "blocked_calls": [],
+      "nudged": false
+    }
+  ],
+  "n_messages": 12,
+  "first_request_ms": 6770.620514000257,
+  "session_wall_ms": 44367.08949399963,
+  "prefill_ms_total": 366.344,
+  "decode_ms_total": 43947.638
+}

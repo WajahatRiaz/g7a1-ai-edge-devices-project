@@ -1,0 +1,513 @@
+{
+  "task_id": "multi_turn_long_context_111",
+  "seed": 3,
+  "teacher_forced": false,
+  "context_policy": {
+    "name": "filter",
+    "budget": 4000
+  },
+  "wall_ms": 86369.65107300057,
+  "first_call_ms": 5635.986118000801,
+  "final_prompt_tokens": 7522,
+  "in_target_band": false,
+  "cache_check": {
+    "rendered_pairs": 0,
+    "rewritten_prefixes": 0,
+    "compared": 10,
+    "exact": 0,
+    "covered": 6,
+    "shortfall_tokens": 2973
+  },
+  "success": false,
+  "error": null,
+  "long_context": true,
+  "scores": {
+    "scored": true,
+    "long_context": true,
+    "session_success": false,
+    "first_failed_turn": 2,
+    "turns_ok": 2,
+    "turns_total": 4,
+    "per_turn_accuracy": 0.5,
+    "irrelevance_violations": 0,
+    "call_match_rates": {
+      "names_exact": 0.5,
+      "names_cover": 1.0,
+      "args_exact": 0.25,
+      "args_cover": 0.75
+    },
+    "turns": [
+      {
+        "turn": 0,
+        "ground_truth_calls": [
+          "add_to_watchlist(stock='ZETA')"
+        ],
+        "model_calls": [
+          "get_symbol_by_name(name='Zeta Corp')",
+          "add_to_watchlist(stock='ZETA')"
+        ],
+        "call_match": {
+          "names_exact": false,
+          "names_cover": true,
+          "args_exact": false,
+          "args_cover": true,
+          "missing_calls": [],
+          "extra_calls": [
+            "get_symbol_by_name{'name': 'Zeta Corp'}"
+          ]
+        },
+        "ok": true,
+        "state_ok": true,
+        "response_ok": true,
+        "error_type": null
+      },
+      {
+        "turn": 1,
+        "ground_truth_calls": [
+          "get_order_details(order_id=12345)"
+        ],
+        "model_calls": [
+          "get_order_history()",
+          "get_order_details(order_id=12345)"
+        ],
+        "call_match": {
+          "names_exact": false,
+          "names_cover": true,
+          "args_exact": false,
+          "args_cover": true,
+          "missing_calls": [],
+          "extra_calls": [
+            "get_order_history{}"
+          ]
+        },
+        "ok": true,
+        "state_ok": true,
+        "response_ok": true,
+        "error_type": null
+      },
+      {
+        "turn": 2,
+        "ground_truth_calls": [
+          "send_message(receiver_id='USR002',message='What are the new stock inclusion and the status of my current order?')"
+        ],
+        "model_calls": [
+          "send_message(receiver_id='USR001', message='What are the new stock inclusion and the status of my current order?')"
+        ],
+        "call_match": {
+          "names_exact": true,
+          "names_cover": true,
+          "args_exact": false,
+          "args_cover": false,
+          "missing_calls": [
+            "send_message{'message': 'What are the new stock inclusion and the status of my current order?', 'receiver_id': 'USR002'}"
+          ],
+          "extra_calls": [
+            "send_message{'message': 'What are the new stock inclusion and the status of my current order?', 'receiver_id': 'USR001'}"
+          ]
+        },
+        "state_differences": {
+          "inbox": {
+            "model": "[{'USR001': {}}, {'USR002': {'USR001': ['My name is John. I want to connect.'], 'USR003': ['I am busy'], 'USR004': ['I am on leave']}}, {'USR003': {'USR002': ['Could you upload the file?']}}, {'USR004': {'USR002': ['Could you upload the file?']}}, {'USR005': {'USR001': ['Regarding the new stock incl...",
+            "ground_truth": "[{'USR001': {}}, {'USR002': {'USR001': ['My name is John. I want to connect.'], 'USR003': ['I am busy'], 'USR004': ['I am on leave']}}, {'USR003': {'USR002': ['Could you upload the file?']}}, {'USR004': {'USR002': ['Could you upload the file?']}}, {'USR005': {'USR001': ['Regarding the new stock incl..."
+          }
+        },
+        "ok": false,
+        "state_ok": false,
+        "response_ok": false,
+        "error_type": "instance_state_mismatch"
+      },
+      {
+        "turn": 3,
+        "ground_truth_calls": [
+          "view_messages_sent()"
+        ],
+        "model_calls": [
+          "view_messages_sent()"
+        ],
+        "call_match": {
+          "names_exact": true,
+          "names_cover": true,
+          "args_exact": true,
+          "args_cover": true,
+          "missing_calls": [],
+          "extra_calls": []
+        },
+        "state_differences": {
+          "inbox": {
+            "model": "[{'USR001': {}}, {'USR002': {'USR001': ['My name is John. I want to connect.'], 'USR003': ['I am busy'], 'USR004': ['I am on leave']}}, {'USR003': {'USR002': ['Could you upload the file?']}}, {'USR004': {'USR002': ['Could you upload the file?']}}, {'USR005': {'USR001': ['Regarding the new stock incl...",
+            "ground_truth": "[{'USR001': {}}, {'USR002': {'USR001': ['My name is John. I want to connect.'], 'USR003': ['I am busy'], 'USR004': ['I am on leave']}}, {'USR003': {'USR002': ['Could you upload the file?']}}, {'USR004': {'USR002': ['Could you upload the file?']}}, {'USR005': {'USR001': ['Regarding the new stock incl..."
+          }
+        },
+        "ok": false,
+        "state_ok": false,
+        "response_ok": false,
+        "error_type": "instance_state_mismatch"
+      }
+    ]
+  },
+  "success_check_detail": null,
+  "turns": [
+    {
+      "turn_index": 0,
+      "user_chars": 117,
+      "prompt_tokens": 6616,
+      "completion_tokens": 256,
+      "tokens_sent_est": 6616,
+      "tokens_reprocessed": 33,
+      "prefill_ms": 60.981,
+      "decode_ms": 5564.56,
+      "tool_ms": 0.42869699973380193,
+      "wall_ms": 5635.839775000932,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "get_symbol_by_name",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 6583,
+      "previous_prompt_tokens": null,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 18,
+      "tool_chars_sent": 17,
+      "elapsed_ms": 5635.986118000801,
+      "tool_calls": [
+        {
+          "name": "get_symbol_by_name",
+          "arguments": {
+            "name": "Zeta Corp"
+          }
+        }
+      ],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 0,
+      "user_chars": 117,
+      "prompt_tokens": 6890,
+      "completion_tokens": 57,
+      "tokens_sent_est": 274,
+      "tokens_reprocessed": 19,
+      "prefill_ms": 55.982,
+      "decode_ms": 1246.865,
+      "tool_ms": null,
+      "wall_ms": 1315.4941559987492,
+      "n_tool_calls": 0,
+      "call_validity": [],
+      "cache_prompt": true,
+      "tokens_cached": 6871,
+      "previous_prompt_tokens": 6616,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 0,
+      "tool_chars_sent": 0,
+      "elapsed_ms": 6952.072211000996,
+      "tool_calls": [],
+      "blocked_calls": [],
+      "nudged": true
+    },
+    {
+      "turn_index": 0,
+      "user_chars": 117,
+      "prompt_tokens": 6690,
+      "completion_tokens": 111,
+      "tokens_sent_est": 0,
+      "tokens_reprocessed": 74,
+      "prefill_ms": 79.437,
+      "decode_ms": 2398.851,
+      "tool_ms": 0.16173500080185477,
+      "wall_ms": 2489.531323000847,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "add_to_watchlist",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 6616,
+      "previous_prompt_tokens": 6890,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 31,
+      "tool_chars_sent": 29,
+      "elapsed_ms": 9441.737359000399,
+      "tool_calls": [
+        {
+          "name": "add_to_watchlist",
+          "arguments": {
+            "stock": "ZETA"
+          }
+        }
+      ],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 0,
+      "user_chars": 117,
+      "prompt_tokens": 6823,
+      "completion_tokens": 128,
+      "tokens_sent_est": 133,
+      "tokens_reprocessed": 23,
+      "prefill_ms": 67.257,
+      "decode_ms": 2794.856,
+      "tool_ms": null,
+      "wall_ms": 2873.4099399989645,
+      "n_tool_calls": 0,
+      "call_validity": [],
+      "cache_prompt": true,
+      "tokens_cached": 6800,
+      "previous_prompt_tokens": 6690,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 0,
+      "tool_chars_sent": 0,
+      "elapsed_ms": 12315.483895001307,
+      "tool_calls": [],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 1,
+      "user_chars": 183,
+      "prompt_tokens": 6824,
+      "completion_tokens": 390,
+      "tokens_sent_est": 1,
+      "tokens_reprocessed": 134,
+      "prefill_ms": 82.67,
+      "decode_ms": 8548.061,
+      "tool_ms": 0.19621600040409248,
+      "wall_ms": 8642.753856998752,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "get_order_history",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 6690,
+      "previous_prompt_tokens": 6823,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 34,
+      "tool_chars_sent": 32,
+      "elapsed_ms": 20958.41289600139,
+      "tool_calls": [
+        {
+          "name": "get_order_history",
+          "arguments": {}
+        }
+      ],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 1,
+      "user_chars": 183,
+      "prompt_tokens": 7238,
+      "completion_tokens": 106,
+      "tokens_sent_est": 414,
+      "tokens_reprocessed": 25,
+      "prefill_ms": 42.515,
+      "decode_ms": 2276.139,
+      "tool_ms": 0.31103799847187474,
+      "wall_ms": 2331.207118000748,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "get_order_details",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 7213,
+      "previous_prompt_tokens": 6824,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 7321,
+      "tool_chars_sent": 69,
+      "elapsed_ms": 23289.973545000976,
+      "tool_calls": [
+        {
+          "name": "get_order_details",
+          "arguments": {
+            "order_id": 12345
+          }
+        }
+      ],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 1,
+      "user_chars": 183,
+      "prompt_tokens": 7382,
+      "completion_tokens": 191,
+      "tokens_sent_est": 144,
+      "tokens_reprocessed": 39,
+      "prefill_ms": 56.817,
+      "decode_ms": 4226.849,
+      "tool_ms": null,
+      "wall_ms": 4297.999286000049,
+      "n_tool_calls": 0,
+      "call_validity": [],
+      "cache_prompt": true,
+      "tokens_cached": 7343,
+      "previous_prompt_tokens": 7238,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 0,
+      "tool_chars_sent": 0,
+      "elapsed_ms": 27588.481898999817,
+      "tool_calls": [],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 2,
+      "user_chars": 282,
+      "prompt_tokens": 7068,
+      "completion_tokens": 1964,
+      "tokens_sent_est": 0,
+      "tokens_reprocessed": 244,
+      "prefill_ms": 112.579,
+      "decode_ms": 44114.135,
+      "tool_ms": 0.45351299922913313,
+      "wall_ms": 44241.160665998905,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "send_message",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 6824,
+      "previous_prompt_tokens": 7382,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 107,
+      "tool_chars_sent": 101,
+      "elapsed_ms": 71829.88177200059,
+      "tool_calls": [
+        {
+          "name": "send_message",
+          "arguments": {
+            "receiver_id": "USR001",
+            "message": "What are the new stock inclusion and the status of my current order?"
+          }
+        }
+      ],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 2,
+      "user_chars": 282,
+      "prompt_tokens": 9076,
+      "completion_tokens": 235,
+      "tokens_sent_est": 2008,
+      "tokens_reprocessed": 45,
+      "prefill_ms": 62.044,
+      "decode_ms": 5772.147,
+      "tool_ms": null,
+      "wall_ms": 5848.810677000074,
+      "n_tool_calls": 0,
+      "call_validity": [],
+      "cache_prompt": true,
+      "tokens_cached": 9031,
+      "previous_prompt_tokens": 7068,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 0,
+      "tool_chars_sent": 0,
+      "elapsed_ms": 77679.2805060013,
+      "tool_calls": [],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 3,
+      "user_chars": 192,
+      "prompt_tokens": 7243,
+      "completion_tokens": 139,
+      "tokens_sent_est": 0,
+      "tokens_reprocessed": 175,
+      "prefill_ms": 89.498,
+      "decode_ms": 2770.961,
+      "tool_ms": 0.21559899869316723,
+      "wall_ms": 2873.990785999922,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "view_messages_sent",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 7068,
+      "previous_prompt_tokens": 9076,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 432,
+      "tool_chars_sent": 413,
+      "elapsed_ms": 80553.450884001,
+      "tool_calls": [
+        {
+          "name": "view_messages_sent",
+          "arguments": {}
+        }
+      ],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 3,
+      "user_chars": 192,
+      "prompt_tokens": 7522,
+      "completion_tokens": 394,
+      "tokens_sent_est": 279,
+      "tokens_reprocessed": 141,
+      "prefill_ms": 58.613,
+      "decode_ms": 5743.149,
+      "tool_ms": null,
+      "wall_ms": 5815.825994999614,
+      "n_tool_calls": 0,
+      "call_validity": [],
+      "cache_prompt": true,
+      "tokens_cached": 7381,
+      "previous_prompt_tokens": 7243,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 0,
+      "tool_chars_sent": 0,
+      "elapsed_ms": 86369.61637000059,
+      "tool_calls": [],
+      "blocked_calls": [],
+      "nudged": false
+    }
+  ],
+  "n_messages": 23,
+  "first_request_ms": 5635.839775000932,
+  "session_wall_ms": 86366.02357899756,
+  "prefill_ms_total": 768.393,
+  "decode_ms_total": 85456.573
+}

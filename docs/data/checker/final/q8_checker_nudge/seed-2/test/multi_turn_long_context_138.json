@@ -1,0 +1,648 @@
+{
+  "task_id": "multi_turn_long_context_138",
+  "seed": 2,
+  "teacher_forced": false,
+  "context_policy": {
+    "name": "filter",
+    "budget": 4000
+  },
+  "wall_ms": 69734.69839400059,
+  "first_call_ms": 7895.673201000136,
+  "final_prompt_tokens": 7693,
+  "in_target_band": false,
+  "cache_check": {
+    "rendered_pairs": 0,
+    "rewritten_prefixes": 0,
+    "compared": 13,
+    "exact": 3,
+    "covered": 9,
+    "shortfall_tokens": 2039
+  },
+  "success": true,
+  "error": null,
+  "long_context": true,
+  "scores": {
+    "scored": true,
+    "long_context": true,
+    "session_success": true,
+    "first_failed_turn": null,
+    "turns_ok": 5,
+    "turns_total": 5,
+    "per_turn_accuracy": 1.0,
+    "irrelevance_violations": 0,
+    "call_match_rates": {
+      "names_exact": 0.6,
+      "names_cover": 1.0,
+      "args_exact": 0.6,
+      "args_cover": 1.0
+    },
+    "turns": [
+      {
+        "turn": 0,
+        "ground_truth_calls": [
+          "get_stock_info(symbol='SYNX')"
+        ],
+        "model_calls": [
+          "get_symbol_by_name(name='Synex Solutions')",
+          "get_stock_info(symbol='SYNX')"
+        ],
+        "call_match": {
+          "names_exact": false,
+          "names_cover": true,
+          "args_exact": false,
+          "args_cover": true,
+          "missing_calls": [],
+          "extra_calls": [
+            "get_symbol_by_name{'name': 'Synex Solutions'}"
+          ]
+        },
+        "ok": true,
+        "state_ok": true,
+        "response_ok": true,
+        "error_type": null
+      },
+      {
+        "turn": 1,
+        "ground_truth_calls": [
+          "place_order(order_type='Buy',symbol='SYNX',price=345.67,amount=150)"
+        ],
+        "model_calls": [
+          "place_order(order_type='Buy', symbol='SYNX', price=345.67, amount=150)"
+        ],
+        "call_match": {
+          "names_exact": true,
+          "names_cover": true,
+          "args_exact": true,
+          "args_cover": true,
+          "missing_calls": [],
+          "extra_calls": []
+        },
+        "ok": true,
+        "state_ok": true,
+        "response_ok": true,
+        "error_type": null
+      },
+      {
+        "turn": 2,
+        "ground_truth_calls": [
+          "get_order_details(order_id=12446)"
+        ],
+        "model_calls": [
+          "get_order_details(order_id=12446)"
+        ],
+        "call_match": {
+          "names_exact": true,
+          "names_cover": true,
+          "args_exact": true,
+          "args_cover": true,
+          "missing_calls": [],
+          "extra_calls": []
+        },
+        "ok": true,
+        "state_ok": true,
+        "response_ok": true,
+        "error_type": null
+      },
+      {
+        "turn": 3,
+        "ground_truth_calls": [
+          "send_message(receiver_id='USR006',message='Order for purchasing SYNX is completed.')"
+        ],
+        "model_calls": [
+          "get_user_id(user='Sarah')",
+          "get_user_id(user='Sarah')",
+          "send_message(receiver_id='USR006', message='Order for purchasing SYNX is completed.')"
+        ],
+        "call_match": {
+          "names_exact": false,
+          "names_cover": true,
+          "args_exact": false,
+          "args_cover": true,
+          "missing_calls": [],
+          "extra_calls": [
+            "get_user_id{'user': 'Sarah'}",
+            "get_user_id{'user': 'Sarah'}"
+          ]
+        },
+        "ok": true,
+        "state_ok": true,
+        "response_ok": true,
+        "error_type": null
+      },
+      {
+        "turn": 4,
+        "ground_truth_calls": [
+          "delete_message(receiver_id='USR006')"
+        ],
+        "model_calls": [
+          "delete_message(receiver_id='USR006')"
+        ],
+        "call_match": {
+          "names_exact": true,
+          "names_cover": true,
+          "args_exact": true,
+          "args_cover": true,
+          "missing_calls": [],
+          "extra_calls": []
+        },
+        "ok": true,
+        "state_ok": true,
+        "response_ok": true,
+        "error_type": null
+      }
+    ]
+  },
+  "success_check_detail": null,
+  "turns": [
+    {
+      "turn_index": 0,
+      "user_chars": 197,
+      "prompt_tokens": 6624,
+      "completion_tokens": 363,
+      "tokens_sent_est": 6624,
+      "tokens_reprocessed": 41,
+      "prefill_ms": 62.341,
+      "decode_ms": 7822.627,
+      "tool_ms": 0.487413999508135,
+      "wall_ms": 7895.547842999804,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "get_symbol_by_name",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 6583,
+      "previous_prompt_tokens": null,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 18,
+      "tool_chars_sent": 17,
+      "elapsed_ms": 7895.673201000136,
+      "tool_calls": [
+        {
+          "name": "get_symbol_by_name",
+          "arguments": {
+            "name": "Synex Solutions"
+          }
+        }
+      ],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 0,
+      "user_chars": 197,
+      "prompt_tokens": 7005,
+      "completion_tokens": 48,
+      "tokens_sent_est": 381,
+      "tokens_reprocessed": 19,
+      "prefill_ms": 62.774,
+      "decode_ms": 1035.798,
+      "tool_ms": null,
+      "wall_ms": 1109.8257260000537,
+      "n_tool_calls": 0,
+      "call_validity": [],
+      "cache_prompt": true,
+      "tokens_cached": 6986,
+      "previous_prompt_tokens": 6624,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 0,
+      "tool_chars_sent": 0,
+      "elapsed_ms": 9006.184060000123,
+      "tool_calls": [],
+      "blocked_calls": [],
+      "nudged": true
+    },
+    {
+      "turn_index": 0,
+      "user_chars": 197,
+      "prompt_tokens": 6698,
+      "completion_tokens": 114,
+      "tokens_sent_est": 0,
+      "tokens_reprocessed": 74,
+      "prefill_ms": 62.98,
+      "decode_ms": 2510.539,
+      "tool_ms": 0.3961769998568343,
+      "wall_ms": 2584.918333999667,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "get_stock_info",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 6624,
+      "previous_prompt_tokens": 7005,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 7983,
+      "tool_chars_sent": 53,
+      "elapsed_ms": 11591.300513000533,
+      "tool_calls": [
+        {
+          "name": "get_stock_info",
+          "arguments": {
+            "symbol": "SYNX"
+          }
+        }
+      ],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 0,
+      "user_chars": 197,
+      "prompt_tokens": 6850,
+      "completion_tokens": 291,
+      "tokens_sent_est": 152,
+      "tokens_reprocessed": 39,
+      "prefill_ms": 62.571,
+      "decode_ms": 6037.469,
+      "tool_ms": null,
+      "wall_ms": 6111.760443000094,
+      "n_tool_calls": 0,
+      "call_validity": [],
+      "cache_prompt": true,
+      "tokens_cached": 6811,
+      "previous_prompt_tokens": 6698,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 0,
+      "tool_chars_sent": 0,
+      "elapsed_ms": 17703.624368999954,
+      "tool_calls": [],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 1,
+      "user_chars": 184,
+      "prompt_tokens": 6894,
+      "completion_tokens": 295,
+      "tokens_sent_est": 44,
+      "tokens_reprocessed": 196,
+      "prefill_ms": 98.719,
+      "decode_ms": 6338.98,
+      "tool_ms": 0.2756570002020453,
+      "wall_ms": 6450.931467999908,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "place_order",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 6698,
+      "previous_prompt_tokens": 6850,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 93,
+      "tool_chars_sent": 84,
+      "elapsed_ms": 24154.73767200001,
+      "tool_calls": [
+        {
+          "name": "place_order",
+          "arguments": {
+            "order_type": "Buy",
+            "symbol": "SYNX",
+            "price": 345.67,
+            "amount": 150
+          }
+        }
+      ],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 1,
+      "user_chars": 184,
+      "prompt_tokens": 7235,
+      "completion_tokens": 230,
+      "tokens_sent_est": 341,
+      "tokens_reprocessed": 47,
+      "prefill_ms": 58.971,
+      "decode_ms": 4979.563,
+      "tool_ms": null,
+      "wall_ms": 5051.470239000082,
+      "n_tool_calls": 0,
+      "call_validity": [],
+      "cache_prompt": true,
+      "tokens_cached": 7188,
+      "previous_prompt_tokens": 6894,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 0,
+      "tool_chars_sent": 0,
+      "elapsed_ms": 29206.65847300006,
+      "tool_calls": [],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 2,
+      "user_chars": 125,
+      "prompt_tokens": 7106,
+      "completion_tokens": 30,
+      "tokens_sent_est": 0,
+      "tokens_reprocessed": 212,
+      "prefill_ms": 93.675,
+      "decode_ms": 638.43,
+      "tool_ms": 0.22328300019580638,
+      "wall_ms": 745.909956000105,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "get_order_details",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 6894,
+      "previous_prompt_tokens": 7235,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 7347,
+      "tool_chars_sent": 91,
+      "elapsed_ms": 29952.719841000544,
+      "tool_calls": [
+        {
+          "name": "get_order_details",
+          "arguments": {
+            "order_id": 12446
+          }
+        }
+      ],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 2,
+      "user_chars": 125,
+      "prompt_tokens": 7182,
+      "completion_tokens": 237,
+      "tokens_sent_est": 76,
+      "tokens_reprocessed": 76,
+      "prefill_ms": 70.907,
+      "decode_ms": 5161.035,
+      "tool_ms": null,
+      "wall_ms": 5244.638884999404,
+      "n_tool_calls": 0,
+      "call_validity": [],
+      "cache_prompt": true,
+      "tokens_cached": 7106,
+      "previous_prompt_tokens": 7106,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 0,
+      "tool_chars_sent": 0,
+      "elapsed_ms": 35197.73710200025,
+      "tool_calls": [],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 3,
+      "user_chars": 235,
+      "prompt_tokens": 7313,
+      "completion_tokens": 522,
+      "tokens_sent_est": 131,
+      "tokens_reprocessed": 131,
+      "prefill_ms": 82.751,
+      "decode_ms": 11387.34,
+      "tool_ms": 0.27042600049753673,
+      "wall_ms": 11483.860289999939,
+      "n_tool_calls": 2,
+      "call_validity": [
+        {
+          "name": "get_user_id",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        },
+        {
+          "name": "send_message",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 7182,
+      "previous_prompt_tokens": 7182,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 153,
+      "tool_chars_sent": 151,
+      "elapsed_ms": 46681.75169599999,
+      "tool_calls": [
+        {
+          "name": "get_user_id",
+          "arguments": {
+            "user": "Sarah"
+          }
+        }
+      ],
+      "blocked_calls": [
+        {
+          "name": "send_message",
+          "arguments": {
+            "receiver_id": "Sarah_ID",
+            "message": "Order for purchasing SYNX is completed."
+          },
+          "reason": "'Sarah_ID' is not a known user ID. Call get_user_id with the person's name, then send the message to the ID it returns."
+        }
+      ],
+      "nudged": false
+    },
+    {
+      "turn_index": 3,
+      "user_chars": 235,
+      "prompt_tokens": 7894,
+      "completion_tokens": 326,
+      "tokens_sent_est": 581,
+      "tokens_reprocessed": 60,
+      "prefill_ms": 59.938,
+      "decode_ms": 7196.511,
+      "tool_ms": 0.16673900063324254,
+      "wall_ms": 7270.504535000327,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "get_user_id",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 7834,
+      "previous_prompt_tokens": 7313,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 21,
+      "tool_chars_sent": 20,
+      "elapsed_ms": 53952.67732100001,
+      "tool_calls": [
+        {
+          "name": "get_user_id",
+          "arguments": {
+            "user": "Sarah"
+          }
+        }
+      ],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 3,
+      "user_chars": 235,
+      "prompt_tokens": 8241,
+      "completion_tokens": 193,
+      "tokens_sent_est": 347,
+      "tokens_reprocessed": 22,
+      "prefill_ms": 52.911,
+      "decode_ms": 4235.304,
+      "tool_ms": 0.24639399998704903,
+      "wall_ms": 4302.781663999667,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "send_message",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 8219,
+      "previous_prompt_tokens": 7894,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 107,
+      "tool_chars_sent": 101,
+      "elapsed_ms": 58255.753110000114,
+      "tool_calls": [
+        {
+          "name": "send_message",
+          "arguments": {
+            "receiver_id": "USR006",
+            "message": "Order for purchasing SYNX is completed."
+          }
+        }
+      ],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 3,
+      "user_chars": 235,
+      "prompt_tokens": 8478,
+      "completion_tokens": 161,
+      "tokens_sent_est": 237,
+      "tokens_reprocessed": 45,
+      "prefill_ms": 54.525,
+      "decode_ms": 3639.568,
+      "tool_ms": null,
+      "wall_ms": 3710.1976940002714,
+      "n_tool_calls": 0,
+      "call_validity": [],
+      "cache_prompt": true,
+      "tokens_cached": 8433,
+      "previous_prompt_tokens": 8241,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 0,
+      "tool_chars_sent": 0,
+      "elapsed_ms": 61966.37757600001,
+      "tool_calls": [],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 4,
+      "user_chars": 127,
+      "prompt_tokens": 7628,
+      "completion_tokens": 28,
+      "tokens_sent_est": 0,
+      "tokens_reprocessed": 315,
+      "prefill_ms": 130.198,
+      "decode_ms": 598.044,
+      "tool_ms": 0.18544999966252362,
+      "wall_ms": 744.3916420006644,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "delete_message",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 7313,
+      "previous_prompt_tokens": 8478,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 118,
+      "tool_chars_sent": 113,
+      "elapsed_ms": 62710.93994000057,
+      "tool_calls": [
+        {
+          "name": "delete_message",
+          "arguments": {
+            "receiver_id": "USR006"
+          }
+        }
+      ],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 4,
+      "user_chars": 127,
+      "prompt_tokens": 7693,
+      "completion_tokens": 315,
+      "tokens_sent_est": 65,
+      "tokens_reprocessed": 65,
+      "prefill_ms": 61.951,
+      "decode_ms": 6945.107,
+      "tool_ms": null,
+      "wall_ms": 7023.331861999395,
+      "n_tool_calls": 0,
+      "call_validity": [],
+      "cache_prompt": true,
+      "tokens_cached": 7628,
+      "previous_prompt_tokens": 7628,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 0,
+      "tool_chars_sent": 0,
+      "elapsed_ms": 69734.63695700048,
+      "tool_calls": [],
+      "blocked_calls": [],
+      "nudged": false
+    }
+  ],
+  "n_messages": 30,
+  "first_request_ms": 7895.547842999804,
+  "session_wall_ms": 69730.07058099938,
+  "prefill_ms_total": 1015.212,
+  "decode_ms_total": 68526.315
+}

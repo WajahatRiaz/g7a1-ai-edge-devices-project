@@ -1,0 +1,808 @@
+{
+  "task_id": "multi_turn_long_context_131",
+  "seed": 2,
+  "teacher_forced": false,
+  "context_policy": {
+    "name": "filter",
+    "budget": 4000
+  },
+  "wall_ms": 78325.18024199999,
+  "first_call_ms": 872.8368010006307,
+  "final_prompt_tokens": 8145,
+  "in_target_band": false,
+  "cache_check": {
+    "rendered_pairs": 0,
+    "rewritten_prefixes": 0,
+    "compared": 15,
+    "exact": 2,
+    "covered": 10,
+    "shortfall_tokens": 3282
+  },
+  "success": false,
+  "error": null,
+  "long_context": true,
+  "scores": {
+    "scored": true,
+    "long_context": true,
+    "session_success": false,
+    "first_failed_turn": 2,
+    "turns_ok": 4,
+    "turns_total": 7,
+    "per_turn_accuracy": 0.5714285714285714,
+    "irrelevance_violations": 0,
+    "call_match_rates": {
+      "names_exact": 0.5714285714285714,
+      "names_cover": 0.8571428571428571,
+      "args_exact": 0.42857142857142855,
+      "args_cover": 0.5714285714285714
+    },
+    "turns": [
+      {
+        "turn": 0,
+        "ground_truth_calls": [
+          "get_current_time()"
+        ],
+        "model_calls": [
+          "get_current_time()"
+        ],
+        "call_match": {
+          "names_exact": true,
+          "names_cover": true,
+          "args_exact": true,
+          "args_cover": true,
+          "missing_calls": [],
+          "extra_calls": []
+        },
+        "ok": true,
+        "state_ok": true,
+        "response_ok": true,
+        "error_type": null
+      },
+      {
+        "turn": 1,
+        "ground_truth_calls": [
+          "get_available_stocks(sector='Technology')"
+        ],
+        "model_calls": [
+          "get_available_stocks(sector='Technology')"
+        ],
+        "call_match": {
+          "names_exact": true,
+          "names_cover": true,
+          "args_exact": true,
+          "args_cover": true,
+          "missing_calls": [],
+          "extra_calls": []
+        },
+        "ok": true,
+        "state_ok": true,
+        "response_ok": true,
+        "error_type": null
+      },
+      {
+        "turn": 2,
+        "ground_truth_calls": [
+          "get_stock_info(symbol='MSFT')"
+        ],
+        "model_calls": [
+          "get_stock_info(symbol='NVDA')"
+        ],
+        "call_match": {
+          "names_exact": true,
+          "names_cover": true,
+          "args_exact": false,
+          "args_cover": false,
+          "missing_calls": [
+            "get_stock_info{'symbol': 'MSFT'}"
+          ],
+          "extra_calls": [
+            "get_stock_info{'symbol': 'NVDA'}"
+          ]
+        },
+        "missing_results": [
+          "'{\"price\": 310.23, \"percent_change\": 0.09, \"volume\": 3.234, \"MA(5)\": [234.34, 212.46, 228.56, 209.19, 223.68, 242.5, 225.93, 219.47, 241.34, 208.85, 232.41, 219.51, 240.59, 200.59, 205.85, 237.24, 203.73, 217.93, 223.4, 204.42, 234.54, 200.67, 242.43, 216.14, 218.47, 228.74, 214.67, 209.03, 233.21, ..."
+        ],
+        "ok": false,
+        "state_ok": true,
+        "response_ok": false,
+        "error_type": "execution_response_mismatch"
+      },
+      {
+        "turn": 3,
+        "ground_truth_calls": [
+          "place_order(order_type='Buy',symbol='MSFT',price=310.23,amount=150)"
+        ],
+        "model_calls": [
+          "get_stock_info(symbol='MSFT')",
+          "place_order(order_type='Buy', symbol='MSFT', price=310.23, amount=150)"
+        ],
+        "call_match": {
+          "names_exact": false,
+          "names_cover": true,
+          "args_exact": false,
+          "args_cover": true,
+          "missing_calls": [],
+          "extra_calls": [
+            "get_stock_info{'symbol': 'MSFT'}"
+          ]
+        },
+        "ok": true,
+        "state_ok": true,
+        "response_ok": true,
+        "error_type": null
+      },
+      {
+        "turn": 4,
+        "ground_truth_calls": [
+          "get_order_details(order_id=12446)"
+        ],
+        "model_calls": [
+          "get_order_details(order_id=12446)"
+        ],
+        "call_match": {
+          "names_exact": true,
+          "names_cover": true,
+          "args_exact": true,
+          "args_cover": true,
+          "missing_calls": [],
+          "extra_calls": []
+        },
+        "ok": true,
+        "state_ok": true,
+        "response_ok": true,
+        "error_type": null
+      },
+      {
+        "turn": 5,
+        "ground_truth_calls": [
+          "send_message(receiver_id='USR003',message='I just executed another order. What do you think of it?')"
+        ],
+        "model_calls": [
+          "get_user_id(user='Alice')",
+          "send_message(receiver_id='alice_id', message='I just executed another order. What do you think of it? Please send to my financial advisor with id Alice to keep them informed of market activities.')",
+          "send_message(receiver_id='USR003', message='I just executed another order. What do you think of it? Please send to my financial advisor with id Alice to keep them informed of market activities.')"
+        ],
+        "call_match": {
+          "names_exact": false,
+          "names_cover": true,
+          "args_exact": false,
+          "args_cover": false,
+          "missing_calls": [
+            "send_message{'message': 'I just executed another order. What do you think of it?', 'receiver_id': 'USR003'}"
+          ],
+          "extra_calls": [
+            "get_user_id{'user': 'Alice'}",
+            "send_message{'message': 'I just executed another order. What do you think of it? Please send to my financial advisor with id Alice to keep them informed of market activities.', 'receiver_id': 'alice_id'}",
+            "send_message{'message': 'I just executed another order. What do you think of it? Please send to my financial advisor with id Alice to keep them informed of market activities.', 'receiver_id': 'USR003'}"
+          ]
+        },
+        "state_differences": {
+          "inbox": {
+            "model": [
+              {
+                "USR001": [
+                  "My name is John. I want to connect."
+                ]
+              },
+              {
+                "USR003": [
+                  "I am busy"
+                ]
+              },
+              {
+                "USR004": [
+                  "I am on leave"
+                ]
+              },
+              {
+                "USR003": "I just executed another order. What do you think of it? Please send to my financial advisor with id Alice to keep them informed of market activities."
+              }
+            ],
+            "ground_truth": [
+              {
+                "USR001": [
+                  "My name is John. I want to connect."
+                ]
+              },
+              {
+                "USR003": [
+                  "I am busy"
+                ]
+              },
+              {
+                "USR004": [
+                  "I am on leave"
+                ]
+              },
+              {
+                "USR003": "I just executed another order. What do you think of it?"
+              }
+            ]
+          }
+        },
+        "ok": false,
+        "state_ok": false,
+        "response_ok": true,
+        "error_type": "instance_state_mismatch"
+      },
+      {
+        "turn": 6,
+        "ground_truth_calls": [
+          "delete_message(receiver_id='USR003')"
+        ],
+        "model_calls": [
+          "send_message(receiver_id='USR003', message='I just executed another order. What do you think of it? Please send to my financial advisor with id Alice to keep them informed of market activities.')"
+        ],
+        "call_match": {
+          "names_exact": false,
+          "names_cover": false,
+          "args_exact": false,
+          "args_cover": false,
+          "missing_calls": [
+            "delete_message{'receiver_id': 'USR003'}"
+          ],
+          "extra_calls": [
+            "send_message{'message': 'I just executed another order. What do you think of it? Please send to my financial advisor with id Alice to keep them informed of market activities.', 'receiver_id': 'USR003'}"
+          ]
+        },
+        "state_differences": {
+          "generated_ids": {
+            "model": [
+              41772,
+              67410
+            ],
+            "ground_truth": [
+              67410
+            ]
+          },
+          "inbox": {
+            "model": "[{'USR001': ['My name is John. I want to connect.']}, {'USR003': ['I am busy']}, {'USR004': ['I am on leave']}, {'USR003': 'I just executed another order. What do you think of it? Please send to my financial advisor with id Alice to keep them informed of market activities.'}, {'USR003': 'I just exec...",
+            "ground_truth": [
+              {
+                "USR001": [
+                  "My name is John. I want to connect."
+                ]
+              },
+              {
+                "USR003": [
+                  "I am busy"
+                ]
+              },
+              {
+                "USR004": [
+                  "I am on leave"
+                ]
+              }
+            ]
+          },
+          "message_count": {
+            "model": 2,
+            "ground_truth": 1
+          }
+        },
+        "ok": false,
+        "state_ok": false,
+        "response_ok": false,
+        "error_type": "instance_state_mismatch"
+      }
+    ]
+  },
+  "success_check_detail": null,
+  "turns": [
+    {
+      "turn_index": 0,
+      "user_chars": 101,
+      "prompt_tokens": 6393,
+      "completion_tokens": 21,
+      "tokens_sent_est": 6393,
+      "tokens_reprocessed": 2980,
+      "prefill_ms": 554.009,
+      "decode_ms": 305.041,
+      "tool_ms": 0.39949499932845356,
+      "wall_ms": 872.7090359998328,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "get_current_time",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 3413,
+      "previous_prompt_tokens": null,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 28,
+      "tool_chars_sent": 27,
+      "elapsed_ms": 872.8368010006307,
+      "tool_calls": [
+        {
+          "name": "get_current_time",
+          "arguments": {}
+        }
+      ]
+    },
+    {
+      "turn_index": 0,
+      "user_chars": 101,
+      "prompt_tokens": 6433,
+      "completion_tokens": 136,
+      "tokens_sent_est": 40,
+      "tokens_reprocessed": 40,
+      "prefill_ms": 39.449,
+      "decode_ms": 1950.342,
+      "tool_ms": null,
+      "wall_ms": 2003.7485220000235,
+      "n_tool_calls": 0,
+      "call_validity": [],
+      "cache_prompt": true,
+      "tokens_cached": 6393,
+      "previous_prompt_tokens": 6393,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 0,
+      "tool_chars_sent": 0,
+      "elapsed_ms": 2877.177242000471,
+      "tool_calls": []
+    },
+    {
+      "turn_index": 1,
+      "user_chars": 97,
+      "prompt_tokens": 6498,
+      "completion_tokens": 159,
+      "tokens_sent_est": 65,
+      "tokens_reprocessed": 65,
+      "prefill_ms": 40.888,
+      "decode_ms": 2347.784,
+      "tool_ms": 0.28312599988566944,
+      "wall_ms": 2403.524465999908,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "get_available_stocks",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 6433,
+      "previous_prompt_tokens": 6433,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 7051,
+      "tool_chars_sent": 44,
+      "elapsed_ms": 5280.8704890003355,
+      "tool_calls": [
+        {
+          "name": "get_available_stocks",
+          "arguments": {
+            "sector": "Technology"
+          }
+        }
+      ]
+    },
+    {
+      "turn_index": 1,
+      "user_chars": 97,
+      "prompt_tokens": 6685,
+      "completion_tokens": 197,
+      "tokens_sent_est": 187,
+      "tokens_reprocessed": 29,
+      "prefill_ms": 44.367,
+      "decode_ms": 2926.021,
+      "tool_ms": null,
+      "wall_ms": 2985.9662089993435,
+      "n_tool_calls": 0,
+      "call_validity": [],
+      "cache_prompt": true,
+      "tokens_cached": 6656,
+      "previous_prompt_tokens": 6498,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 0,
+      "tool_chars_sent": 0,
+      "elapsed_ms": 8267.311714000243,
+      "tool_calls": []
+    },
+    {
+      "turn_index": 2,
+      "user_chars": 91,
+      "prompt_tokens": 6637,
+      "completion_tokens": 193,
+      "tokens_sent_est": 0,
+      "tokens_reprocessed": 139,
+      "prefill_ms": 43.697,
+      "decode_ms": 2758.324,
+      "tool_ms": 0.4608019999068347,
+      "wall_ms": 2818.613475999882,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "get_stock_info",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 6498,
+      "previous_prompt_tokens": 6685,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 7983,
+      "tool_chars_sent": 53,
+      "elapsed_ms": 11086.12495899979,
+      "tool_calls": [
+        {
+          "name": "get_stock_info",
+          "arguments": {
+            "symbol": "NVDA"
+          }
+        }
+      ]
+    },
+    {
+      "turn_index": 2,
+      "user_chars": 91,
+      "prompt_tokens": 6868,
+      "completion_tokens": 363,
+      "tokens_sent_est": 231,
+      "tokens_reprocessed": 39,
+      "prefill_ms": 47.199,
+      "decode_ms": 5325.026,
+      "tool_ms": null,
+      "wall_ms": 5389.221796000129,
+      "n_tool_calls": 0,
+      "call_validity": [],
+      "cache_prompt": true,
+      "tokens_cached": 6829,
+      "previous_prompt_tokens": 6637,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 0,
+      "tool_chars_sent": 0,
+      "elapsed_ms": 16475.97720400063,
+      "tool_calls": []
+    },
+    {
+      "turn_index": 3,
+      "user_chars": 99,
+      "prompt_tokens": 6831,
+      "completion_tokens": 1376,
+      "tokens_sent_est": 0,
+      "tokens_reprocessed": 194,
+      "prefill_ms": 63.259,
+      "decode_ms": 20436.988,
+      "tool_ms": 0.39589199968759203,
+      "wall_ms": 20517.609241999708,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "get_stock_info",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 6637,
+      "previous_prompt_tokens": 6868,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 7983,
+      "tool_chars_sent": 53,
+      "elapsed_ms": 36993.75574399983,
+      "tool_calls": [
+        {
+          "name": "get_stock_info",
+          "arguments": {
+            "symbol": "MSFT"
+          }
+        }
+      ]
+    },
+    {
+      "turn_index": 3,
+      "user_chars": 99,
+      "prompt_tokens": 8245,
+      "completion_tokens": 232,
+      "tokens_sent_est": 1414,
+      "tokens_reprocessed": 39,
+      "prefill_ms": 49.295,
+      "decode_ms": 3435.468,
+      "tool_ms": 0.2561629999036086,
+      "wall_ms": 3503.5465780001687,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "place_order",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 8206,
+      "previous_prompt_tokens": 6831,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 93,
+      "tool_chars_sent": 84,
+      "elapsed_ms": 40497.87164999998,
+      "tool_calls": [
+        {
+          "name": "place_order",
+          "arguments": {
+            "order_type": "Buy",
+            "symbol": "MSFT",
+            "price": 310.23,
+            "amount": 150
+          }
+        }
+      ]
+    },
+    {
+      "turn_index": 3,
+      "user_chars": 99,
+      "prompt_tokens": 8523,
+      "completion_tokens": 268,
+      "tokens_sent_est": 278,
+      "tokens_reprocessed": 47,
+      "prefill_ms": 44.442,
+      "decode_ms": 4047.636,
+      "tool_ms": null,
+      "wall_ms": 4114.734826000131,
+      "n_tool_calls": 0,
+      "call_validity": [],
+      "cache_prompt": true,
+      "tokens_cached": 8476,
+      "previous_prompt_tokens": 8245,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 0,
+      "tool_chars_sent": 0,
+      "elapsed_ms": 44613.03287100054,
+      "tool_calls": []
+    },
+    {
+      "turn_index": 4,
+      "user_chars": 86,
+      "prompt_tokens": 7113,
+      "completion_tokens": 262,
+      "tokens_sent_est": 0,
+      "tokens_reprocessed": 282,
+      "prefill_ms": 68.452,
+      "decode_ms": 3830.579,
+      "tool_ms": 0.21577700044872472,
+      "wall_ms": 3917.4943689995416,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "get_order_details",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 6831,
+      "previous_prompt_tokens": 8523,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 7347,
+      "tool_chars_sent": 91,
+      "elapsed_ms": 48530.71613500015,
+      "tool_calls": [
+        {
+          "name": "get_order_details",
+          "arguments": {
+            "order_id": 12446
+          }
+        }
+      ]
+    },
+    {
+      "turn_index": 4,
+      "user_chars": 86,
+      "prompt_tokens": 7425,
+      "completion_tokens": 292,
+      "tokens_sent_est": 312,
+      "tokens_reprocessed": 51,
+      "prefill_ms": 41.9,
+      "decode_ms": 4298.865,
+      "tool_ms": null,
+      "wall_ms": 4361.281957999381,
+      "n_tool_calls": 0,
+      "call_validity": [],
+      "cache_prompt": true,
+      "tokens_cached": 7374,
+      "previous_prompt_tokens": 7113,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 0,
+      "tool_chars_sent": 0,
+      "elapsed_ms": 52892.40703999985,
+      "tool_calls": []
+    },
+    {
+      "turn_index": 5,
+      "user_chars": 196,
+      "prompt_tokens": 7338,
+      "completion_tokens": 483,
+      "tokens_sent_est": 0,
+      "tokens_reprocessed": 225,
+      "prefill_ms": 70.89,
+      "decode_ms": 7099.041,
+      "tool_ms": 0.3199180000592605,
+      "wall_ms": 7191.3391930002035,
+      "n_tool_calls": 2,
+      "call_validity": [
+        {
+          "name": "get_user_id",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        },
+        {
+          "name": "send_message",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 7113,
+      "previous_prompt_tokens": 7425,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 67,
+      "tool_chars_sent": 65,
+      "elapsed_ms": 60084.02740100064,
+      "tool_calls": [
+        {
+          "name": "get_user_id",
+          "arguments": {
+            "user": "Alice"
+          }
+        },
+        {
+          "name": "send_message",
+          "arguments": {
+            "receiver_id": "alice_id",
+            "message": "I just executed another order. What do you think of it? Please send to my financial advisor with id Alice to keep them informed of market activities."
+          }
+        }
+      ]
+    },
+    {
+      "turn_index": 5,
+      "user_chars": 196,
+      "prompt_tokens": 7859,
+      "completion_tokens": 295,
+      "tokens_sent_est": 521,
+      "tokens_reprocessed": 39,
+      "prefill_ms": 42.278,
+      "decode_ms": 4404.827,
+      "tool_ms": 0.2790139997159713,
+      "wall_ms": 4471.4676330004295,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "send_message",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 7820,
+      "previous_prompt_tokens": 7338,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 107,
+      "tool_chars_sent": 101,
+      "elapsed_ms": 64556.04756000048,
+      "tool_calls": [
+        {
+          "name": "send_message",
+          "arguments": {
+            "receiver_id": "USR003",
+            "message": "I just executed another order. What do you think of it? Please send to my financial advisor with id Alice to keep them informed of market activities."
+          }
+        }
+      ]
+    },
+    {
+      "turn_index": 5,
+      "user_chars": 196,
+      "prompt_tokens": 8198,
+      "completion_tokens": 242,
+      "tokens_sent_est": 339,
+      "tokens_reprocessed": 45,
+      "prefill_ms": 32.229,
+      "decode_ms": 3639.837,
+      "tool_ms": null,
+      "wall_ms": 3698.018864000005,
+      "n_tool_calls": 0,
+      "call_validity": [],
+      "cache_prompt": true,
+      "tokens_cached": 8153,
+      "previous_prompt_tokens": 7859,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 0,
+      "tool_chars_sent": 0,
+      "elapsed_ms": 68254.58395799978,
+      "tool_calls": []
+    },
+    {
+      "turn_index": 6,
+      "user_chars": 112,
+      "prompt_tokens": 7675,
+      "completion_tokens": 426,
+      "tokens_sent_est": 0,
+      "tokens_reprocessed": 337,
+      "prefill_ms": 88.913,
+      "decode_ms": 6385.472,
+      "tool_ms": 0.29878200075472705,
+      "wall_ms": 6497.432002000096,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "send_message",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 7338,
+      "previous_prompt_tokens": 8198,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 107,
+      "tool_chars_sent": 101,
+      "elapsed_ms": 74752.21369300016,
+      "tool_calls": [
+        {
+          "name": "send_message",
+          "arguments": {
+            "receiver_id": "USR003",
+            "message": "I just executed another order. What do you think of it? Please send to my financial advisor with id Alice to keep them informed of market activities."
+          }
+        }
+      ]
+    },
+    {
+      "turn_index": 6,
+      "user_chars": 112,
+      "prompt_tokens": 8145,
+      "completion_tokens": 231,
+      "tokens_sent_est": 470,
+      "tokens_reprocessed": 45,
+      "prefill_ms": 39.148,
+      "decode_ms": 3509.703,
+      "tool_ms": null,
+      "wall_ms": 3572.4332750005487,
+      "n_tool_calls": 0,
+      "call_validity": [],
+      "cache_prompt": true,
+      "tokens_cached": 8100,
+      "previous_prompt_tokens": 7675,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 0,
+      "tool_chars_sent": 0,
+      "elapsed_ms": 78325.12746000066,
+      "tool_calls": []
+    }
+  ],
+  "n_messages": 34
+}

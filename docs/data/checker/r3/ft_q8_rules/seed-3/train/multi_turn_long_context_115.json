@@ -1,0 +1,431 @@
+{
+  "task_id": "multi_turn_long_context_115",
+  "seed": 3,
+  "teacher_forced": false,
+  "context_policy": {
+    "name": "filter",
+    "budget": 4000
+  },
+  "wall_ms": 63326.13481299995,
+  "first_call_ms": 9795.42506100006,
+  "final_prompt_tokens": 7105,
+  "in_target_band": false,
+  "cache_check": {
+    "rendered_pairs": 0,
+    "rewritten_prefixes": 0,
+    "compared": 8,
+    "exact": 0,
+    "covered": 6,
+    "shortfall_tokens": 1185
+  },
+  "success": true,
+  "error": null,
+  "long_context": true,
+  "scores": {
+    "scored": true,
+    "long_context": true,
+    "session_success": true,
+    "first_failed_turn": null,
+    "turns_ok": 3,
+    "turns_total": 3,
+    "per_turn_accuracy": 1.0,
+    "irrelevance_violations": 0,
+    "call_match_rates": {
+      "names_exact": 0.3333333333333333,
+      "names_cover": 1.0,
+      "args_exact": 0.3333333333333333,
+      "args_cover": 1.0
+    },
+    "turns": [
+      {
+        "turn": 0,
+        "ground_truth_calls": [
+          "get_stock_info(symbol='AMZN')"
+        ],
+        "model_calls": [
+          "get_symbol_by_name(name='Amazon')",
+          "get_stock_info(symbol='AMZN')",
+          "get_stock_info(symbol='AMZN')"
+        ],
+        "call_match": {
+          "names_exact": false,
+          "names_cover": true,
+          "args_exact": false,
+          "args_cover": true,
+          "missing_calls": [],
+          "extra_calls": [
+            "get_symbol_by_name{'name': 'Amazon'}",
+            "get_stock_info{'symbol': 'AMZN'}"
+          ]
+        },
+        "ok": true,
+        "state_ok": true,
+        "response_ok": true,
+        "error_type": null
+      },
+      {
+        "turn": 1,
+        "ground_truth_calls": [
+          "add_to_watchlist(stock='AMZN')"
+        ],
+        "model_calls": [
+          "add_to_watchlist(stock='AMZN')"
+        ],
+        "call_match": {
+          "names_exact": true,
+          "names_cover": true,
+          "args_exact": true,
+          "args_cover": true,
+          "missing_calls": [],
+          "extra_calls": []
+        },
+        "ok": true,
+        "state_ok": true,
+        "response_ok": true,
+        "error_type": null
+      },
+      {
+        "turn": 2,
+        "ground_truth_calls": [
+          "get_order_details(order_id=12446)"
+        ],
+        "model_calls": [
+          "get_order_history()",
+          "get_order_details(order_id=12446)"
+        ],
+        "call_match": {
+          "names_exact": false,
+          "names_cover": true,
+          "args_exact": false,
+          "args_cover": true,
+          "missing_calls": [],
+          "extra_calls": [
+            "get_order_history{}"
+          ]
+        },
+        "ok": true,
+        "state_ok": true,
+        "response_ok": true,
+        "error_type": null
+      }
+    ]
+  },
+  "success_check_detail": null,
+  "turns": [
+    {
+      "turn_index": 0,
+      "user_chars": 109,
+      "prompt_tokens": 5730,
+      "completion_tokens": 454,
+      "tokens_sent_est": 5730,
+      "tokens_reprocessed": 25,
+      "prefill_ms": 57.439,
+      "decode_ms": 9728.148,
+      "tool_ms": 0.25548799931129906,
+      "wall_ms": 9795.315261999349,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "get_symbol_by_name",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 5705,
+      "previous_prompt_tokens": null,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 18,
+      "tool_chars_sent": 17,
+      "elapsed_ms": 9795.42506100006,
+      "tool_calls": [
+        {
+          "name": "get_symbol_by_name",
+          "arguments": {
+            "name": "Amazon"
+          }
+        }
+      ],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 0,
+      "user_chars": 109,
+      "prompt_tokens": 6202,
+      "completion_tokens": 136,
+      "tokens_sent_est": 472,
+      "tokens_reprocessed": 19,
+      "prefill_ms": 59.811,
+      "decode_ms": 2917.353,
+      "tool_ms": 0.3563110003597103,
+      "wall_ms": 2987.7449909999996,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "get_stock_info",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 6183,
+      "previous_prompt_tokens": 5730,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 7983,
+      "tool_chars_sent": 53,
+      "elapsed_ms": 12783.620717000304,
+      "tool_calls": [
+        {
+          "name": "get_stock_info",
+          "arguments": {
+            "symbol": "AMZN"
+          }
+        }
+      ],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 0,
+      "user_chars": 109,
+      "prompt_tokens": 6376,
+      "completion_tokens": 226,
+      "tokens_sent_est": 174,
+      "tokens_reprocessed": 39,
+      "prefill_ms": 58.854,
+      "decode_ms": 4867.146,
+      "tool_ms": 0.34943500031658914,
+      "wall_ms": 4937.6146600006905,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "get_stock_info",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 6337,
+      "previous_prompt_tokens": 6202,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 7983,
+      "tool_chars_sent": 53,
+      "elapsed_ms": 17721.761314000105,
+      "tool_calls": [
+        {
+          "name": "get_stock_info",
+          "arguments": {
+            "symbol": "AMZN"
+          }
+        }
+      ],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 0,
+      "user_chars": 109,
+      "prompt_tokens": 6640,
+      "completion_tokens": 500,
+      "tokens_sent_est": 264,
+      "tokens_reprocessed": 39,
+      "prefill_ms": 62.983,
+      "decode_ms": 10961.388,
+      "tool_ms": null,
+      "wall_ms": 11036.081532000026,
+      "n_tool_calls": 0,
+      "call_validity": [],
+      "cache_prompt": true,
+      "tokens_cached": 6601,
+      "previous_prompt_tokens": 6376,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 0,
+      "tool_chars_sent": 0,
+      "elapsed_ms": 28758.391838000534,
+      "tool_calls": [],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 1,
+      "user_chars": 151,
+      "prompt_tokens": 6067,
+      "completion_tokens": 253,
+      "tokens_sent_est": 0,
+      "tokens_reprocessed": 337,
+      "prefill_ms": 133.606,
+      "decode_ms": 5508.53,
+      "tool_ms": 0.11757200081774499,
+      "wall_ms": 5653.514513000118,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "add_to_watchlist",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 5730,
+      "previous_prompt_tokens": 6640,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 31,
+      "tool_chars_sent": 29,
+      "elapsed_ms": 34412.08550600095,
+      "tool_calls": [
+        {
+          "name": "add_to_watchlist",
+          "arguments": {
+            "stock": "AMZN"
+          }
+        }
+      ],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 1,
+      "user_chars": 151,
+      "prompt_tokens": 6342,
+      "completion_tokens": 253,
+      "tokens_sent_est": 275,
+      "tokens_reprocessed": 23,
+      "prefill_ms": 52.093,
+      "decode_ms": 5546.586,
+      "tool_ms": null,
+      "wall_ms": 5609.9193150002975,
+      "n_tool_calls": 0,
+      "call_validity": [],
+      "cache_prompt": true,
+      "tokens_cached": 6319,
+      "previous_prompt_tokens": 6067,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 0,
+      "tool_chars_sent": 0,
+      "elapsed_ms": 40022.28135699988,
+      "tool_calls": [],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 2,
+      "user_chars": 114,
+      "prompt_tokens": 6221,
+      "completion_tokens": 592,
+      "tokens_sent_est": 0,
+      "tokens_reprocessed": 154,
+      "prefill_ms": 78.441,
+      "decode_ms": 12634.493,
+      "tool_ms": 0.16179199883481488,
+      "wall_ms": 12724.43725300036,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "get_order_history",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 6067,
+      "previous_prompt_tokens": 6342,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 27,
+      "tool_chars_sent": 25,
+      "elapsed_ms": 52746.89455600128,
+      "tool_calls": [
+        {
+          "name": "get_order_history",
+          "arguments": {}
+        }
+      ],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 2,
+      "user_chars": 114,
+      "prompt_tokens": 6840,
+      "completion_tokens": 216,
+      "tokens_sent_est": 619,
+      "tokens_reprocessed": 28,
+      "prefill_ms": 66.207,
+      "decode_ms": 4700.772,
+      "tool_ms": 0.22053500106267165,
+      "wall_ms": 4780.053611999392,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "get_order_details",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 6812,
+      "previous_prompt_tokens": 6221,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 7350,
+      "tool_chars_sent": 94,
+      "elapsed_ms": 57527.301228001306,
+      "tool_calls": [
+        {
+          "name": "get_order_details",
+          "arguments": {
+            "order_id": 12446
+          }
+        }
+      ],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 2,
+      "user_chars": 114,
+      "prompt_tokens": 7105,
+      "completion_tokens": 260,
+      "tokens_sent_est": 265,
+      "tokens_reprocessed": 50,
+      "prefill_ms": 64.595,
+      "decode_ms": 5720.406,
+      "tool_ms": null,
+      "wall_ms": 5798.35561300024,
+      "n_tool_calls": 0,
+      "call_validity": [],
+      "cache_prompt": true,
+      "tokens_cached": 7055,
+      "previous_prompt_tokens": 6840,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 0,
+      "tool_chars_sent": 0,
+      "elapsed_ms": 63326.076807999925,
+      "tool_calls": [],
+      "blocked_calls": [],
+      "nudged": false
+    }
+  ],
+  "n_messages": 19,
+  "first_request_ms": 9795.315261999349,
+  "session_wall_ms": 63323.03675100047,
+  "prefill_ms_total": 634.029,
+  "decode_ms_total": 62584.822
+}

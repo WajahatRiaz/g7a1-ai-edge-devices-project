@@ -1,0 +1,547 @@
+{
+  "task_id": "multi_turn_long_context_149",
+  "seed": 3,
+  "teacher_forced": false,
+  "context_policy": {
+    "name": "filter",
+    "budget": 4000
+  },
+  "wall_ms": 67967.63411000029,
+  "first_call_ms": 9829.499729999952,
+  "final_prompt_tokens": 7533,
+  "in_target_band": false,
+  "cache_check": {
+    "rendered_pairs": 0,
+    "rewritten_prefixes": 0,
+    "compared": 9,
+    "exact": 0,
+    "covered": 5,
+    "shortfall_tokens": 1329
+  },
+  "success": false,
+  "error": null,
+  "long_context": true,
+  "scores": {
+    "scored": true,
+    "long_context": true,
+    "session_success": false,
+    "first_failed_turn": 0,
+    "turns_ok": 0,
+    "turns_total": 5,
+    "per_turn_accuracy": 0.0,
+    "irrelevance_violations": 0,
+    "call_match_rates": {
+      "names_exact": 0.8,
+      "names_cover": 1.0,
+      "args_exact": 0.8,
+      "args_cover": 0.8
+    },
+    "turns": [
+      {
+        "turn": 0,
+        "ground_truth_calls": [
+          "remove_stock_from_watchlist(symbol='ZETA')"
+        ],
+        "model_calls": [
+          "get_symbol_by_name(name='Zeta Corp')",
+          "remove_stock_from_watchlist(symbol='Zeta Corp')"
+        ],
+        "call_match": {
+          "names_exact": false,
+          "names_cover": true,
+          "args_exact": false,
+          "args_cover": false,
+          "missing_calls": [
+            "remove_stock_from_watchlist{'symbol': 'ZETA'}"
+          ],
+          "extra_calls": [
+            "get_symbol_by_name{'name': 'Zeta Corp'}",
+            "remove_stock_from_watchlist{'symbol': 'Zeta Corp'}"
+          ]
+        },
+        "state_differences": {
+          "watch_list": {
+            "model": [
+              "NVDA",
+              "ZETA"
+            ],
+            "ground_truth": [
+              "NVDA"
+            ]
+          }
+        },
+        "ok": false,
+        "state_ok": false,
+        "response_ok": false,
+        "error_type": "instance_state_mismatch"
+      },
+      {
+        "turn": 1,
+        "ground_truth_calls": [
+          "get_watchlist()"
+        ],
+        "model_calls": [
+          "get_watchlist()"
+        ],
+        "call_match": {
+          "names_exact": true,
+          "names_cover": true,
+          "args_exact": true,
+          "args_cover": true,
+          "missing_calls": [],
+          "extra_calls": []
+        },
+        "state_differences": {
+          "watch_list": {
+            "model": [
+              "NVDA",
+              "ZETA"
+            ],
+            "ground_truth": [
+              "NVDA"
+            ]
+          }
+        },
+        "ok": false,
+        "state_ok": false,
+        "response_ok": false,
+        "error_type": "instance_state_mismatch"
+      },
+      {
+        "turn": 2,
+        "ground_truth_calls": [
+          "send_message(receiver_id='USR003', message='I\\'ve decided to drop those dipping stocks from my line-up.')"
+        ],
+        "model_calls": [
+          "send_message(receiver_id='USR003', message=\"I've decided to drop those dipping stocks from my line-up.\")"
+        ],
+        "call_match": {
+          "names_exact": true,
+          "names_cover": true,
+          "args_exact": true,
+          "args_cover": true,
+          "missing_calls": [],
+          "extra_calls": []
+        },
+        "state_differences": {
+          "watch_list": {
+            "model": [
+              "NVDA",
+              "ZETA"
+            ],
+            "ground_truth": [
+              "NVDA"
+            ]
+          }
+        },
+        "ok": false,
+        "state_ok": false,
+        "response_ok": true,
+        "error_type": "instance_state_mismatch"
+      },
+      {
+        "turn": 3,
+        "ground_truth_calls": [
+          "view_messages_sent()"
+        ],
+        "model_calls": [
+          "view_messages_sent()"
+        ],
+        "call_match": {
+          "names_exact": true,
+          "names_cover": true,
+          "args_exact": true,
+          "args_cover": true,
+          "missing_calls": [],
+          "extra_calls": []
+        },
+        "state_differences": {
+          "watch_list": {
+            "model": [
+              "NVDA",
+              "ZETA"
+            ],
+            "ground_truth": [
+              "NVDA"
+            ]
+          }
+        },
+        "ok": false,
+        "state_ok": false,
+        "response_ok": true,
+        "error_type": "instance_state_mismatch"
+      },
+      {
+        "turn": 4,
+        "ground_truth_calls": [
+          "delete_message(receiver_id='USR003')"
+        ],
+        "model_calls": [
+          "delete_message(receiver_id='USR003')"
+        ],
+        "call_match": {
+          "names_exact": true,
+          "names_cover": true,
+          "args_exact": true,
+          "args_cover": true,
+          "missing_calls": [],
+          "extra_calls": []
+        },
+        "state_differences": {
+          "watch_list": {
+            "model": [
+              "NVDA",
+              "ZETA"
+            ],
+            "ground_truth": [
+              "NVDA"
+            ]
+          }
+        },
+        "ok": false,
+        "state_ok": false,
+        "response_ok": true,
+        "error_type": "instance_state_mismatch"
+      }
+    ]
+  },
+  "success_check_detail": null,
+  "turns": [
+    {
+      "turn_index": 0,
+      "user_chars": 203,
+      "prompt_tokens": 6635,
+      "completion_tokens": 406,
+      "tokens_sent_est": 6635,
+      "tokens_reprocessed": 3009,
+      "prefill_ms": 964.353,
+      "decode_ms": 8854.529,
+      "tool_ms": 0.404938000428956,
+      "wall_ms": 9829.366342999492,
+      "n_tool_calls": 2,
+      "call_validity": [
+        {
+          "name": "get_symbol_by_name",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        },
+        {
+          "name": "remove_stock_from_watchlist",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 3626,
+      "previous_prompt_tokens": null,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 70,
+      "tool_chars_sent": 68,
+      "elapsed_ms": 9829.499729999952,
+      "tool_calls": [
+        {
+          "name": "get_symbol_by_name",
+          "arguments": {
+            "name": "Zeta Corp"
+          }
+        },
+        {
+          "name": "remove_stock_from_watchlist",
+          "arguments": {
+            "symbol": "Zeta Corp"
+          }
+        }
+      ],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 0,
+      "user_chars": 203,
+      "prompt_tokens": 7077,
+      "completion_tokens": 455,
+      "tokens_sent_est": 442,
+      "tokens_reprocessed": 37,
+      "prefill_ms": 56.824,
+      "decode_ms": 10002.044,
+      "tool_ms": null,
+      "wall_ms": 10071.522696000102,
+      "n_tool_calls": 0,
+      "call_validity": [],
+      "cache_prompt": true,
+      "tokens_cached": 7040,
+      "previous_prompt_tokens": 6635,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 0,
+      "tool_chars_sent": 0,
+      "elapsed_ms": 19901.599118000377,
+      "tool_calls": [],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 1,
+      "user_chars": 129,
+      "prompt_tokens": 6792,
+      "completion_tokens": 89,
+      "tokens_sent_est": 0,
+      "tokens_reprocessed": 157,
+      "prefill_ms": 83.183,
+      "decode_ms": 1927.624,
+      "tool_ms": 0.7646539997949731,
+      "wall_ms": 2022.8125330013427,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "get_watchlist",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 6635,
+      "previous_prompt_tokens": 7077,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 3496,
+      "tool_chars_sent": 15,
+      "elapsed_ms": 21924.58460600028,
+      "tool_calls": [
+        {
+          "name": "get_watchlist",
+          "arguments": {}
+        }
+      ],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 1,
+      "user_chars": 129,
+      "prompt_tokens": 6900,
+      "completion_tokens": 177,
+      "tokens_sent_est": 108,
+      "tokens_reprocessed": 20,
+      "prefill_ms": 91.235,
+      "decode_ms": 3844.785,
+      "tool_ms": null,
+      "wall_ms": 3947.698796999248,
+      "n_tool_calls": 0,
+      "call_validity": [],
+      "cache_prompt": true,
+      "tokens_cached": 6880,
+      "previous_prompt_tokens": 6792,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 0,
+      "tool_chars_sent": 0,
+      "elapsed_ms": 25873.212642,
+      "tool_calls": [],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 2,
+      "user_chars": 253,
+      "prompt_tokens": 6955,
+      "completion_tokens": 528,
+      "tokens_sent_est": 55,
+      "tokens_reprocessed": 163,
+      "prefill_ms": 96.675,
+      "decode_ms": 11354.517,
+      "tool_ms": 0.15110700041987002,
+      "wall_ms": 11463.4581779992,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "send_message",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 6792,
+      "previous_prompt_tokens": 6900,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 107,
+      "tool_chars_sent": 101,
+      "elapsed_ms": 37336.802260000695,
+      "tool_calls": [
+        {
+          "name": "send_message",
+          "arguments": {
+            "receiver_id": "USR003",
+            "message": "I've decided to drop those dipping stocks from my line-up."
+          }
+        }
+      ],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 2,
+      "user_chars": 253,
+      "prompt_tokens": 7527,
+      "completion_tokens": 197,
+      "tokens_sent_est": 572,
+      "tokens_reprocessed": 45,
+      "prefill_ms": 38.882,
+      "decode_ms": 4067.529,
+      "tool_ms": null,
+      "wall_ms": 4119.307924000168,
+      "n_tool_calls": 0,
+      "call_validity": [],
+      "cache_prompt": true,
+      "tokens_cached": 7482,
+      "previous_prompt_tokens": 6955,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 0,
+      "tool_chars_sent": 0,
+      "elapsed_ms": 41456.37780800098,
+      "tool_calls": [],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 3,
+      "user_chars": 56,
+      "prompt_tokens": 7139,
+      "completion_tokens": 155,
+      "tokens_sent_est": 0,
+      "tokens_reprocessed": 184,
+      "prefill_ms": 87.752,
+      "decode_ms": 3354.168,
+      "tool_ms": 0.1981330005946802,
+      "wall_ms": 3454.752068999369,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "view_messages_sent",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 6955,
+      "previous_prompt_tokens": 7527,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 141,
+      "tool_chars_sent": 137,
+      "elapsed_ms": 44911.31406200111,
+      "tool_calls": [
+        {
+          "name": "view_messages_sent",
+          "arguments": {}
+        }
+      ],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 3,
+      "user_chars": 56,
+      "prompt_tokens": 7346,
+      "completion_tokens": 708,
+      "tokens_sent_est": 207,
+      "tokens_reprocessed": 53,
+      "prefill_ms": 52.479,
+      "decode_ms": 15443.308,
+      "tool_ms": null,
+      "wall_ms": 15510.356812999817,
+      "n_tool_calls": 0,
+      "call_validity": [],
+      "cache_prompt": true,
+      "tokens_cached": 7293,
+      "previous_prompt_tokens": 7139,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 0,
+      "tool_chars_sent": 0,
+      "elapsed_ms": 60422.0740260007,
+      "tool_calls": [],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 4,
+      "user_chars": 128,
+      "prompt_tokens": 7324,
+      "completion_tokens": 168,
+      "tokens_sent_est": 0,
+      "tokens_reprocessed": 185,
+      "prefill_ms": 88.823,
+      "decode_ms": 3640.969,
+      "tool_ms": 0.14372100122272968,
+      "wall_ms": 3743.865479998931,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "delete_message",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 7139,
+      "previous_prompt_tokens": 7346,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 118,
+      "tool_chars_sent": 113,
+      "elapsed_ms": 64166.1295770009,
+      "tool_calls": [
+        {
+          "name": "delete_message",
+          "arguments": {
+            "receiver_id": "USR003"
+          }
+        }
+      ],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 4,
+      "user_chars": 128,
+      "prompt_tokens": 7533,
+      "completion_tokens": 172,
+      "tokens_sent_est": 209,
+      "tokens_reprocessed": 42,
+      "prefill_ms": 51.363,
+      "decode_ms": 3735.709,
+      "tool_ms": null,
+      "wall_ms": 3801.117761000569,
+      "n_tool_calls": 0,
+      "call_validity": [],
+      "cache_prompt": true,
+      "tokens_cached": 7491,
+      "previous_prompt_tokens": 7324,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 0,
+      "tool_chars_sent": 0,
+      "elapsed_ms": 67967.5739129998,
+      "tool_calls": [],
+      "blocked_calls": [],
+      "nudged": false
+    }
+  ],
+  "n_messages": 22,
+  "first_request_ms": 9829.366342999492,
+  "session_wall_ms": 67964.25859399824,
+  "prefill_ms_total": 1611.569,
+  "decode_ms_total": 66225.182
+}

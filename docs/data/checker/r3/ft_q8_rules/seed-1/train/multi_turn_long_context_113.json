@@ -1,0 +1,291 @@
+{
+  "task_id": "multi_turn_long_context_113",
+  "seed": 1,
+  "teacher_forced": false,
+  "context_policy": {
+    "name": "filter",
+    "budget": 4000
+  },
+  "wall_ms": 35959.91837300062,
+  "first_call_ms": 1114.477701999931,
+  "final_prompt_tokens": 7388,
+  "in_target_band": false,
+  "cache_check": {
+    "rendered_pairs": 0,
+    "rewritten_prefixes": 0,
+    "compared": 4,
+    "exact": 0,
+    "covered": 3,
+    "shortfall_tokens": 683
+  },
+  "success": false,
+  "error": null,
+  "long_context": true,
+  "scores": {
+    "scored": true,
+    "long_context": true,
+    "session_success": false,
+    "first_failed_turn": 0,
+    "turns_ok": 0,
+    "turns_total": 2,
+    "per_turn_accuracy": 0.0,
+    "irrelevance_violations": 0,
+    "call_match_rates": {
+      "names_exact": 0.0,
+      "names_cover": 0.5,
+      "args_exact": 0.0,
+      "args_cover": 0.0
+    },
+    "turns": [
+      {
+        "turn": 0,
+        "ground_truth_calls": [
+          "add_to_watchlist(stock='QUAS')"
+        ],
+        "model_calls": [
+          "add_to_watchlist(stock='Quasar Ltd.')",
+          "get_watchlist()"
+        ],
+        "call_match": {
+          "names_exact": false,
+          "names_cover": true,
+          "args_exact": false,
+          "args_cover": false,
+          "missing_calls": [
+            "add_to_watchlist{'stock': 'QUAS'}"
+          ],
+          "extra_calls": [
+            "add_to_watchlist{'stock': 'Quasar Ltd.'}",
+            "get_watchlist{}"
+          ]
+        },
+        "state_differences": {
+          "watch_list": {
+            "model": [
+              "NVDA"
+            ],
+            "ground_truth": [
+              "NVDA",
+              "QUAS"
+            ]
+          }
+        },
+        "ok": false,
+        "state_ok": false,
+        "response_ok": false,
+        "error_type": "instance_state_mismatch"
+      },
+      {
+        "turn": 1,
+        "ground_truth_calls": [
+          "get_watchlist()",
+          "get_stock_info(symbol='NVDA')",
+          "get_stock_info(symbol='QUAS')"
+        ],
+        "model_calls": [
+          "get_stock_info(symbol='NVDA')"
+        ],
+        "call_match": {
+          "names_exact": false,
+          "names_cover": false,
+          "args_exact": false,
+          "args_cover": false,
+          "missing_calls": [
+            "get_watchlist{}",
+            "get_stock_info{'symbol': 'QUAS'}"
+          ],
+          "extra_calls": []
+        },
+        "state_differences": {
+          "watch_list": {
+            "model": [
+              "NVDA"
+            ],
+            "ground_truth": [
+              "NVDA",
+              "QUAS"
+            ]
+          }
+        },
+        "ok": false,
+        "state_ok": false,
+        "response_ok": false,
+        "error_type": "instance_state_mismatch"
+      }
+    ]
+  },
+  "success_check_detail": null,
+  "turns": [
+    {
+      "turn_index": 0,
+      "user_chars": 161,
+      "prompt_tokens": 6629,
+      "completion_tokens": 25,
+      "tokens_sent_est": 6629,
+      "tokens_reprocessed": 46,
+      "prefill_ms": 75.024,
+      "decode_ms": 505.199,
+      "tool_ms": 0.29962699954921845,
+      "wall_ms": 1114.352033000614,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "add_to_watchlist",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 6583,
+      "previous_prompt_tokens": null,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 23,
+      "tool_chars_sent": 22,
+      "elapsed_ms": 1114.477701999931,
+      "tool_calls": [
+        {
+          "name": "add_to_watchlist",
+          "arguments": {
+            "stock": "Quasar Ltd."
+          }
+        }
+      ],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 0,
+      "user_chars": 161,
+      "prompt_tokens": 6673,
+      "completion_tokens": 667,
+      "tokens_sent_est": 44,
+      "tokens_reprocessed": 20,
+      "prefill_ms": 49.282,
+      "decode_ms": 14241.093,
+      "tool_ms": 0.5986449996271404,
+      "wall_ms": 14302.176668999891,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "get_watchlist",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 6653,
+      "previous_prompt_tokens": 6629,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 3488,
+      "tool_chars_sent": 8,
+      "elapsed_ms": 15417.122290000407,
+      "tool_calls": [
+        {
+          "name": "get_watchlist",
+          "arguments": {}
+        }
+      ],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 0,
+      "user_chars": 161,
+      "prompt_tokens": 7356,
+      "completion_tokens": 200,
+      "tokens_sent_est": 683,
+      "tokens_reprocessed": 17,
+      "prefill_ms": 63.691,
+      "decode_ms": 4288.677,
+      "tool_ms": null,
+      "wall_ms": 4364.34019599983,
+      "n_tool_calls": 0,
+      "call_validity": [],
+      "cache_prompt": true,
+      "tokens_cached": 7339,
+      "previous_prompt_tokens": 6673,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 0,
+      "tool_chars_sent": 0,
+      "elapsed_ms": 19786.291578999226,
+      "tool_calls": [],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 1,
+      "user_chars": 131,
+      "prompt_tokens": 6795,
+      "completion_tokens": 555,
+      "tokens_sent_est": 0,
+      "tokens_reprocessed": 122,
+      "prefill_ms": 72.393,
+      "decode_ms": 11757.445,
+      "tool_ms": 0.31444200067198835,
+      "wall_ms": 11841.159151999818,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "get_stock_info",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 6673,
+      "previous_prompt_tokens": 7356,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 7983,
+      "tool_chars_sent": 53,
+      "elapsed_ms": 31627.594223000415,
+      "tool_calls": [
+        {
+          "name": "get_stock_info",
+          "arguments": {
+            "symbol": "NVDA"
+          }
+        }
+      ],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 1,
+      "user_chars": 131,
+      "prompt_tokens": 7388,
+      "completion_tokens": 198,
+      "tokens_sent_est": 593,
+      "tokens_reprocessed": 39,
+      "prefill_ms": 78.048,
+      "decode_ms": 4242.1,
+      "tool_ms": null,
+      "wall_ms": 4331.84066800095,
+      "n_tool_calls": 0,
+      "call_validity": [],
+      "cache_prompt": true,
+      "tokens_cached": 7349,
+      "previous_prompt_tokens": 6795,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 0,
+      "tool_chars_sent": 0,
+      "elapsed_ms": 35959.87364699977,
+      "tool_calls": [],
+      "blocked_calls": [],
+      "nudged": false
+    }
+  ],
+  "n_messages": 11,
+  "first_request_ms": 1114.352033000614,
+  "session_wall_ms": 35953.868718001104,
+  "prefill_ms_total": 338.438,
+  "decode_ms_total": 35034.514
+}

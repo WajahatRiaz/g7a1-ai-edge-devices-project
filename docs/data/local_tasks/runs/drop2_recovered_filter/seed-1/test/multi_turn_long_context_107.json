@@ -1,0 +1,1691 @@
+{
+  "task_id": "multi_turn_long_context_107",
+  "seed": 1,
+  "teacher_forced": false,
+  "context_policy": {
+    "name": "filter",
+    "budget": 4000
+  },
+  "wall_ms": 15873.232653000741,
+  "first_call_ms": 3574.0761020006175,
+  "final_prompt_tokens": 7764,
+  "in_target_band": false,
+  "cache_check": {
+    "rendered_pairs": 0,
+    "rewritten_prefixes": 0,
+    "compared": 39,
+    "exact": 0,
+    "covered": 39,
+    "shortfall_tokens": 0
+  },
+  "success": true,
+  "error": null,
+  "long_context": true,
+  "scores": {
+    "scored": true,
+    "long_context": true,
+    "session_success": true,
+    "first_failed_turn": null,
+    "turns_ok": 5,
+    "turns_total": 5,
+    "per_turn_accuracy": 1.0,
+    "irrelevance_violations": 0,
+    "call_match_rates": {
+      "names_exact": 0.0,
+      "names_cover": 1.0,
+      "args_exact": 0.0,
+      "args_cover": 1.0
+    },
+    "turns": [
+      {
+        "turn": 0,
+        "ground_truth_calls": [
+          "get_stock_info(symbol='ZETA')"
+        ],
+        "model_calls": [
+          "get_stock_info(symbol='ZETA')",
+          "get_watchlist()",
+          "get_order_history()",
+          "get_order_details(order_id=12345)",
+          "get_current_time()",
+          "get_account_info()",
+          "get_watchlist()",
+          "get_order_history()"
+        ],
+        "call_match": {
+          "names_exact": false,
+          "names_cover": true,
+          "args_exact": false,
+          "args_cover": true,
+          "missing_calls": [],
+          "extra_calls": [
+            "get_watchlist{}",
+            "get_watchlist{}",
+            "get_order_history{}",
+            "get_order_history{}",
+            "get_order_details{'order_id': 12345.0}",
+            "get_current_time{}",
+            "get_account_info{}"
+          ]
+        },
+        "ok": true,
+        "state_ok": true,
+        "response_ok": true,
+        "error_type": null
+      },
+      {
+        "turn": 1,
+        "ground_truth_calls": [
+          "place_order(order_type='Buy',symbol='ZETA',price=150.75,amount=50)"
+        ],
+        "model_calls": [
+          "place_order(order_type='Buy', symbol='ZETA', price=150.75, amount=50)",
+          "get_order_details(order_id=12446)",
+          "get_order_history()",
+          "get_order_details(order_id=12446)",
+          "get_current_time()",
+          "get_account_info()",
+          "get_watchlist()",
+          "get_order_history()"
+        ],
+        "call_match": {
+          "names_exact": false,
+          "names_cover": true,
+          "args_exact": false,
+          "args_cover": true,
+          "missing_calls": [],
+          "extra_calls": [
+            "get_order_details{'order_id': 12446.0}",
+            "get_order_details{'order_id': 12446.0}",
+            "get_order_history{}",
+            "get_order_history{}",
+            "get_current_time{}",
+            "get_account_info{}",
+            "get_watchlist{}"
+          ]
+        },
+        "ok": true,
+        "state_ok": true,
+        "response_ok": true,
+        "error_type": null
+      },
+      {
+        "turn": 2,
+        "ground_truth_calls": [
+          "get_order_details(order_id=12446)"
+        ],
+        "model_calls": [
+          "get_order_details(order_id=12446)",
+          "get_current_time()",
+          "get_account_info()",
+          "get_watchlist()",
+          "get_order_history()",
+          "get_order_details(order_id=12446)",
+          "get_current_time()",
+          "get_account_info()"
+        ],
+        "call_match": {
+          "names_exact": false,
+          "names_cover": true,
+          "args_exact": false,
+          "args_cover": true,
+          "missing_calls": [],
+          "extra_calls": [
+            "get_order_details{'order_id': 12446.0}",
+            "get_current_time{}",
+            "get_current_time{}",
+            "get_account_info{}",
+            "get_account_info{}",
+            "get_watchlist{}",
+            "get_order_history{}"
+          ]
+        },
+        "ok": true,
+        "state_ok": true,
+        "response_ok": true,
+        "error_type": null
+      },
+      {
+        "turn": 3,
+        "ground_truth_calls": [
+          "cancel_order(order_id=12446)"
+        ],
+        "model_calls": [
+          "cancel_order(order_id=12446)",
+          "get_order_details(order_id=12446)",
+          "get_current_time()",
+          "get_account_info()",
+          "get_watchlist()",
+          "get_order_history()",
+          "get_order_details(order_id=12446)",
+          "get_current_time()"
+        ],
+        "call_match": {
+          "names_exact": false,
+          "names_cover": true,
+          "args_exact": false,
+          "args_cover": true,
+          "missing_calls": [],
+          "extra_calls": [
+            "get_order_details{'order_id': 12446.0}",
+            "get_order_details{'order_id': 12446.0}",
+            "get_current_time{}",
+            "get_current_time{}",
+            "get_account_info{}",
+            "get_watchlist{}",
+            "get_order_history{}"
+          ]
+        },
+        "ok": true,
+        "state_ok": true,
+        "response_ok": true,
+        "error_type": null
+      },
+      {
+        "turn": 4,
+        "ground_truth_calls": [
+          "get_account_info()"
+        ],
+        "model_calls": [
+          "get_account_info()",
+          "get_watchlist()",
+          "get_order_history()",
+          "get_order_details(order_id=12446)",
+          "get_current_time()",
+          "get_account_info()",
+          "get_watchlist()",
+          "get_order_history()"
+        ],
+        "call_match": {
+          "names_exact": false,
+          "names_cover": true,
+          "args_exact": false,
+          "args_cover": true,
+          "missing_calls": [],
+          "extra_calls": [
+            "get_account_info{}",
+            "get_watchlist{}",
+            "get_watchlist{}",
+            "get_order_history{}",
+            "get_order_history{}",
+            "get_order_details{'order_id': 12446.0}",
+            "get_current_time{}"
+          ]
+        },
+        "ok": true,
+        "state_ok": true,
+        "response_ok": true,
+        "error_type": null
+      }
+    ]
+  },
+  "success_check_detail": null,
+  "turns": [
+    {
+      "turn_index": 0,
+      "user_chars": 160,
+      "prompt_tokens": 5526,
+      "completion_tokens": 22,
+      "tokens_sent_est": 5526,
+      "tokens_reprocessed": 34,
+      "prefill_ms": 14.655,
+      "decode_ms": 185.609,
+      "tool_ms": 0.5819329999212641,
+      "wall_ms": 3573.9204020001125,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "get_stock_info",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 5492,
+      "previous_prompt_tokens": null,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 7981,
+      "tool_chars_sent": 51,
+      "elapsed_ms": 3574.0761020006175,
+      "tool_calls": [
+        {
+          "name": "get_stock_info",
+          "arguments": {
+            "symbol": "ZETA"
+          }
+        }
+      ]
+    },
+    {
+      "turn_index": 0,
+      "user_chars": 160,
+      "prompt_tokens": 5584,
+      "completion_tokens": 17,
+      "tokens_sent_est": 58,
+      "tokens_reprocessed": 37,
+      "prefill_ms": 27.675,
+      "decode_ms": 180.915,
+      "tool_ms": 0.7996419999471982,
+      "wall_ms": 224.39409100024932,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "get_watchlist",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 5547,
+      "previous_prompt_tokens": 5526,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 3488,
+      "tool_chars_sent": 8,
+      "elapsed_ms": 3799.290179000309,
+      "tool_calls": [
+        {
+          "name": "get_watchlist",
+          "arguments": {}
+        }
+      ]
+    },
+    {
+      "turn_index": 0,
+      "user_chars": 160,
+      "prompt_tokens": 5617,
+      "completion_tokens": 17,
+      "tokens_sent_est": 33,
+      "tokens_reprocessed": 17,
+      "prefill_ms": 17.206,
+      "decode_ms": 159.6,
+      "tool_ms": 0.17274699985136976,
+      "wall_ms": 192.75061799999094,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "get_order_history",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 5600,
+      "previous_prompt_tokens": 5584,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 34,
+      "tool_chars_sent": 32,
+      "elapsed_ms": 3993.0198660003953,
+      "tool_calls": [
+        {
+          "name": "get_order_history",
+          "arguments": {}
+        }
+      ]
+    },
+    {
+      "turn_index": 0,
+      "user_chars": 160,
+      "prompt_tokens": 5658,
+      "completion_tokens": 25,
+      "tokens_sent_est": 41,
+      "tokens_reprocessed": 25,
+      "prefill_ms": 36.517,
+      "decode_ms": 378.327,
+      "tool_ms": 0.2628739994179341,
+      "wall_ms": 431.7658610007129,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "get_order_details",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 5633,
+      "previous_prompt_tokens": 5617,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 7321,
+      "tool_chars_sent": 69,
+      "elapsed_ms": 4425.135803000558,
+      "tool_calls": [
+        {
+          "name": "get_order_details",
+          "arguments": {
+            "order_id": 12345
+          }
+        }
+      ]
+    },
+    {
+      "turn_index": 0,
+      "user_chars": 160,
+      "prompt_tokens": 5722,
+      "completion_tokens": 17,
+      "tokens_sent_est": 64,
+      "tokens_reprocessed": 47,
+      "prefill_ms": 40.99,
+      "decode_ms": 198.074,
+      "tool_ms": 0.18551500033936463,
+      "wall_ms": 255.03721400036738,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "get_current_time",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 5675,
+      "previous_prompt_tokens": 5658,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 28,
+      "tool_chars_sent": 27,
+      "elapsed_ms": 4680.602490000638,
+      "tool_calls": [
+        {
+          "name": "get_current_time",
+          "arguments": {}
+        }
+      ]
+    },
+    {
+      "turn_index": 0,
+      "user_chars": 160,
+      "prompt_tokens": 5762,
+      "completion_tokens": 17,
+      "tokens_sent_est": 40,
+      "tokens_reprocessed": 24,
+      "prefill_ms": 39.202,
+      "decode_ms": 203.686,
+      "tool_ms": 0.1758819998940453,
+      "wall_ms": 261.5900849996251,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "get_account_info",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 5738,
+      "previous_prompt_tokens": 5722,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 75,
+      "tool_chars_sent": 70,
+      "elapsed_ms": 4942.565864000244,
+      "tool_calls": [
+        {
+          "name": "get_account_info",
+          "arguments": {}
+        }
+      ]
+    },
+    {
+      "turn_index": 0,
+      "user_chars": 160,
+      "prompt_tokens": 5831,
+      "completion_tokens": 17,
+      "tokens_sent_est": 69,
+      "tokens_reprocessed": 53,
+      "prefill_ms": 38.282,
+      "decode_ms": 231.502,
+      "tool_ms": 1.4039120005691075,
+      "wall_ms": 286.6197140001532,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "get_watchlist",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 5778,
+      "previous_prompt_tokens": 5762,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 3488,
+      "tool_chars_sent": 8,
+      "elapsed_ms": 5229.574145000697,
+      "tool_calls": [
+        {
+          "name": "get_watchlist",
+          "arguments": {}
+        }
+      ]
+    },
+    {
+      "turn_index": 0,
+      "user_chars": 160,
+      "prompt_tokens": 5864,
+      "completion_tokens": 17,
+      "tokens_sent_est": 33,
+      "tokens_reprocessed": 17,
+      "prefill_ms": 39.127,
+      "decode_ms": 223.649,
+      "tool_ms": 0.1722959996186546,
+      "wall_ms": 281.63517599932675,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "get_order_history",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 5847,
+      "previous_prompt_tokens": 5831,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 34,
+      "tool_chars_sent": 32,
+      "elapsed_ms": 5512.787348000529,
+      "tool_calls": [
+        {
+          "name": "get_order_history",
+          "arguments": {}
+        }
+      ]
+    },
+    {
+      "turn_index": 1,
+      "user_chars": 162,
+      "prompt_tokens": 5946,
+      "completion_tokens": 46,
+      "tokens_sent_est": 82,
+      "tokens_reprocessed": 66,
+      "prefill_ms": 37.991,
+      "decode_ms": 535.049,
+      "tool_ms": 0.2213809993918403,
+      "wall_ms": 593.0300569998508,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "place_order",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 5880,
+      "previous_prompt_tokens": 5864,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 92,
+      "tool_chars_sent": 83,
+      "elapsed_ms": 6106.16954300076,
+      "tool_calls": [
+        {
+          "name": "place_order",
+          "arguments": {
+            "order_type": "Buy",
+            "symbol": "ZETA",
+            "price": 150.75,
+            "amount": 50
+          }
+        }
+      ]
+    },
+    {
+      "turn_index": 1,
+      "user_chars": 162,
+      "prompt_tokens": 6037,
+      "completion_tokens": 25,
+      "tokens_sent_est": 91,
+      "tokens_reprocessed": 46,
+      "prefill_ms": 40.859,
+      "decode_ms": 315.935,
+      "tool_ms": 0.26792199969349895,
+      "wall_ms": 378.3938299993679,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "get_order_details",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 5991,
+      "previous_prompt_tokens": 5946,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 7346,
+      "tool_chars_sent": 90,
+      "elapsed_ms": 6484.980544000791,
+      "tool_calls": [
+        {
+          "name": "get_order_details",
+          "arguments": {
+            "order_id": 12446
+          }
+        }
+      ]
+    },
+    {
+      "turn_index": 1,
+      "user_chars": 162,
+      "prompt_tokens": 6112,
+      "completion_tokens": 17,
+      "tokens_sent_est": 75,
+      "tokens_reprocessed": 58,
+      "prefill_ms": 42.614,
+      "decode_ms": 174.401,
+      "tool_ms": 0.17906599987327354,
+      "wall_ms": 239.3626729999596,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "get_order_history",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 6054,
+      "previous_prompt_tokens": 6037,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 41,
+      "tool_chars_sent": 38,
+      "elapsed_ms": 6724.801114000002,
+      "tool_calls": [
+        {
+          "name": "get_order_history",
+          "arguments": {}
+        }
+      ]
+    },
+    {
+      "turn_index": 1,
+      "user_chars": 162,
+      "prompt_tokens": 6159,
+      "completion_tokens": 26,
+      "tokens_sent_est": 47,
+      "tokens_reprocessed": 31,
+      "prefill_ms": 35.456,
+      "decode_ms": 267.659,
+      "tool_ms": 0.2826770005412982,
+      "wall_ms": 326.4457949999269,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "get_order_details",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 6128,
+      "previous_prompt_tokens": 6112,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 7346,
+      "tool_chars_sent": 90,
+      "elapsed_ms": 7051.610521000839,
+      "tool_calls": [
+        {
+          "name": "get_order_details",
+          "arguments": {
+            "order_id": 12446
+          }
+        }
+      ]
+    },
+    {
+      "turn_index": 1,
+      "user_chars": 162,
+      "prompt_tokens": 6234,
+      "completion_tokens": 17,
+      "tokens_sent_est": 75,
+      "tokens_reprocessed": 50,
+      "prefill_ms": 38.388,
+      "decode_ms": 226.197,
+      "tool_ms": 0.2032550000876654,
+      "wall_ms": 286.98993299985887,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "get_current_time",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 6184,
+      "previous_prompt_tokens": 6159,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 28,
+      "tool_chars_sent": 27,
+      "elapsed_ms": 7339.068148000479,
+      "tool_calls": [
+        {
+          "name": "get_current_time",
+          "arguments": {}
+        }
+      ]
+    },
+    {
+      "turn_index": 1,
+      "user_chars": 162,
+      "prompt_tokens": 6274,
+      "completion_tokens": 17,
+      "tokens_sent_est": 40,
+      "tokens_reprocessed": 24,
+      "prefill_ms": 26.292,
+      "decode_ms": 202.218,
+      "tool_ms": 0.1589639996382175,
+      "wall_ms": 253.0684220000694,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "get_account_info",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 6250,
+      "previous_prompt_tokens": 6234,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 75,
+      "tool_chars_sent": 70,
+      "elapsed_ms": 7592.502336000507,
+      "tool_calls": [
+        {
+          "name": "get_account_info",
+          "arguments": {}
+        }
+      ]
+    },
+    {
+      "turn_index": 1,
+      "user_chars": 162,
+      "prompt_tokens": 6343,
+      "completion_tokens": 17,
+      "tokens_sent_est": 69,
+      "tokens_reprocessed": 53,
+      "prefill_ms": 46.281,
+      "decode_ms": 200.125,
+      "tool_ms": 0.805398000011337,
+      "wall_ms": 270.82554899971,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "get_watchlist",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 6290,
+      "previous_prompt_tokens": 6274,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 3488,
+      "tool_chars_sent": 8,
+      "elapsed_ms": 7863.643107000826,
+      "tool_calls": [
+        {
+          "name": "get_watchlist",
+          "arguments": {}
+        }
+      ]
+    },
+    {
+      "turn_index": 1,
+      "user_chars": 162,
+      "prompt_tokens": 6376,
+      "completion_tokens": 17,
+      "tokens_sent_est": 33,
+      "tokens_reprocessed": 17,
+      "prefill_ms": 24.7,
+      "decode_ms": 234.83,
+      "tool_ms": 0.27313099963066634,
+      "wall_ms": 286.1232189998191,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "get_order_history",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 6359,
+      "previous_prompt_tokens": 6343,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 41,
+      "tool_chars_sent": 38,
+      "elapsed_ms": 8150.763057000404,
+      "tool_calls": [
+        {
+          "name": "get_order_history",
+          "arguments": {}
+        }
+      ]
+    },
+    {
+      "turn_index": 2,
+      "user_chars": 129,
+      "prompt_tokens": 6457,
+      "completion_tokens": 26,
+      "tokens_sent_est": 81,
+      "tokens_reprocessed": 65,
+      "prefill_ms": 44.84,
+      "decode_ms": 324.446,
+      "tool_ms": 0.23297299958358053,
+      "wall_ms": 394.7855080004956,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "get_order_details",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 6392,
+      "previous_prompt_tokens": 6376,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 7346,
+      "tool_chars_sent": 90,
+      "elapsed_ms": 8550.610090000191,
+      "tool_calls": [
+        {
+          "name": "get_order_details",
+          "arguments": {
+            "order_id": 12446
+          }
+        }
+      ]
+    },
+    {
+      "turn_index": 2,
+      "user_chars": 129,
+      "prompt_tokens": 6532,
+      "completion_tokens": 17,
+      "tokens_sent_est": 75,
+      "tokens_reprocessed": 50,
+      "prefill_ms": 40.069,
+      "decode_ms": 214.487,
+      "tool_ms": 0.1902920002976316,
+      "wall_ms": 278.67223599969293,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "get_current_time",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 6482,
+      "previous_prompt_tokens": 6457,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 28,
+      "tool_chars_sent": 27,
+      "elapsed_ms": 8829.76360900011,
+      "tool_calls": [
+        {
+          "name": "get_current_time",
+          "arguments": {}
+        }
+      ]
+    },
+    {
+      "turn_index": 2,
+      "user_chars": 129,
+      "prompt_tokens": 6572,
+      "completion_tokens": 17,
+      "tokens_sent_est": 40,
+      "tokens_reprocessed": 24,
+      "prefill_ms": 19.213,
+      "decode_ms": 220.213,
+      "tool_ms": 0.16142699951160466,
+      "wall_ms": 266.3893740000276,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "get_account_info",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 6548,
+      "previous_prompt_tokens": 6532,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 75,
+      "tool_chars_sent": 70,
+      "elapsed_ms": 9096.533531000205,
+      "tool_calls": [
+        {
+          "name": "get_account_info",
+          "arguments": {}
+        }
+      ]
+    },
+    {
+      "turn_index": 2,
+      "user_chars": 129,
+      "prompt_tokens": 6641,
+      "completion_tokens": 17,
+      "tokens_sent_est": 69,
+      "tokens_reprocessed": 53,
+      "prefill_ms": 38.437,
+      "decode_ms": 225.829,
+      "tool_ms": 0.7566680005766102,
+      "wall_ms": 293.9215320002404,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "get_watchlist",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 6588,
+      "previous_prompt_tokens": 6572,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 3488,
+      "tool_chars_sent": 8,
+      "elapsed_ms": 9390.789321000739,
+      "tool_calls": [
+        {
+          "name": "get_watchlist",
+          "arguments": {}
+        }
+      ]
+    },
+    {
+      "turn_index": 2,
+      "user_chars": 129,
+      "prompt_tokens": 6674,
+      "completion_tokens": 17,
+      "tokens_sent_est": 33,
+      "tokens_reprocessed": 17,
+      "prefill_ms": 14.448,
+      "decode_ms": 196.917,
+      "tool_ms": 0.18064500000036787,
+      "wall_ms": 240.5015389995242,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "get_order_history",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 6657,
+      "previous_prompt_tokens": 6641,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 41,
+      "tool_chars_sent": 38,
+      "elapsed_ms": 9632.217900000796,
+      "tool_calls": [
+        {
+          "name": "get_order_history",
+          "arguments": {}
+        }
+      ]
+    },
+    {
+      "turn_index": 2,
+      "user_chars": 129,
+      "prompt_tokens": 6721,
+      "completion_tokens": 26,
+      "tokens_sent_est": 47,
+      "tokens_reprocessed": 31,
+      "prefill_ms": 27.021,
+      "decode_ms": 364.893,
+      "tool_ms": 0.2165989999411977,
+      "wall_ms": 420.19002300003194,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "get_order_details",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 6690,
+      "previous_prompt_tokens": 6674,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 7346,
+      "tool_chars_sent": 90,
+      "elapsed_ms": 10052.760290000151,
+      "tool_calls": [
+        {
+          "name": "get_order_details",
+          "arguments": {
+            "order_id": 12446
+          }
+        }
+      ]
+    },
+    {
+      "turn_index": 2,
+      "user_chars": 129,
+      "prompt_tokens": 6796,
+      "completion_tokens": 17,
+      "tokens_sent_est": 75,
+      "tokens_reprocessed": 50,
+      "prefill_ms": 33.021,
+      "decode_ms": 229.484,
+      "tool_ms": 0.20970100013073534,
+      "wall_ms": 290.96608399959223,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "get_current_time",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 6746,
+      "previous_prompt_tokens": 6721,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 28,
+      "tool_chars_sent": 27,
+      "elapsed_ms": 10344.126793000214,
+      "tool_calls": [
+        {
+          "name": "get_current_time",
+          "arguments": {}
+        }
+      ]
+    },
+    {
+      "turn_index": 2,
+      "user_chars": 129,
+      "prompt_tokens": 6836,
+      "completion_tokens": 17,
+      "tokens_sent_est": 40,
+      "tokens_reprocessed": 24,
+      "prefill_ms": 17.755,
+      "decode_ms": 210.296,
+      "tool_ms": 0.18290999923920026,
+      "wall_ms": 266.63921599993046,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "get_account_info",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 6812,
+      "previous_prompt_tokens": 6796,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 75,
+      "tool_chars_sent": 70,
+      "elapsed_ms": 10611.251257000731,
+      "tool_calls": [
+        {
+          "name": "get_account_info",
+          "arguments": {}
+        }
+      ]
+    },
+    {
+      "turn_index": 3,
+      "user_chars": 114,
+      "prompt_tokens": 6935,
+      "completion_tokens": 25,
+      "tokens_sent_est": 99,
+      "tokens_reprocessed": 83,
+      "prefill_ms": 38.523,
+      "decode_ms": 346.149,
+      "tool_ms": 0.23307199990085792,
+      "wall_ms": 421.46850299923244,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "cancel_order",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 6852,
+      "previous_prompt_tokens": 6836,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 42,
+      "tool_chars_sent": 39,
+      "elapsed_ms": 11033.196541000507,
+      "tool_calls": [
+        {
+          "name": "cancel_order",
+          "arguments": {
+            "order_id": 12446
+          }
+        }
+      ]
+    },
+    {
+      "turn_index": 3,
+      "user_chars": 114,
+      "prompt_tokens": 6986,
+      "completion_tokens": 26,
+      "tokens_sent_est": 51,
+      "tokens_reprocessed": 27,
+      "prefill_ms": 30.044,
+      "decode_ms": 325.69,
+      "tool_ms": 0.260589999925287,
+      "wall_ms": 395.10621600038576,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "get_order_details",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 6959,
+      "previous_prompt_tokens": 6935,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 7351,
+      "tool_chars_sent": 95,
+      "elapsed_ms": 11428.74360300084,
+      "tool_calls": [
+        {
+          "name": "get_order_details",
+          "arguments": {
+            "order_id": 12446
+          }
+        }
+      ]
+    },
+    {
+      "turn_index": 3,
+      "user_chars": 114,
+      "prompt_tokens": 7061,
+      "completion_tokens": 17,
+      "tokens_sent_est": 75,
+      "tokens_reprocessed": 50,
+      "prefill_ms": 38.054,
+      "decode_ms": 233.529,
+      "tool_ms": 0.18833400008588796,
+      "wall_ms": 300.9286320002502,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "get_current_time",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 7011,
+      "previous_prompt_tokens": 6986,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 28,
+      "tool_chars_sent": 27,
+      "elapsed_ms": 11730.112189000465,
+      "tool_calls": [
+        {
+          "name": "get_current_time",
+          "arguments": {}
+        }
+      ]
+    },
+    {
+      "turn_index": 3,
+      "user_chars": 114,
+      "prompt_tokens": 7101,
+      "completion_tokens": 17,
+      "tokens_sent_est": 40,
+      "tokens_reprocessed": 24,
+      "prefill_ms": 24.104,
+      "decode_ms": 216.854,
+      "tool_ms": 0.1723929999570828,
+      "wall_ms": 272.33670500027074,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "get_account_info",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 7077,
+      "previous_prompt_tokens": 7061,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 75,
+      "tool_chars_sent": 70,
+      "elapsed_ms": 12002.816146999976,
+      "tool_calls": [
+        {
+          "name": "get_account_info",
+          "arguments": {}
+        }
+      ]
+    },
+    {
+      "turn_index": 3,
+      "user_chars": 114,
+      "prompt_tokens": 7170,
+      "completion_tokens": 17,
+      "tokens_sent_est": 69,
+      "tokens_reprocessed": 53,
+      "prefill_ms": 31.906,
+      "decode_ms": 225.491,
+      "tool_ms": 1.0360989999753656,
+      "wall_ms": 289.8755570004141,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "get_watchlist",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 7117,
+      "previous_prompt_tokens": 7101,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 3488,
+      "tool_chars_sent": 8,
+      "elapsed_ms": 12293.052297000031,
+      "tool_calls": [
+        {
+          "name": "get_watchlist",
+          "arguments": {}
+        }
+      ]
+    },
+    {
+      "turn_index": 3,
+      "user_chars": 114,
+      "prompt_tokens": 7203,
+      "completion_tokens": 17,
+      "tokens_sent_est": 33,
+      "tokens_reprocessed": 17,
+      "prefill_ms": 27.615,
+      "decode_ms": 236.946,
+      "tool_ms": 0.19799199981207494,
+      "wall_ms": 299.2958790000557,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "get_order_history",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 7186,
+      "previous_prompt_tokens": 7170,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 41,
+      "tool_chars_sent": 38,
+      "elapsed_ms": 12593.606829000237,
+      "tool_calls": [
+        {
+          "name": "get_order_history",
+          "arguments": {}
+        }
+      ]
+    },
+    {
+      "turn_index": 3,
+      "user_chars": 114,
+      "prompt_tokens": 7250,
+      "completion_tokens": 26,
+      "tokens_sent_est": 47,
+      "tokens_reprocessed": 31,
+      "prefill_ms": 16.698,
+      "decode_ms": 365.273,
+      "tool_ms": 0.2544210001360625,
+      "wall_ms": 418.29579600016586,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "get_order_details",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 7219,
+      "previous_prompt_tokens": 7203,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 7351,
+      "tool_chars_sent": 95,
+      "elapsed_ms": 13012.333447000856,
+      "tool_calls": [
+        {
+          "name": "get_order_details",
+          "arguments": {
+            "order_id": 12446
+          }
+        }
+      ]
+    },
+    {
+      "turn_index": 3,
+      "user_chars": 114,
+      "prompt_tokens": 7325,
+      "completion_tokens": 17,
+      "tokens_sent_est": 75,
+      "tokens_reprocessed": 50,
+      "prefill_ms": 26.828,
+      "decode_ms": 244.548,
+      "tool_ms": 0.22176499987835996,
+      "wall_ms": 306.2474830003339,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "get_current_time",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 7275,
+      "previous_prompt_tokens": 7250,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 28,
+      "tool_chars_sent": 27,
+      "elapsed_ms": 13319.019450000269,
+      "tool_calls": [
+        {
+          "name": "get_current_time",
+          "arguments": {}
+        }
+      ]
+    },
+    {
+      "turn_index": 4,
+      "user_chars": 157,
+      "prompt_tokens": 7398,
+      "completion_tokens": 17,
+      "tokens_sent_est": 73,
+      "tokens_reprocessed": 57,
+      "prefill_ms": 49.497,
+      "decode_ms": 225.247,
+      "tool_ms": 0.17552200006321073,
+      "wall_ms": 311.0192730000563,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "get_account_info",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 7341,
+      "previous_prompt_tokens": 7325,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 75,
+      "tool_chars_sent": 70,
+      "elapsed_ms": 13634.771152000212,
+      "tool_calls": [
+        {
+          "name": "get_account_info",
+          "arguments": {}
+        }
+      ]
+    },
+    {
+      "turn_index": 4,
+      "user_chars": 157,
+      "prompt_tokens": 7467,
+      "completion_tokens": 17,
+      "tokens_sent_est": 69,
+      "tokens_reprocessed": 53,
+      "prefill_ms": 29.511,
+      "decode_ms": 231.121,
+      "tool_ms": 0.7493299999623559,
+      "wall_ms": 295.81638499985274,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "get_watchlist",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 7414,
+      "previous_prompt_tokens": 7398,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 3488,
+      "tool_chars_sent": 8,
+      "elapsed_ms": 13930.938415000128,
+      "tool_calls": [
+        {
+          "name": "get_watchlist",
+          "arguments": {}
+        }
+      ]
+    },
+    {
+      "turn_index": 4,
+      "user_chars": 157,
+      "prompt_tokens": 7500,
+      "completion_tokens": 17,
+      "tokens_sent_est": 33,
+      "tokens_reprocessed": 17,
+      "prefill_ms": 31.865,
+      "decode_ms": 228.801,
+      "tool_ms": 0.1766519999364391,
+      "wall_ms": 297.8633020002235,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "get_order_history",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 7483,
+      "previous_prompt_tokens": 7467,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 41,
+      "tool_chars_sent": 38,
+      "elapsed_ms": 14229.764443000022,
+      "tool_calls": [
+        {
+          "name": "get_order_history",
+          "arguments": {}
+        }
+      ]
+    },
+    {
+      "turn_index": 4,
+      "user_chars": 157,
+      "prompt_tokens": 7547,
+      "completion_tokens": 26,
+      "tokens_sent_est": 47,
+      "tokens_reprocessed": 31,
+      "prefill_ms": 32.414,
+      "decode_ms": 365.203,
+      "tool_ms": 0.24688200028322171,
+      "wall_ms": 435.8610030003547,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "get_order_details",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 7516,
+      "previous_prompt_tokens": 7500,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 7351,
+      "tool_chars_sent": 95,
+      "elapsed_ms": 14665.97418100082,
+      "tool_calls": [
+        {
+          "name": "get_order_details",
+          "arguments": {
+            "order_id": 12446
+          }
+        }
+      ]
+    },
+    {
+      "turn_index": 4,
+      "user_chars": 157,
+      "prompt_tokens": 7622,
+      "completion_tokens": 17,
+      "tokens_sent_est": 75,
+      "tokens_reprocessed": 50,
+      "prefill_ms": 37.56,
+      "decode_ms": 233.845,
+      "tool_ms": 0.1938720006364747,
+      "wall_ms": 309.19032099973265,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "get_current_time",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 7572,
+      "previous_prompt_tokens": 7547,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 28,
+      "tool_chars_sent": 27,
+      "elapsed_ms": 14975.616854000691,
+      "tool_calls": [
+        {
+          "name": "get_current_time",
+          "arguments": {}
+        }
+      ]
+    },
+    {
+      "turn_index": 4,
+      "user_chars": 157,
+      "prompt_tokens": 7662,
+      "completion_tokens": 17,
+      "tokens_sent_est": 40,
+      "tokens_reprocessed": 24,
+      "prefill_ms": 22.388,
+      "decode_ms": 225.365,
+      "tool_ms": 0.15045899999677204,
+      "wall_ms": 284.84391899928596,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "get_account_info",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 7638,
+      "previous_prompt_tokens": 7622,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 75,
+      "tool_chars_sent": 70,
+      "elapsed_ms": 15260.808401000759,
+      "tool_calls": [
+        {
+          "name": "get_account_info",
+          "arguments": {}
+        }
+      ]
+    },
+    {
+      "turn_index": 4,
+      "user_chars": 157,
+      "prompt_tokens": 7731,
+      "completion_tokens": 17,
+      "tokens_sent_est": 69,
+      "tokens_reprocessed": 53,
+      "prefill_ms": 41.447,
+      "decode_ms": 227.856,
+      "tool_ms": 0.8016800002224045,
+      "wall_ms": 307.27057800049806,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "get_watchlist",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 7678,
+      "previous_prompt_tokens": 7662,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 3488,
+      "tool_chars_sent": 8,
+      "elapsed_ms": 15568.372377000742,
+      "tool_calls": [
+        {
+          "name": "get_watchlist",
+          "arguments": {}
+        }
+      ]
+    },
+    {
+      "turn_index": 4,
+      "user_chars": 157,
+      "prompt_tokens": 7764,
+      "completion_tokens": 17,
+      "tokens_sent_est": 33,
+      "tokens_reprocessed": 17,
+      "prefill_ms": 33.195,
+      "decode_ms": 232.564,
+      "tool_ms": 0.17919199945026776,
+      "wall_ms": 303.6450359995797,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "get_order_history",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 7747,
+      "previous_prompt_tokens": 7731,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 41,
+      "tool_chars_sent": 38,
+      "elapsed_ms": 15872.997020000184,
+      "tool_calls": [
+        {
+          "name": "get_order_history",
+          "arguments": {}
+        }
+      ]
+    }
+  ],
+  "n_messages": 86
+}

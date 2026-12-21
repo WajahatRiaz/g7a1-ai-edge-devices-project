@@ -1,0 +1,348 @@
+{
+  "task_id": "multi_turn_long_context_100",
+  "seed": 1,
+  "teacher_forced": false,
+  "context_policy": {
+    "name": "filter",
+    "budget": 4000
+  },
+  "wall_ms": 38945.456037999975,
+  "first_call_ms": 1807.0630379997965,
+  "final_prompt_tokens": 7035,
+  "in_target_band": false,
+  "cache_check": {
+    "rendered_pairs": 0,
+    "rewritten_prefixes": 0,
+    "compared": 6,
+    "exact": 1,
+    "covered": 5,
+    "shortfall_tokens": 421
+  },
+  "success": true,
+  "error": null,
+  "long_context": true,
+  "scores": {
+    "scored": true,
+    "long_context": true,
+    "session_success": true,
+    "first_failed_turn": null,
+    "turns_ok": 2,
+    "turns_total": 2,
+    "per_turn_accuracy": 1.0,
+    "irrelevance_violations": 0,
+    "call_match_rates": {
+      "names_exact": 0.0,
+      "names_cover": 1.0,
+      "args_exact": 0.0,
+      "args_cover": 1.0
+    },
+    "turns": [
+      {
+        "turn": 0,
+        "ground_truth_calls": [
+          "get_stock_info(symbol='NVDA')"
+        ],
+        "model_calls": [
+          "get_symbol_by_name(name='Nvidia')",
+          "get_stock_info(symbol='NVDA')"
+        ],
+        "call_match": {
+          "names_exact": false,
+          "names_cover": true,
+          "args_exact": false,
+          "args_cover": true,
+          "missing_calls": [],
+          "extra_calls": [
+            "get_symbol_by_name{'name': 'Nvidia'}"
+          ]
+        },
+        "ok": true,
+        "state_ok": true,
+        "response_ok": true,
+        "error_type": null
+      },
+      {
+        "turn": 1,
+        "ground_truth_calls": [
+          "fund_account(amount=2203.4)"
+        ],
+        "model_calls": [
+          "trading_login(username='Ramkumar', password='hello123')",
+          "fund_account(amount=2203.4)"
+        ],
+        "call_match": {
+          "names_exact": false,
+          "names_cover": true,
+          "args_exact": false,
+          "args_cover": true,
+          "missing_calls": [],
+          "extra_calls": [
+            "trading_login{'password': 'hello123', 'username': 'Ramkumar'}"
+          ]
+        },
+        "ok": true,
+        "state_ok": true,
+        "response_ok": true,
+        "error_type": null
+      }
+    ]
+  },
+  "success_check_detail": null,
+  "turns": [
+    {
+      "turn_index": 0,
+      "user_chars": 222,
+      "prompt_tokens": 5754,
+      "completion_tokens": 26,
+      "tokens_sent_est": 5754,
+      "tokens_reprocessed": 2128,
+      "prefill_ms": 690.455,
+      "decode_ms": 541.636,
+      "tool_ms": 0.12052500005665934,
+      "wall_ms": 1806.948134999402,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "get_stock_info",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 3626,
+      "previous_prompt_tokens": null,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 184,
+      "tool_chars_sent": 183,
+      "elapsed_ms": 1807.0630379997965,
+      "tool_calls": [],
+      "blocked_calls": [
+        {
+          "name": "get_stock_info",
+          "arguments": {
+            "symbol": "NVDA"
+          },
+          "reason": "'NVDA' is not a ticker symbol seen in this conversation. Call get_symbol_by_name with the company name exactly as the user wrote it, then repeat this call with the symbol."
+        }
+      ],
+      "nudged": false
+    },
+    {
+      "turn_index": 0,
+      "user_chars": 222,
+      "prompt_tokens": 5829,
+      "completion_tokens": 266,
+      "tokens_sent_est": 75,
+      "tokens_reprocessed": 75,
+      "prefill_ms": 64.944,
+      "decode_ms": 5743.544,
+      "tool_ms": 0.35166799989383435,
+      "wall_ms": 5818.287711999801,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "get_symbol_by_name",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 5754,
+      "previous_prompt_tokens": 5754,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 18,
+      "tool_chars_sent": 17,
+      "elapsed_ms": 7626.643503000196,
+      "tool_calls": [
+        {
+          "name": "get_symbol_by_name",
+          "arguments": {
+            "name": "Nvidia"
+          }
+        }
+      ],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 0,
+      "user_chars": 222,
+      "prompt_tokens": 6113,
+      "completion_tokens": 99,
+      "tokens_sent_est": 284,
+      "tokens_reprocessed": 19,
+      "prefill_ms": 85.624,
+      "decode_ms": 2120.176,
+      "tool_ms": 0.41059399973164545,
+      "wall_ms": 2215.772802000174,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "get_stock_info",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 6094,
+      "previous_prompt_tokens": 5829,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 7983,
+      "tool_chars_sent": 53,
+      "elapsed_ms": 9842.947035999714,
+      "tool_calls": [
+        {
+          "name": "get_stock_info",
+          "arguments": {
+            "symbol": "NVDA"
+          }
+        }
+      ],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 0,
+      "user_chars": 222,
+      "prompt_tokens": 6250,
+      "completion_tokens": 224,
+      "tokens_sent_est": 137,
+      "tokens_reprocessed": 39,
+      "prefill_ms": 64.085,
+      "decode_ms": 4851.857,
+      "tool_ms": null,
+      "wall_ms": 4927.1415319999505,
+      "n_tool_calls": 0,
+      "call_validity": [],
+      "cache_prompt": true,
+      "tokens_cached": 6211,
+      "previous_prompt_tokens": 6113,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 0,
+      "tool_chars_sent": 0,
+      "elapsed_ms": 14770.693081999525,
+      "tool_calls": [],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 1,
+      "user_chars": 327,
+      "prompt_tokens": 6081,
+      "completion_tokens": 698,
+      "tokens_sent_est": 0,
+      "tokens_reprocessed": 252,
+      "prefill_ms": 104.921,
+      "decode_ms": 15196.712,
+      "tool_ms": 0.44225200053915614,
+      "wall_ms": 15313.509996999528,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "trading_login",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 5829,
+      "previous_prompt_tokens": 6250,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 31,
+      "tool_chars_sent": 30,
+      "elapsed_ms": 30084.378403999835,
+      "tool_calls": [
+        {
+          "name": "trading_login",
+          "arguments": {
+            "username": "Ramkumar",
+            "password": "hello123"
+          }
+        }
+      ],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 1,
+      "user_chars": 327,
+      "prompt_tokens": 6798,
+      "completion_tokens": 208,
+      "tokens_sent_est": 717,
+      "tokens_reprocessed": 20,
+      "prefill_ms": 77.856,
+      "decode_ms": 4570.568,
+      "tool_ms": 0.24715400013519684,
+      "wall_ms": 4660.738394999498,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "fund_account",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 6778,
+      "previous_prompt_tokens": 6081,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 65,
+      "tool_chars_sent": 62,
+      "elapsed_ms": 34745.74979699992,
+      "tool_calls": [
+        {
+          "name": "fund_account",
+          "arguments": {
+            "amount": 2203.4
+          }
+        }
+      ],
+      "blocked_calls": [],
+      "nudged": false
+    },
+    {
+      "turn_index": 1,
+      "user_chars": 327,
+      "prompt_tokens": 7035,
+      "completion_tokens": 184,
+      "tokens_sent_est": 237,
+      "tokens_reprocessed": 33,
+      "prefill_ms": 91.409,
+      "decode_ms": 4095.108,
+      "tool_ms": null,
+      "wall_ms": 4199.250936999306,
+      "n_tool_calls": 0,
+      "call_validity": [],
+      "cache_prompt": true,
+      "tokens_cached": 7002,
+      "previous_prompt_tokens": 6798,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 0,
+      "tool_chars_sent": 0,
+      "elapsed_ms": 38945.404694999525,
+      "tool_calls": [],
+      "blocked_calls": [],
+      "nudged": false
+    }
+  ],
+  "n_messages": 15,
+  "first_request_ms": 1806.948134999402,
+  "session_wall_ms": 38941.64950999766,
+  "prefill_ms_total": 1179.294,
+  "decode_ms_total": 37119.601
+}

@@ -1,0 +1,288 @@
+{
+  "task_id": "multi_turn_long_context_101",
+  "seed": 1,
+  "teacher_forced": false,
+  "context_policy": {
+    "name": "filter",
+    "budget": 4000
+  },
+  "wall_ms": 21074.78043399999,
+  "first_call_ms": 1421.7630649999933,
+  "final_prompt_tokens": 6950,
+  "in_target_band": false,
+  "cache_check": {
+    "rendered_pairs": 0,
+    "rewritten_prefixes": 0,
+    "compared": 5,
+    "exact": 2,
+    "covered": 4,
+    "shortfall_tokens": 273
+  },
+  "success": true,
+  "error": null,
+  "long_context": true,
+  "scores": {
+    "scored": true,
+    "long_context": true,
+    "session_success": true,
+    "first_failed_turn": null,
+    "turns_ok": 3,
+    "turns_total": 3,
+    "per_turn_accuracy": 1.0,
+    "irrelevance_violations": 0,
+    "call_match_rates": {
+      "names_exact": 1.0,
+      "names_cover": 1.0,
+      "args_exact": 1.0,
+      "args_cover": 1.0
+    },
+    "turns": [
+      {
+        "turn": 0,
+        "ground_truth_calls": [
+          "get_stock_info(symbol='XTC')"
+        ],
+        "model_calls": [
+          "get_stock_info(symbol='XTC')"
+        ],
+        "call_match": {
+          "names_exact": true,
+          "names_cover": true,
+          "args_exact": true,
+          "args_cover": true,
+          "missing_calls": [],
+          "extra_calls": []
+        },
+        "ok": true,
+        "state_ok": true,
+        "response_ok": true,
+        "error_type": null
+      },
+      {
+        "turn": 1,
+        "ground_truth_calls": [
+          "send_message(receiver_id='USR003',message='The latest stock price of XTC is $150.75.')"
+        ],
+        "model_calls": [
+          "send_message(receiver_id='USR003', message='The latest stock price of XTC is $150.75.')"
+        ],
+        "call_match": {
+          "names_exact": true,
+          "names_cover": true,
+          "args_exact": true,
+          "args_cover": true,
+          "missing_calls": [],
+          "extra_calls": []
+        },
+        "ok": true,
+        "state_ok": true,
+        "response_ok": true,
+        "error_type": null
+      },
+      {
+        "turn": 2,
+        "ground_truth_calls": [
+          "view_messages_sent()"
+        ],
+        "model_calls": [
+          "view_messages_sent()"
+        ],
+        "call_match": {
+          "names_exact": true,
+          "names_cover": true,
+          "args_exact": true,
+          "args_cover": true,
+          "missing_calls": [],
+          "extra_calls": []
+        },
+        "ok": true,
+        "state_ok": true,
+        "response_ok": true,
+        "error_type": null
+      }
+    ]
+  },
+  "success_check_detail": null,
+  "turns": [
+    {
+      "turn_index": 0,
+      "user_chars": 226,
+      "prompt_tokens": 6419,
+      "completion_tokens": 26,
+      "tokens_sent_est": 6419,
+      "tokens_reprocessed": 3006,
+      "prefill_ms": 955.471,
+      "decode_ms": 453.974,
+      "tool_ms": 0.5138589999660326,
+      "wall_ms": 1421.662810999976,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "get_stock_info",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 3413,
+      "previous_prompt_tokens": null,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 7981,
+      "tool_chars_sent": 51,
+      "elapsed_ms": 1421.7630649999933,
+      "tool_calls": [
+        {
+          "name": "get_stock_info",
+          "arguments": {
+            "symbol": "XTC"
+          }
+        }
+      ]
+    },
+    {
+      "turn_index": 0,
+      "user_chars": 226,
+      "prompt_tokens": 6477,
+      "completion_tokens": 349,
+      "tokens_sent_est": 58,
+      "tokens_reprocessed": 58,
+      "prefill_ms": 61.377,
+      "decode_ms": 5831.109,
+      "tool_ms": null,
+      "wall_ms": 5905.366216999993,
+      "n_tool_calls": 0,
+      "call_validity": [],
+      "cache_prompt": true,
+      "tokens_cached": 6419,
+      "previous_prompt_tokens": 6419,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 0,
+      "tool_chars_sent": 0,
+      "elapsed_ms": 7327.798984000026,
+      "tool_calls": []
+    },
+    {
+      "turn_index": 1,
+      "user_chars": 167,
+      "prompt_tokens": 6616,
+      "completion_tokens": 229,
+      "tokens_sent_est": 139,
+      "tokens_reprocessed": 139,
+      "prefill_ms": 80.587,
+      "decode_ms": 4439.682,
+      "tool_ms": 0.21127999997361258,
+      "wall_ms": 4533.072342000025,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "send_message",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 6477,
+      "previous_prompt_tokens": 6477,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 107,
+      "tool_chars_sent": 101,
+      "elapsed_ms": 11861.052907000045,
+      "tool_calls": [
+        {
+          "name": "send_message",
+          "arguments": {
+            "receiver_id": "USR003",
+            "message": "The latest stock price of XTC is $150.75."
+          }
+        }
+      ]
+    },
+    {
+      "turn_index": 1,
+      "user_chars": 167,
+      "prompt_tokens": 6889,
+      "completion_tokens": 153,
+      "tokens_sent_est": 273,
+      "tokens_reprocessed": 45,
+      "prefill_ms": 61.318,
+      "decode_ms": 3007.12,
+      "tool_ms": null,
+      "wall_ms": 3082.006320000005,
+      "n_tool_calls": 0,
+      "call_validity": [],
+      "cache_prompt": true,
+      "tokens_cached": 6844,
+      "previous_prompt_tokens": 6616,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 0,
+      "tool_chars_sent": 0,
+      "elapsed_ms": 14943.43283699999,
+      "tool_calls": []
+    },
+    {
+      "turn_index": 2,
+      "user_chars": 125,
+      "prompt_tokens": 6783,
+      "completion_tokens": 130,
+      "tokens_sent_est": 0,
+      "tokens_reprocessed": 167,
+      "prefill_ms": 99.681,
+      "decode_ms": 2472.863,
+      "tool_ms": 0.12996800001019437,
+      "wall_ms": 2585.328952999987,
+      "n_tool_calls": 1,
+      "call_validity": [
+        {
+          "name": "view_messages_sent",
+          "ok": true,
+          "existing_tool": true,
+          "schema_valid": true,
+          "missing_required": [],
+          "invalid_arguments": []
+        }
+      ],
+      "cache_prompt": true,
+      "tokens_cached": 6616,
+      "previous_prompt_tokens": 6889,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 71,
+      "tool_chars_sent": 69,
+      "elapsed_ms": 17528.89513299999,
+      "tool_calls": [
+        {
+          "name": "view_messages_sent",
+          "arguments": {}
+        }
+      ]
+    },
+    {
+      "turn_index": 2,
+      "user_chars": 125,
+      "prompt_tokens": 6950,
+      "completion_tokens": 184,
+      "tokens_sent_est": 167,
+      "tokens_reprocessed": 38,
+      "prefill_ms": 64.137,
+      "decode_ms": 3467.254,
+      "tool_ms": null,
+      "wall_ms": 3545.570533999978,
+      "n_tool_calls": 0,
+      "call_validity": [],
+      "cache_prompt": true,
+      "tokens_cached": 6912,
+      "previous_prompt_tokens": 6783,
+      "template_prefix_preserved": null,
+      "tool_chars_raw": 0,
+      "tool_chars_sent": 0,
+      "elapsed_ms": 21074.729933000013,
+      "tool_calls": []
+    }
+  ],
+  "n_messages": 13
+}

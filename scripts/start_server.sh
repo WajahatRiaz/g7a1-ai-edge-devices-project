@@ -85,6 +85,8 @@ if [[ ${#CACHE_EXTRA[@]} -gt 0 ]]; then
 fi
 echo "Timeout: ${SERVER_TIMEOUT}s (llama-server --timeout; see YAML)"
 echo "Stop:    pkill -f llama-server"
+# final_runs.py passes the pin list as A1_CPU_LIST.
+TASKSET_CPUS="${TASKSET_CPUS:-${A1_CPU_LIST:-}}"
 if [[ -n "${TASKSET_CPUS:-}" ]]; then
   echo "CPU pin: taskset -c ${TASKSET_CPUS}"
 fi
