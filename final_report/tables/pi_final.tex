@@ -1,0 +1,29 @@
+\setlength{\tabcolsep}{6pt}
+\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+ & BF16 & Q8, & Tuned Q4, \\
+ & baseline & cache & filter, checker \\
+\midrule
+\multicolumn{4}{@{}l}{\textit{Accuracy, 12 test tasks, 50 turns}} \\
+Correct turns & 29/50 (58\%)$^{a}$ & 37/50 (74\%) & \textbf{46/50 (92\%)} \\
+Sessions, every turn correct & 3/12$^{a}$ & 5/12 & \textbf{9/12} \\
+Sessions, harness flag & 3/12$^{a}$ & 6/12 & 9/12 \\
+Valid calls & \nm & 61/61 & 88/88 \\
+\midrule
+\multicolumn{4}{@{}l}{\textit{Cost of all 12 test tasks on the Pi}} \\
+Total time, h & \nm & 4.76 & 4.88 \\
+Mean session, min & \nm & 23.8 & 24.4 \\
+Energy, total and per session, kJ & \nm & 106.1 / 8.8$^{b}$ & 117.6 / 9.8 \\
+Requests, tokens written & \nm & 103, 26,397 & 128, 29,323 \\
+Decode speed, tokens/s & \nm & 1.70 & 1.86 \\
+First call, cold / warm, s & \nm & 205 / 51 & 181 / 24 \\
+Peak memory, GiB & \nm & 5.97 & 5.70 \\
+Maximum temperature, throttled & \nm & 75\,\textdegree C, no & 84\,\textdegree C, yes \\
+\midrule
+\multicolumn{4}{@{}l}{\textit{Cost of the same single task (118) on a fresh server}} \\
+Session, min & 758.0 & 30.9 & \textbf{25.2} \\
+Energy, kJ & 310.9 & 11.2$^{b}$ & \textbf{10.7} \\
+Peak memory, GiB & 5.69 & 4.95 & \textbf{3.93} \\
+\bottomrule
+\end{tabular}

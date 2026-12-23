@@ -1,0 +1,14 @@
+\setlength{\tabcolsep}{3.2pt}
+\footnotesize
+\begin{tabular}{@{}lrrrrrrrlrr@{}}
+\toprule
+Stack & Session & Cold first & Prefill & Decode & Peak & Energy & Max & Throt- & Valid & Correct \\
+ & min & call, s & s & s & GiB & kJ & \textdegree C & tled & calls & turns \\
+\midrule
+BF16 baseline & 758.0 & 4,129 & 4,112.4 & 318.2 & 5.69 & 310.9 & 75 & no & 5/5 & \nm \\
+BF16, cache & 118.4 & 3,875 & 58.5 & 239.1 & 5.66 & 44.4 & 74 & no & 6/6 & \nm \\
+BF16, KV q8 & 759.2 & 4,264 & 4,527.0 & 163.1 & 4.83 & 313.2 & 74 & no & 4/4 & \nm \\
+BF16, KV q8, cache & 114.9 & 4,349 & 83.6 & 169.6 & 4.85 & 45.6 & 75 & no & 5/5 & 2/5 \\
+FP16 & 82.7 & 232 & 233.8 & 107.4 & 5.27 & 36.6 & 83 & soft limit & 6/6 & \nm \\
+\bottomrule
+\end{tabular}

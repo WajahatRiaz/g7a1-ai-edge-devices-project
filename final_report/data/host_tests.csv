@@ -1,0 +1,31 @@
+id,group,machine,setup,split,window,seeds,turn_acc,turn_sd,turn_seeds,session_acc,session_sd,validity,generated,verdict,key
+C1,"Serving stacks, short outputs",Colab,BF16 baseline,test,16k,1,0.58,,0.58,0.25,,,,reference,c_bf16
+C2,"Serving stacks, short outputs",Colab,"Q8, cache",test,16k,1,0.7,,0.7,0.3333,,,,to Pi,c_q8
+C3,"Serving stacks, short outputs",Colab,Q4 without imatrix,test,16k,1,0.58,,0.58,0.25,,,,dropped,c_q4
+C4,"Serving stacks, short outputs",Colab,"Q8, cache, thinking off",test,16k,1,0.46,,0.46,0.25,,,,dropped,c_nothink
+L1,"Single turn against session (Q8, cache)",Local,"Short outputs, session",test,16k,3,0.7067,0.0757,0.74|0.76|0.62,0.4167,0.0833,1.0,2512.25,analysis,short
+L2,"Single turn against session (Q8, cache)",Local,"Short outputs, earlier turns corrected",test,16k,3,0.8067,0.0306,0.84|0.78|0.8,,,1.0,2470.0833,analysis,short_iso
+L3,"Single turn against session (Q8, cache)",Local,"Long outputs, session",test,16k,3,0.3333,0.0231,0.32|0.36|0.32,0.0,0.0,1.0,2409.5833,dropped,long
+L4,"Single turn against session (Q8, cache)",Local,"Long outputs, earlier turns corrected",test,16k,3,0.4,0.0346,0.42|0.36|0.42,,,0.9852,2488.4167,analysis,long_iso
+L5,"Single turn against session (Q8, cache)",Local,"Long outputs, session",test,32k,3,0.48,0.1,0.38|0.58|0.48,0.0833,0.0,1.0,3252.3889,dropped,long32
+L6,"Single turn against session (Q8, cache)",Local,"Long outputs, earlier turns corrected",test,32k,3,0.7467,0.0306,0.78|0.74|0.72,,,1.0,3821.0278,analysis,long32_iso
+L7,"Context filter and weight formats (long outputs, filter on)",Local,"Q8, filter",test,16k,3,0.64,0.0529,0.7|0.6|0.62,0.3889,0.0481,1.0,2253.6389,kept,q8_f
+L8,"Context filter and weight formats (long outputs, filter on)",Local,"Q4 without imatrix, filter",test,16k,3,0.5533,0.0306,0.52|0.56|0.58,0.1389,0.0481,1.0,1997.0833,dropped,q4_f
+L9,"Context filter and weight formats (long outputs, filter on)",Local,"Q4 with own imatrix, filter",test,16k,3,0.7,0.1249,0.56|0.74|0.8,0.3889,0.1273,1.0,1925.9444,kept,q4i_f
+L10,"Layer removal (Q8, filter on)",Local,2 of 28 blocks removed,test,16k,3,0.0267,0.0115,0.02|0.04|0.02,0.0,0.0,0.9278,3527.3333,dropped,drop2
+L11,"Layer removal (Q8, filter on)",Local,"2 blocks removed, LoRA recovery",test,16k,3,0.6467,0.1007,0.54|0.66|0.74,0.4167,0.0833,1.0,683.6111,dropped,drop2r
+L12,"Limits on thinking (Q4 with own imatrix, filter on)",Local,No limit,practice,16k,3,0.6211,0.038,0.6105|0.6632|0.5895,0.3462,0.0385,1.0,1766.6282,reference,q4
+L13,"Limits on thinking (Q4 with own imatrix, filter on)",Local,512 tokens,practice,16k,3,0.586,0.0338,0.6105|0.6|0.5474,0.2949,0.0444,1.0,1598.2821,dropped,q4_t512
+L14,"Limits on thinking (Q4 with own imatrix, filter on)",Local,256 tokens,practice,16k,3,0.607,0.0122,0.6|0.6211|0.6,0.359,0.0222,1.0,1660.6282,dropped,q4_t256
+L15,"Limits on thinking (Q4 with own imatrix, filter on)",Local,128 tokens,practice,16k,3,0.593,0.0122,0.5789|0.6|0.6,0.3205,0.0222,1.0,1448.7051,dropped,q4_t128
+L16,"Rules, checker, retry (Q8, filter on)",Local,Round 1: filter only,practice,16k,1,0.7474,,0.7474,0.4231,,1.0,2079.0385,reference,r1_q8
+L17,"Rules, checker, retry (Q8, filter on)",Local,"Round 1: rules, checker",practice,16k,1,0.7579,,0.7579,0.3846,,1.0,2144.7308,revised,r1_q8_checker
+L18,"Rules, checker, retry (Q8, filter on)",Local,"Round 1: rules, checker, retry",practice,16k,1,0.7263,,0.7263,0.4231,,1.0,2289.5769,revised,r1_q8_checker_nudge
+L19,"Rules, checker, retry (Q8, filter on)",Local,"Round 2: rules, checker, retry",practice,16k,3,0.8807,0.0061,0.8737|0.8842|0.8842,0.6026,0.0222,1.0,2387.2308,revised,r2_q8_checker_nudge
+L20,"Rules, checker, retry (Q8, filter on)",Local,Round 3: rules only,practice,16k,3,0.6386,0.0519,0.5789|0.6632|0.6737,0.3462,0.0385,1.0,2120.9872,dropped,r3_q8_rules
+L21,"Rules, checker, retry (Q8, filter on)",Local,"Round 3: rules, checker, retry",practice,16k,3,0.9088,0.0265,0.8842|0.9053|0.9368,0.6667,0.0222,1.0,2449.7051,kept,r3_q8_checker_nudge
+L22,"Rules, checker, retry (Q8, filter on)",Local,"Final code: rules, checker, retry",test,16k,3,0.9,0.06,0.96|0.9|0.84,0.7778,0.1273,1.0,2389.3333,kept,final_q8_checker_nudge
+L23,Checker with Q4 and with LoRA fine tuning (filter on),Local,"Q4 imatrix, checker",practice,16k,3,0.8526,0.0211,0.8737|0.8526|0.8316,0.5897,0.0222,1.0,1997.1795,kept,r3_q4_checker_nudge
+L24,Checker with Q4 and with LoRA fine tuning (filter on),Local,"Tuned Q8, rules only",practice,16k,3,0.7123,0.1174,0.7579|0.5789|0.8,0.4103,0.0968,1.0,2187.6795,dropped,r3_ft_q8_rules
+L25,Checker with Q4 and with LoRA fine tuning (filter on),Local,"Tuned Q8, checker",practice,16k,3,0.8702,0.0219,0.8632|0.8526|0.8947,0.6154,0.0385,1.0,2474.7051,dropped,r3_ft_q8_checker_nudge
+L26,Checker with Q4 and with LoRA fine tuning (filter on),Local,"Tuned Q4 imatrix, checker",practice,16k,3,0.8842,0.0316,0.9158|0.8526|0.8842,0.6282,0.0222,1.0,2359.5,to Pi,r4_ft_q4_checker_nudge
