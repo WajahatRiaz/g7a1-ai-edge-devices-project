@@ -553,38 +553,55 @@ def cmd_wrap(args: argparse.Namespace) -> None:
                 stop_event.wait(max(0.2, args.interval))
 
     print(f"recording {kind} {stamp}", flush=True)
+    demo_marker: Path | None = None
+    demo_pid_file: Path | None = None
+    if os.environ.get("A1_DEMO_MARK_RUN") == "1":
+        demo_marker = Path(args.dir) / "viva_demo_active.json"
+        demo_pid_file = Path(args.dir) / "viva_demo_wrap.pid"
+        with open(demo_marker, "w", encoding="utf-8") as handle:
+            json.dump({"run_dir": str(run_dir), "kind": kind, "stamp": stamp}, handle)
+            handle.write("\n")
+        demo_pid_file.write_text(str(os.getpid()), encoding="utf-8")
     worker = threading.Thread(target=loop, name="device-sampler", daemon=True)
     worker.start()
     env = os.environ.copy()
     env["A1_RESULTS_DIR"] = str(run_dir)
     try:
-        completed = subprocess.run(command, env=env, cwd=str(ROOT))
+        try:
+            completed = subprocess.run(command, env=env, cwd=str(ROOT))
+        finally:
+            stop_event.set()
+            worker.join(timeout=15)
+        rows = load_trace(trace_path(run_dir))
+        write_summary(run_dir, rows, args.interval)
+        if kind == "power":
+            if (run_dir / "characterization.json").is_file():
+                kind = "sweep"
+            elif (run_dir / "test").is_dir():
+                kind = "held_out"
+            elif (run_dir / "long_extra").is_dir():
+                kind = "harness"
+            elif (run_dir / "demo_live").is_dir():
+                kind = "harness"
+            elif (run_dir / "train").is_dir():
+                kind = "train"
+        config_path = config_path_from_command(command)
+        stack = snapshot_stack(config_path)
+        archive_directory(
+            run_dir,
+            kind=kind,
+            command=command,
+            exit_code=int(completed.returncode or 0),
+            started_at=started,
+            stack=stack,
+        )
+        print(f"archived {run_dir}")
+        raise SystemExit(int(completed.returncode or 0))
     finally:
-        stop_event.set()
-        worker.join(timeout=15)
-    rows = load_trace(trace_path(run_dir))
-    write_summary(run_dir, rows, args.interval)
-    if kind == "power":
-        if (run_dir / "characterization.json").is_file():
-            kind = "sweep"
-        elif (run_dir / "test").is_dir():
-            kind = "held_out"
-        elif (run_dir / "long_extra").is_dir():
-            kind = "harness"
-        elif (run_dir / "train").is_dir():
-            kind = "train"
-    config_path = config_path_from_command(command)
-    stack = snapshot_stack(config_path)
-    archive_directory(
-        run_dir,
-        kind=kind,
-        command=command,
-        exit_code=int(completed.returncode or 0),
-        started_at=started,
-        stack=stack,
-    )
-    print(f"archived {run_dir}")
-    raise SystemExit(int(completed.returncode or 0))
+        if demo_marker is not None:
+            demo_marker.unlink(missing_ok=True)
+        if demo_pid_file is not None:
+            demo_pid_file.unlink(missing_ok=True)
 
 
 def cmd_start(args: argparse.Namespace) -> None:

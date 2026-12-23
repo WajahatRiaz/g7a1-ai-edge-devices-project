@@ -103,6 +103,13 @@ SERVER_ARGS=(
   --port "${PORT}"
   "${CACHE_EXTRA[@]}"
 )
+if [[ "${A1_LLAMA_CONNECT:-0}" == "1" ]]; then
+  SERVER_ARGS+=(--connect)
+  if [[ -n "${A1_LLAMA_CONNECT_CODE:-}" ]]; then
+    SERVER_ARGS+=(--connect-code "${A1_LLAMA_CONNECT_CODE}")
+  fi
+  echo "llama-connect: enabled (code printed in server log when tunnel is up)"
+fi
 if [[ -n "${TASKSET_CPUS:-}" ]]; then
   exec taskset -c "${TASKSET_CPUS}" "${SERVER}" "${SERVER_ARGS[@]}"
 fi

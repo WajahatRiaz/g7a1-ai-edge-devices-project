@@ -24,7 +24,7 @@ from roofline_model import analyze_run, load_constants  # noqa: E402
 from stack_snapshot import infer_stack  # noqa: E402
 RESULTS = ROOT / "results" / "baseline"
 OUT = ROOT / "docs" / "data" / "dashboard.json"
-SPLITS = ("long_extra", "test", "train")
+SPLITS = ("long_extra", "test", "train", "demo_live")
 
 
 def llama_cpp_commit() -> str | None:

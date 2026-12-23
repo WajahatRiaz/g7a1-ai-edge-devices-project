@@ -19,7 +19,7 @@ This document is the **single narrative** for the course: hardware, software, me
 |-------|--------|
 | Week 1 characterize BF16 on Pi | **Done** — harness task 118 + 512/2048/4096 sweep |
 | Week 2 one-knob optimizations | **Done** — primary stack **Q8 + prompt cache** (~31 min on task 118) |
-| **3f** 12-test accuracy | **BF16 floor done** — **3/12** sessions, **29/50** turns (58%); **Q8+cache** run queued |
+| **3f** 12-test accuracy | **Done** — BF16 **25% / 58%**; Q8+cache Pi **50% / 74%**; fine-tuned Q4 + filter + checker Pi **75% / 92%** |
 | Week 3 integration **8a–8c** | **Done** — final stack, viva harness, cold/warm latency |
 | Task **6** compression, **7** context | **Report scope** — optional Pi squeeze before 24 Dec |
 
@@ -271,8 +271,8 @@ We run **Qwen3-1.7B** as a **tool-calling agent** entirely on an **8 GB Raspberr
 **Start for demo:**
 
 ```bash
-./scripts/start_final_stack.sh          # 8a — Web UI @ http://127.0.0.1:8080/
-./scripts/run_live_demo.sh              # 8b — demo_viva_goog_watch (outside held-out 12)
+./scripts/demo.sh --leave-server        # viva: clean prior demo runs → server → harness + metrics → export
+./scripts/start_final_stack.sh          # 8a — Web UI @ http://127.0.0.1:8080/ only
 ```
 
 Cold boot ~**34 s**; warm prefill ~**107×** faster than cold @ ~2048 tok ([§8a–8c](#tasks-8a--8b--8c--integration-final-stack)).
@@ -835,7 +835,7 @@ Estimates use measured anchors: BF16 held-out task 118 **~12.6 h**; Q8 + prompt 
 | **3c** | 1 | Bandwidth-bound decode (write-up) | **Done** | **Done** | [§ 3c](#task-3c--bandwidth-and-decode-handout) | — | — |
 | **3d** | 1 | Per-turn / per-session wall-clock | **Done** | **Done** | per-stack wall in metrics table | — | — |
 | **3e** | 1 | Single-turn vs session experiment | **Not started** | **Not started** | — | 4–8 h Pi/host | 22 Dec |
-| **3f** | 1 | Full 12-test on Pi before optimization | **Partial** | **Partial** | BF16 scored **3/12** · **29/50** (58%); Q8+cache not run; dashboard export pending | 6–24 h Pi | 21 Dec |
+| **3f** | 1 | Full 12-test on Pi before optimization | **Done** | **Done** | BF16 **25% / 58%**; Q8+cache Pi **50% / 74%**; fine-tuned Q4 + checker Pi **75% / 92%** | — | 23 Dec |
 | **4a** | 2 | Threads; pin cores (document) | **Done** | **Done** | 4 threads, `taskset` 0–3 | — | — |
 | **4b** | 2 | Prompt caching | **Done** | **Done** | session ~31 min vs ~1 h stateless Q8 | — | — |
 | **4c** | 2 | Template/cache prefix check | **Done** | **Done** | `cache_n` / append-only harness | — | — |
@@ -902,23 +902,25 @@ Short redirect: [checklist.md](checklist.md) points here.
 | 5 | Peak RSS · energy | Report every stack |
 | 6 | Call validity | Necessary, not sufficient |
 
-Faster alone is not enough (**Q4** is fastest, **0%** turn accuracy on held-out). **Ship Q8 + prompt cache** if **3f** shows no accuracy regression vs BF16 **3/12** (**29/50** turns).
+Faster alone is not enough (**Q4** is fastest, **0%** turn accuracy on held-out task 118). **Q8 + prompt cache** is the earlier serving stack. The fine-tuned Q4 + filter + checker run is the highest 12-test score measured on this Pi so far.
 
-**Measured stacks (Q8 era; BF16/FP16 omitted):** held-out task 118 unless noted. Full rubric: [checklist table](#handout-checklist-status--metrics--effort--target).
+**Measured stacks.** Session accuracy is successful tasks out of 12. Turn accuracy is correct scored turns out of 50. Latency, power, prefill, and decode below are Pi numbers. Host labels mark Colab T4 12-test accuracy only. Full rubric: [checklist table](#handout-checklist-status--metrics--effort--target).
 
-| Stack | Verdict | tok/s @4096 | Wall | RSS | Energy | Accuracy |
-|-------|---------|------------:|-----:|----:|-------:|----------|
-| BF16 baseline (12-test) | **floor** | ~1.45 / ~0.50 | days (12 tasks) | — | — | **3/12** sessions · **29/50** turns |
-| **Q8 + prompt cache** | **primary** | 27.3 / 2.43 | ~31 min | 4.9 GiB | 11 kJ | calls 5/5 · 12-test **pending** |
-| Q8 stateless | compare | 32.3 / 2.55 | ~1 h | 5.2 | 30 | calls 6/6 · 12-test pending |
-| Q4_K_M | discard | 39.4 / 2.85 | ~43 min | 3.8 | 13 | **FAIL 0%** |
-| Q4_K_M + imatrix | discard | 38.7 / 3.01 | ~33 min | 3.5 | 14 | **FAIL 40%** (2/5) · better than generic, still not viable |
-| KV+q8+cache | discard | 1.3 / 1.0 | ~1.9 h | 4.9 | 46 | **FAIL 40%** |
-| KV q8₀ alone | discard | 1.4 / 0.99 | ~12.7 h | 4.8 | 313 | slow |
-| thinking off + Q8+cache | discard | 28.9 / 2.57 | ~8 min | 5.3 | 4 | **FAIL 40%** |
-| Q8+cache (`long_extra`) | probe | 28.4 / 2.53 | ~20 min | 6.7 | 8 | **PASS 100%** |
+| Stack | Session accuracy | Turn accuracy | Latency | Power | Prefill tok/s | Decode tok/s |
+|-------|-----------------:|--------------:|---------|-------|--------------:|-------------:|
+| BF16 baseline | 25% (Pi) | 58% (Pi) | 12.6 h, task 118 (Pi) | 311 kJ, task 118 (Pi) | 1.45 @ 4096 (Pi) | 0.50 @ 4096 (Pi) |
+| BF16 + prompt cache | not run | not run | 2.0 h, task 118 (Pi) | 44 kJ, task 118 (Pi) | 1.44 @ 4096 (Pi) | 0.91 @ 4096 (Pi) |
+| FP16 | not run | not run | 83 min, task 118 (Pi) | 37 kJ, task 118 (Pi) | 28.4 @ 4096 (Pi) | 1.84 @ 4096 (Pi) |
+| Q8 | not run | not run | 62 min, task 118 (Pi) | 30 kJ, task 118 (Pi) | 32.3 @ 4096 (Pi) | 2.55 @ 4096 (Pi) |
+| KV q8_0 | not run | not run | 12.7 h, task 118 (Pi) | 313 kJ, task 118 (Pi) | 1.37 @ 4096 (Pi) | 0.99 @ 4096 (Pi) |
+| Q8 + prompt cache | 50% (Pi) | 74% (Pi) | 4.67 h, 12-test (Pi) | 106 kJ, 12-test (Pi) | 27.3 @ 4096 (Pi) | 2.43 @ 4096 (Pi) |
+| Q4_K_M | 25% (host, Colab T4) | 58% (host, Colab T4) | 43 min, task 118 (Pi) | 13 kJ, task 118 (Pi) | 39.4 @ 4096 (Pi) | 2.85 @ 4096 (Pi) |
+| Q4_K_M + imatrix | not run | not run | 33 min, task 118 (Pi) | 14 kJ, task 118 (Pi) | 38.7 @ 4096 (Pi) | 3.01 @ 4096 (Pi) |
+| KV q8 + prompt cache | not run | not run | 115 min, task 118 (Pi) | 46 kJ, task 118 (Pi) | 1.31 @ 4096 (Pi) | 1.00 @ 4096 (Pi) |
+| Thinking off + Q8 + cache | 25% (host, Colab T4) | 46% (host, Colab T4) | 8.4 min, task 118 (Pi) | 3.6 kJ, task 118 (Pi) | 28.9 @ 4096 (Pi) | 2.57 @ 4096 (Pi) |
+| Fine-tuned Q4 + filter + checker | 75% (Pi) | 92% (Pi) | 4.88 h, 12-test (Pi) | 118 kJ, 12-test (Pi) | 33.1 session (Pi) | 1.86 session (Pi) |
 
-**Task → metrics (summary):** **3b/3c** [above](#task-3b--memory-breakdown-handout); **4a/4c** [below](#task-4a-and-4c--runtime-serving-handout); **3f** BF16 **3/12** done · Q8+cache pending; **5b** Q4 imatrix (discard); **5d** / **5f–5g** [cancelled](#task-5d--kv-on-early-detail-handout); **8a–8c** [integration](#tasks-8a--8b--8c--integration-final-stack); **O1** after paired **3f**.
+**Task → metrics (summary):** **3b/3c** [above](#task-3b--memory-breakdown-handout); **4a/4c** [below](#task-4a-and-4c--runtime-serving-handout); **3f** BF16 **25% / 58%**, Q8+cache Pi **50% / 74%**, fine-tuned Q4 + checker Pi **75% / 92%**; **5b** Q4 imatrix (discard on task 118); **5d** / **5f–5g** [cancelled](#task-5d--kv-on-early-detail-handout); **8a–8c** [integration](#tasks-8a--8b--8c--integration-final-stack).
 
 ---
 
