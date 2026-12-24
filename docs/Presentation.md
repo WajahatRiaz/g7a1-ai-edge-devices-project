@@ -8,6 +8,7 @@ Wajahat Riaz
 
 Live charts: [wajahatriaz.github.io/g7a1-ai-edge-devices-project](https://wajahatriaz.github.io/g7a1-ai-edge-devices-project/)  
 How to run it: [README.md](../README.md)  
+Report: [final_report/report.pdf](final_report/report.pdf)  
 Models: [huggingface.co/WajahatRiaz/g7a1-machine](https://huggingface.co/WajahatRiaz/g7a1-machine)  
 Course handout: [Project_Description_AI624_2026.pdf](Project_Description_AI624_2026.pdf)  
 **Handout checklist:** [complete table below](#handout-checklist-status--metrics--effort--target) · short index: [checklist.md](checklist.md)

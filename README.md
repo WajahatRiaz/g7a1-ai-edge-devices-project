@@ -1,12 +1,16 @@
 # Long Context Tool-Calling Agent
 
 AI624 · AI on Edge Devices · Fall 2026  
-**Track A — Project A1** · 8 GB Raspberry Pi 5
+**Track A — Project A1** · Group 7 · 8 GB Raspberry Pi 5
+
+**Authors:** Abdullah Qureshi, Fatima Ghazanfer, M. Ali Siddique, Vijay Kumar, and Wajahat Riaz
 
 On-device multi-turn tool calling with Qwen3 through [llama.cpp](https://github.com/ggml-org/llama.cpp) `llama-server`. Sessions grow to tens of thousands of tokens as tool outputs are appended; the agent must still emit a valid call at the end.
 
 **Dashboard:** [wajahatriaz.github.io/g7a1-ai-edge-devices-project](https://wajahatriaz.github.io/g7a1-ai-edge-devices-project/)  
 **Presentation:** [docs/Presentation.md](docs/Presentation.md)  
+**Report:** [docs/final_report/report.pdf](docs/final_report/report.pdf) · [docs/final_report/README.md](docs/final_report/README.md)  
+**Demo:** [ui/README.md](ui/README.md) · [screencast](demo/Screencast%20from%202026-12-24%2019-51-38.webm)  
 **Handout checklist:** [docs/checklist.md](docs/checklist.md) (status table; evidence in [Presentation.md](docs/Presentation.md))  
 **Models:** [huggingface.co/WajahatRiaz/g7a1-machine](https://huggingface.co/WajahatRiaz/g7a1-machine)
 
@@ -294,6 +298,19 @@ DOWNLOAD_MODEL=1 ./setup.sh
 # or, after a normal setup:
 ./scripts/download_and_convert_baseline.sh
 ```
+
+### 6.4 Live demo
+
+The Pi demo page is documented in [ui/README.md](ui/README.md). It runs the final stack, streams the model reply, and shows tool calls plus board metrics. A recording is in [`demo/Screencast from 2026-12-24 19-51-38.webm`](demo/Screencast%20from%202026-12-24%2019-51-38.webm).
+
+On the Pi, from the repository root:
+
+```bash
+pkill -f llama-server
+.venv/bin/python ui/pi_demo_ui.py
+```
+
+Open `http://PI_IP:8000` from a laptop on the same network, or `http://127.0.0.1:8000` on the Pi. The first question prefills about 6,600 tokens and takes a few minutes.
 
 ---
 
@@ -617,6 +634,14 @@ docs/
   Presentation.md                     # talk: architecture, checklist, references
   index.html                          # GitHub Pages dashboard
   Project_Description_AI624_2026.pdf  # course manual
+  final_report/
+    report.pdf                        # IEEE written report
+    report.tex                        # report source
+ui/
+  README.md                           # live demo setup and run notes
+  pi_demo_ui.py                       # Pi demo page on port 8000
+demo/
+  Screencast from 2026-12-24 19-51-38.webm
 third_party/llama.cpp                 # inference runtime (submodule)
 third_party/gorilla/…                 # BFCL backends (submodule)
 build/llama.cpp/bin/                  # llama-server and tools (local)

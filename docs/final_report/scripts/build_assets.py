@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Rebuild every number, table and figure of the report from the archived results.
 
-Usage: python final_report/scripts/build_assets.py      (needs matplotlib only)
-Reads  docs/data/** and writes final_report/{data,tables,figures}. Nothing measured is typed in here,
+Usage: python docs/final_report/scripts/build_assets.py      (needs matplotlib only)
+Reads  docs/data/** and writes docs/final_report/{data,tables,figures}. Nothing measured is typed in here,
 apart from the exact GGUF sizes, which are recorded in docs/Presentation.md (Reproducibility).
 """
 import csv, json
@@ -16,7 +16,8 @@ import matplotlib.pyplot as plt
 import matplotlib.ticker
 
 OUT = Path(__file__).resolve().parents[1]
-DOCS = OUT.parent / "docs/data"
+ROOT = OUT.parents[1]
+DOCS = ROOT / "docs" / "data"
 load = lambda p: json.loads((DOCS / p).read_text(encoding="utf-8"))
 GIB = 2**30
 FILE_BYTES = {"BF16": 4069679488, "FP16": 4069679488, "Q8_0": 2165039488, "Q4_K_M": 1282439552}
