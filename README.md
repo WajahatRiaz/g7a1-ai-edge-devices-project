@@ -8,10 +8,9 @@ AI624 · AI on Edge Devices · Fall 2026
 On-device multi-turn tool calling with Qwen3 through [llama.cpp](https://github.com/ggml-org/llama.cpp) `llama-server`. Sessions grow to tens of thousands of tokens as tool outputs are appended; the agent must still emit a valid call at the end.
 
 **Dashboard:** [wajahatriaz.github.io/g7a1-ai-edge-devices-project](https://wajahatriaz.github.io/g7a1-ai-edge-devices-project/)  
-**Presentation:** [docs/Presentation.md](docs/Presentation.md)  
+**Slides:** [docs/slides/final_presentation.pptx](docs/slides/final_presentation.pptx)  
 **Report:** [docs/final_report/report.pdf](docs/final_report/report.pdf) · [docs/final_report/README.md](docs/final_report/README.md)  
 **Demo:** [ui/README.md](ui/README.md) · [screencast](demo/Screencast%20from%202026-12-24%2019-51-38.webm)  
-**Handout checklist:** [docs/checklist.md](docs/checklist.md) (status table; evidence in [Presentation.md](docs/Presentation.md))  
 **Models:** [huggingface.co/WajahatRiaz/g7a1-machine](https://huggingface.co/WajahatRiaz/g7a1-machine)
 
 ## Table of contents
@@ -38,7 +37,7 @@ On-device multi-turn tool calling with Qwen3 through [llama.cpp](https://github.
 | **Tools** | ~20–30 BFCL multi-turn functions, long-context mode, must include TradingBot |
 | **Out of scope** | Multi-agent orchestration; model served from another machine |
 
-Inference, latency, memory, power, and held-out accuracy are measured on this Raspberry Pi 5. The talk outline, diagrams, and references are in [docs/Presentation.md](docs/Presentation.md).
+Inference, latency, memory, power, and held-out accuracy are measured on this Raspberry Pi 5. The written report is in [docs/final_report/report.pdf](docs/final_report/report.pdf), and the slides are in [docs/slides/final_presentation.pptx](docs/slides/final_presentation.pptx).
 
 ### Baseline rules (before any optimization)
 
@@ -169,7 +168,7 @@ Aligned with [docs/Project_Description_AI624_2026.pdf](docs/Project_Description_
 **Housekeeping**
 
 - Full baseline on the Pi: `./scripts/run_baseline.sh` (session → characterize → export); partial steps use `--only` and respect `pi_scenarios.export.git_push` in `configs/baseline.yaml`.
-- Presentation checklist in [docs/Presentation.md](docs/Presentation.md) should be updated to match the Nov 2026 Pi runs.
+- After a Pi run, export with `./scripts/run_baseline.sh --only export` so the dashboard matches the latest archives.
 
 ---
 
@@ -507,7 +506,16 @@ If the fan spins briefly then stops while the chip stays hot, check:
 ./scripts/pi_cooling_check.sh
 ```
 
-When device tree reports `cooling_fan` **disabled**, add the lines in [docs/pi5-active-cooler.snippet](docs/pi5-active-cooler.snippet) under `[pi5]` in `/boot/firmware/config.txt` and **reboot**. Use the **4-pin JST** fan header on the Pi 5, not GPIO-only wiring, for the official active cooler.
+When device tree reports `cooling_fan` **disabled**, add these lines under `[pi5]` in `/boot/firmware/config.txt` and **reboot**:
+
+```text
+dtparam=cooling_fan=on
+dtparam=fan_temp0=45000
+dtparam=fan_temp0_hyst=5000
+dtparam=fan_temp0_speed=128
+```
+
+Use the **4-pin JST** fan header on the Pi 5, not GPIO-only wiring, for the official active cooler.
 
 ### 7.4 Quantize only after the baseline is characterized
 
@@ -631,9 +639,9 @@ scripts/
   read_server_config.py               # env exports for start_server.sh from YAML
 data/tasks/                           # train / test / long_extra
 docs/
-  Presentation.md                     # talk: architecture, checklist, references
   index.html                          # GitHub Pages dashboard
   Project_Description_AI624_2026.pdf  # course manual
+  slides/final_presentation.pptx      # final presentation
   final_report/
     report.pdf                        # IEEE written report
     report.tex                        # report source

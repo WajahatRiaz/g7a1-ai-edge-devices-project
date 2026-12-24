@@ -177,7 +177,7 @@ def main() -> None:
                         help="Override accuracy with a split run (session logs under DIR)")
     parser.add_argument("--host-accuracy", type=Path, metavar="JSON",
                         help="Split accuracy file, e.g. docs/data/host_accuracy/colab_t4_2026-12-18.json")
-    parser.add_argument("--out", type=Path, default=ROOT / "docs/figures/pareto")
+    parser.add_argument("--out", type=Path, default=ROOT / "docs/final_report/figures")
     parser.add_argument("--no-plots", action="store_true", help="Write the CSV only")
     args = parser.parse_args()
 

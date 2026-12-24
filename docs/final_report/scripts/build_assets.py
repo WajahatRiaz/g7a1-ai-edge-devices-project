@@ -3,7 +3,7 @@
 
 Usage: python docs/final_report/scripts/build_assets.py      (needs matplotlib only)
 Reads  docs/data/** and writes docs/final_report/{data,tables,figures}. Nothing measured is typed in here,
-apart from the exact GGUF sizes, which are recorded in docs/Presentation.md (Reproducibility).
+apart from the exact GGUF sizes, which are recorded in the report reproducibility appendix.
 """
 import csv, json
 from datetime import datetime

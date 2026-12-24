@@ -114,4 +114,4 @@ if want thinking_off; then
 fi
 
 echo ""
-echo "Pending batch finished. Update Presentation.md with new archives and ./scripts/run_baseline.sh --only export"
+echo "Pending batch finished. Export the dashboard with ./scripts/run_baseline.sh --only export"

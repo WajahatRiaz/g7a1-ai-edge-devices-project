@@ -7,8 +7,9 @@ The report is [`docs/final_report/report.pdf`](report.pdf). The source is [`docs
 | `scripts/build_assets.py` | Reads `docs/data/**` and `docs/plots/pareto_12test.json` and rebuilds everything in `data/`, `tables/` and `figures/` |
 | `data/` | The numbers behind the tables and figures, as CSV |
 | `tables/`, `figures/` | Generated. Do not edit by hand |
-| `slides/final_presentation.pptx` | Final presentation, 22 slides and 8 backup slides. Edited by hand, not generated |
 | `references.bib` | Bibliography for this report |
+
+The slides are [`docs/slides/final_presentation.pptx`](../slides/final_presentation.pptx): 22 slides and 8 backup slides, edited by hand.
 
 Rebuild from the repository root:
 

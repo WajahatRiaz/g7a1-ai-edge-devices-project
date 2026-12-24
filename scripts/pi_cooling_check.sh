@@ -25,7 +25,11 @@ if [[ "${fan_status}" == "disabled" ]]; then
   echo
   echo "Fix (official or JST PWM fan on the 4-pin header next to GPIO):"
   echo "  1. Ensure the fan is on the board fan connector (not GPIO alone unless wired for PWM)."
-  echo "  2. Add to /boot/firmware/config.txt under [pi5] (see docs/pi5-active-cooler.snippet), then reboot"
+  echo "  2. Add to /boot/firmware/config.txt under [pi5], then reboot:"
+  echo "       dtparam=cooling_fan=on"
+  echo "       dtparam=fan_temp0=45000"
+  echo "       dtparam=fan_temp0_hyst=5000"
+  echo "       dtparam=fan_temp0_speed=128"
   echo "  4. After reboot, re-run: ./scripts/pi_cooling_check.sh"
   echo
   echo "One-shot enable without editing config (until reboot):"
