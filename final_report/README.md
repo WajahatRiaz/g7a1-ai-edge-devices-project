@@ -7,6 +7,7 @@
 | `scripts/build_assets.py` | Reads `docs/data/**` and `docs/plots/pareto_12test.json` and rebuilds everything in `data/`, `tables/` and `figures/` |
 | `data/` | The numbers behind the tables and figures, as CSV |
 | `tables/`, `figures/` | Generated. Do not edit by hand |
+| `slides/final_presentation.pptx` | Final presentation, 22 slides and 8 backup slides. Edited by hand, not generated |
 | `references.bib` | Bibliography: the entries of `docs/paper/` plus the ones added for this report |
 
 Rebuild from the repository root:
