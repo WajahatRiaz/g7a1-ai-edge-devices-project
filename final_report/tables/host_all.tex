@@ -1,0 +1,51 @@
+\setlength{\tabcolsep}{5pt}
+\tblfont
+\begin{tabular}{@{}lllllrrrrl@{}}
+\toprule
+ID & Machine & Setup & Tasks & Window & Seeds & Correct turns, \% & Sessions, \% & Tokens per session & Outcome \\
+\midrule
+\multicolumn{10}{@{}l}{\textit{Serving stacks, short outputs}} \\
+C1 & Colab & BF16 baseline & test & 16k & 1 & 58.0 & 25.0 & \nm & reference \\
+C2 & Colab & \textbf{Q8, cache} & test & 16k & 1 & 70.0 & 33.3 & \nm & \textbf{to Pi} \\
+C3 & Colab & Q4 without imatrix & test & 16k & 1 & 58.0 & 25.0 & \nm & dropped \\
+C4 & Colab & Q8, cache, thinking off & test & 16k & 1 & 46.0 & 25.0 & \nm & dropped \\
+\addlinespace[1.5pt]
+\multicolumn{10}{@{}l}{\textit{Single turn against session (Q8, cache)}} \\
+L1 & Local & Short outputs, session & test & 16k & 3 & 70.7 $\pm$ 7.6 & 41.7 $\pm$ 8.3 & 2,512 & analysis \\
+L2 & Local & Short outputs, earlier turns corrected & test & 16k & 3 & 80.7 $\pm$ 3.1 & \nm & 2,470 & analysis \\
+L3 & Local & Long outputs, session & test & 16k & 3 & 33.3 $\pm$ 2.3 & 0.0 $\pm$ 0.0 & 2,410 & dropped \\
+L4 & Local & Long outputs, earlier turns corrected & test & 16k & 3 & 40.0 $\pm$ 3.5 & \nm & 2,488 & analysis \\
+L5 & Local & Long outputs, session & test & 32k & 3 & 48.0 $\pm$ 10.0 & 8.3 $\pm$ 0.0 & 3,252 & dropped \\
+L6 & Local & Long outputs, earlier turns corrected & test & 32k & 3 & 74.7 $\pm$ 3.1 & \nm & 3,821 & analysis \\
+\addlinespace[1.5pt]
+\multicolumn{10}{@{}l}{\textit{Context filter and weight formats (long outputs, filter on)}} \\
+L7 & Local & Q8, filter & test & 16k & 3 & 64.0 $\pm$ 5.3 & 38.9 $\pm$ 4.8 & 2,254 & kept \\
+L8 & Local & Q4 without imatrix, filter & test & 16k & 3 & 55.3 $\pm$ 3.1 & 13.9 $\pm$ 4.8 & 1,997 & dropped \\
+L9 & Local & Q4 with own imatrix, filter & test & 16k & 3 & 70.0 $\pm$ 12.5 & 38.9 $\pm$ 12.7 & 1,926 & kept \\
+\addlinespace[1.5pt]
+\multicolumn{10}{@{}l}{\textit{Layer removal (Q8, filter on)}} \\
+L10 & Local & 2 of 28 blocks removed & test & 16k & 3 & 2.7 $\pm$ 1.2 & 0.0 $\pm$ 0.0 & 3,527 & dropped \\
+L11 & Local & 2 blocks removed, LoRA recovery & test & 16k & 3 & 64.7 $\pm$ 10.1 & 41.7 $\pm$ 8.3 & 684 & dropped \\
+\addlinespace[1.5pt]
+\multicolumn{10}{@{}l}{\textit{Limits on thinking (Q4 with own imatrix, filter on)}} \\
+L12 & Local & No limit & practice & 16k & 3 & 62.1 $\pm$ 3.8 & 34.6 $\pm$ 3.8 & 1,767 & reference \\
+L13 & Local & 512 tokens & practice & 16k & 3 & 58.6 $\pm$ 3.4 & 29.5 $\pm$ 4.4 & 1,598 & dropped \\
+L14 & Local & 256 tokens & practice & 16k & 3 & 60.7 $\pm$ 1.2 & 35.9 $\pm$ 2.2 & 1,661 & dropped \\
+L15 & Local & 128 tokens & practice & 16k & 3 & 59.3 $\pm$ 1.2 & 32.1 $\pm$ 2.2 & 1,449 & dropped \\
+\addlinespace[1.5pt]
+\multicolumn{10}{@{}l}{\textit{Rules, checker, retry (Q8, filter on)}} \\
+L16 & Local & Round 1: filter only & practice & 16k & 1 & 74.7 & 42.3 & 2,079 & reference \\
+L17 & Local & Round 1: rules, checker & practice & 16k & 1 & 75.8 & 38.5 & 2,145 & revised \\
+L18 & Local & Round 1: rules, checker, retry & practice & 16k & 1 & 72.6 & 42.3 & 2,290 & revised \\
+L19 & Local & Round 2: rules, checker, retry & practice & 16k & 3 & 88.1 $\pm$ 0.6 & 60.3 $\pm$ 2.2 & 2,387 & revised \\
+L20 & Local & Round 3: rules only & practice & 16k & 3 & 63.9 $\pm$ 5.2 & 34.6 $\pm$ 3.8 & 2,121 & dropped \\
+L21 & Local & Round 3: rules, checker, retry & practice & 16k & 3 & 90.9 $\pm$ 2.6 & 66.7 $\pm$ 2.2 & 2,450 & kept \\
+L22 & Local & Final code: rules, checker, retry & test & 16k & 3 & 90.0 $\pm$ 6.0 & 77.8 $\pm$ 12.7 & 2,389 & kept \\
+\addlinespace[1.5pt]
+\multicolumn{10}{@{}l}{\textit{Checker with Q4 and with LoRA fine tuning (filter on)}} \\
+L23 & Local & Q4 imatrix, checker & practice & 16k & 3 & 85.3 $\pm$ 2.1 & 59.0 $\pm$ 2.2 & 1,997 & kept \\
+L24 & Local & Tuned Q8, rules only & practice & 16k & 3 & 71.2 $\pm$ 11.7 & 41.0 $\pm$ 9.7 & 2,188 & dropped \\
+L25 & Local & Tuned Q8, checker & practice & 16k & 3 & 87.0 $\pm$ 2.2 & 61.5 $\pm$ 3.8 & 2,475 & dropped \\
+L26 & Local & \textbf{Tuned Q4 imatrix, checker} & practice & 16k & 3 & 88.4 $\pm$ 3.2 & 62.8 $\pm$ 2.2 & 2,360 & \textbf{to Pi} \\
+\bottomrule
+\end{tabular}

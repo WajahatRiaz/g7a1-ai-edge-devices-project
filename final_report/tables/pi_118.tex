@@ -1,0 +1,29 @@
+\setlength{\tabcolsep}{5pt}
+\tblfont
+\begin{tabular}{@{}lrrrrrrrlrr@{}}
+\toprule
+Stack & Session & First call, & Prefill & Decode & Peak & Energy & Max. & Throttled & Valid & Correct \\
+ & min & cold, s & s & s & GiB & kJ & \textdegree C & & calls & turns \\
+\midrule
+\multicolumn{11}{@{}l}{\textit{BF16 and FP16 weights}} \\
+BF16 baseline & 758.0 & 4,129 & 4,112.4 & 318.2 & 5.69 & 310.9 & 75 & no & 5/5 & \nm \\
+\textbf{BF16, cache} & \textbf{118.4} & \textbf{3,875} & \textbf{58.5} & \textbf{239.1} & \textbf{5.66} & \textbf{44.4} & \textbf{74} & \textbf{no} & \textbf{6/6} & \textbf{\nm} \\
+BF16, KV q8 & 759.2 & 4,264 & 4,527.0 & 163.1 & 4.83 & 313.2 & 74 & no & 4/4 & \nm \\
+BF16, KV q8, cache & 114.9 & 4,349 & 83.6 & 169.6 & 4.85 & 45.6 & 75 & no & 5/5 & 2/5 \\
+FP16 & 82.7 & 232 & 233.8 & 107.4 & 5.27 & 36.6 & 83 & soft limit & 6/6 & \nm \\
+\addlinespace[2pt]
+\multicolumn{11}{@{}l}{\textit{Q8 weights}} \\
+Q8 & 62.2 & 248 & 217.7 & 107.8 & 5.19 & 29.6 & 77 & no & 6/6 & \nm \\
+\textbf{Q8, cache} & \textbf{30.9} & \textbf{271} & \textbf{10.2} & \textbf{89.7} & \textbf{4.95} & \textbf{11.2} & \textbf{68} & \textbf{no} & \textbf{5/5} & \textbf{\nm} \\
+Q8, cache, no thinking & 8.4 & 199 & 5.9 & 27.0 & 5.28 & 3.6 & 77 & no & 5/5 & 2/5 \\
+\addlinespace[2pt]
+\multicolumn{11}{@{}l}{\textit{Q4 weights, no prompt cache}} \\
+Q4 & 42.8 & 176 & 175.9 & 67.0 & 3.78 & 13.2 & 80 & no & 4/4 & 0/5 \\
+Q4, imatrix & 32.5 & 181 & 173.0 & 63.9 & 3.53 & 14.1 & 81 & no & 3/3 & 2/5 \\
+\addlinespace[2pt]
+\multicolumn{11}{@{}l}{\textit{Q4 weights, prompt cache and filter (first task of each 12-task run)}} \\
+Q4 + filter & 19.7 & 174 & 8.6 & 88.7 & 3.87 & 8.5 & \nm & \nm & 5/5 & 2/5 \\
+Q4 + checker & 18.4 & 174 & 10.5 & 78.1 & 3.86 & 7.8 & \nm & \nm & 7/7 & 5/5 \\
+\textbf{Tuned Q4 + checker} & \textbf{25.2} & \textbf{181} & \textbf{9.0} & \textbf{103.2} & \textbf{3.93} & \textbf{10.7} & \textbf{\nm} & \textbf{\nm} & \textbf{7/7} & \textbf{5/5} \\
+\bottomrule
+\end{tabular}
