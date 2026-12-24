@@ -1,0 +1,1234 @@
+% IEEE conference paper for AI624 Project A1.
+% Build from this directory: make
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+
+\usepackage{cite}
+\usepackage{mathptmx}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{placeins}
+\usepackage{float}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,backgrounds}
+\definecolor{cInk}{HTML}{141414}
+\definecolor{cMute}{HTML}{5C5C5C}
+\definecolor{cLine}{HTML}{D4D4D8}
+\definecolor{cFill}{HTML}{F4F4F5}
+\definecolor{cAccent}{HTML}{3B6FD8}
+\definecolor{cAccentSoft}{HTML}{E8EEF9}
+\definecolor{cKeep}{HTML}{E7F3EC}
+\definecolor{cKeepLine}{HTML}{1F7A4D}
+\definecolor{cDrop}{HTML}{F8E8E6}
+\definecolor{cDropLine}{HTML}{B42318}
+\tikzset{
+  dbox/.style={draw=cLine, rounded corners=2pt, align=center,
+               font=\small, inner sep=3.5pt, minimum height=7mm,
+               fill=cFill, text=cInk},
+  dacc/.style={dbox, fill=cAccentSoft, draw=cAccent},
+  dkeep/.style={dbox, fill=cKeep, draw=cKeepLine},
+  ddrop/.style={dbox, fill=cDrop, draw=cDropLine},
+  darr/.style={-{Latex}, thick, draw=cMute},
+  dlab/.style={font=\small, align=center, text=cInk}
+}
+\usepackage{siunitx}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{../plots/}{../figures/pareto/}{figures/}}
+\sisetup{detect-weight=true,detect-family=true}
+% IEEE table type: Times at footnotesize, matching the caption size.
+% Do not scale tables with \resizebox; that changes the font size.
+\newcommand{\tblfont}{\footnotesize\selectfont}
+\floatplacement{table}{H}
+\floatplacement{figure}{H}
+\raggedbottom
+
+\begin{document}
+
+\title{Long-Context Tool Calling on a Raspberry Pi~5}
+
+\author{
+\IEEEauthorblockN{Abdullah Qureshi, Fatima Ghazanfer, M. Ali Siddique, Vijay Kumar, Wajahat Riaz}
+\IEEEauthorblockA{\{25280074, 25280032, 25280022, 28100445, 25060008\}@lums.edu.pk}
+}
+
+\maketitle
+
+\begin{abstract}
+Long-context tool calling is a poor fit for an unoptimized edge
+runtime: every turn rereads a growing transcript, and the
+key-value (KV) cache competes with multi-gigabyte weights for a
+fixed memory budget. This paper studies that regime on an 8\,GB
+Raspberry Pi~5 with Qwen3-1.7B, 30 Berkeley Function Calling
+Leaderboard (BFCL) tools, and a 12-task held-out exam. The
+16-bit brain floating-point (BF16) baseline, with prefix
+caching disabled, takes 12.6\,h and 311\,kJ on one held-out
+session. The host evaluation of those BF16 weights scores
+3/12 sessions and 29/50 turns. Prompt caching is the dominant
+serving gain, cutting that session from 12.6\,h to 2.0\,h.
+Combined with 8-bit (Q8) weights, the same session finishes
+in 31\,min and 11\,kJ, and the full exam scores 6/12 and
+37/50. Aggressive 4-bit (Q4) quantization is faster and smaller,
+but the first Pi check discarded it at 0\% turn accuracy. Later
+importance-matrix (imatrix) and checker variants recover
+accuracy only when the gate is remeasured on the full exam. A
+fine-tuned Q4 stack with filter and checker reaches 9/12 and
+46/50, at higher exam energy than Q8 with prompt cache. Across
+four finished Pi 12-task exams, median energy is
+3.91--4.03\,J per generated token, and completion length
+correlates with turn energy at $r=0.94$--$0.98$.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Edge inference, energy measurement, large language models (LLMs),
+quantization, Raspberry Pi, tool calling
+\end{IEEEkeywords}
+
+\section{Introduction}
+Tool-calling agents turn a large language model (LLM) into a
+closed loop: the model emits a structured call, a local tool
+returns text, and the transcript grows. On a graphics
+processing unit (GPU) server this loop is routine. On an
+8\,GB Raspberry Pi~5 it is a memory and bandwidth problem.
+Prefill must reread the prefix unless the runtime caches it;
+decode reads the weights and the key-value (KV) cache for
+every new token; and a 16\,384-token context already consumes
+about 1.75\,GiB of notes beside a 3.8\,GB 16-bit brain
+floating-point (BF16) checkpoint~\cite{pope2023,kwon2023}. A client that resends the
+full history on every turn pays that prefill cost again, so
+session cost grows with the number of turns.
+
+The problem addressed here is specific. An on-device agent
+must complete multi-turn Berkeley Function Calling Leaderboard
+(BFCL) tasks, with every token processed on the Pi~5, while
+session success, latency, peak memory, and energy remain
+measurable~\cite{ai624,bfcl}. The unoptimized baseline is
+Qwen3-1.7B in BF16, with a 16\,384-token context, a stateless
+client, and prefix caching disabled. That baseline is expected
+to be far from usable. The open question is which serving,
+quantization, and output-policy changes reduce latency and
+energy without dropping below the baseline accuracy floor.
+
+Fig.~\ref{fig:loop} shows the agent loop. A person asks a
+question. The model reads the whole chat, then asks a tool to
+act. The tool replies with text, and that reply is appended to
+the chat. The model then answers, or asks another tool. Every
+tool reply lengthens the next prompt. With
+\texttt{cache\_prompt} set to false, the server reads that
+longer prompt from the first token.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=3.6mm]
+\node[dbox] (q) {A person asks something};
+\node[dacc, below=of q] (m) {The model reads the whole chat};
+\node[dbox, below=of m] (t) {The model asks a tool to do something};
+\node[dbox, below=of t] (r) {The tool replies with text};
+\node[dacc, below=of r] (a) {The model answers, or asks another tool};
+\draw[darr] (q) -- (m);
+\draw[darr] (m) -- (t);
+\draw[darr] (t) -- (r);
+\draw[darr] (r.east) -- ++(7mm,0) |- (m.east);
+\draw[darr] (m.west) -- ++(-7mm,0) |- (a.west);
+\end{tikzpicture}
+\caption{Tool-calling loop. The tool reply returns to the
+model, so the next read is longer.}
+\label{fig:loop}
+\end{figure}
+
+State-of-the-art work covers three neighboring problems, but
+not this combination. Toolformer, ReAct, and Gorilla show that
+LLMs can select tools, interleave reasoning with actions, and
+emit application programming interface (API)
+calls~\cite{schick2023,yao2023,patil2024}. BFCL then scores
+multi-turn function calling against executable
+backends~\cite{bfcl}. Those studies evaluate call correctness.
+They do not measure prefill cost, KV growth, or energy on an
+8\,GB edge board.
+
+A second line of work compresses models for a memory cap.
+LLM.int8(), generative pre-trained transformer quantization
+(GPTQ), and activation-aware weight quantization (AWQ) reduce
+weight precision while targeting host
+accuracy~\cite{dettmers2022,frantar2023,lin2024}.
+PagedAttention and related serving analyses reduce KV waste
+and reuse prefixes~\cite{kwon2023,pope2023}. The
+\texttt{llama.cpp} runtime exposes the same idea as prompt
+caching on commodity processors~\cite{llamacpp}. These methods
+improve throughput or memory. They do not, by themselves, show
+that a 4-bit or KV-quantized stack still completes a long
+tool-calling exam on a Pi~5.
+
+A third line measures energy. Husom \emph{et al.} evaluate
+28 quantized models on a Raspberry Pi~4 and report joules per
+token, Pareto fronts, and a length--energy
+correlation~\cite{husom2025}. Their workloads are question
+answering and code generation, not multi-turn tool calling.
+This study adopts those reporting views and recomputes them on
+this board, this exam, and the on-board power rails.
+
+The intention of the project is to start from the unoptimized
+BF16 baseline, change one factor at a time, report every
+metric, and keep a change only when the measured evidence
+supports it~\cite{ai624}. Negative results remain in the
+lineage. The code, configs, harness, and measurement scripts
+are released as a project artifact~\cite{g7a1repo}.
+Section~\ref{sec:metrics} defines how each metric is
+calculated. The study is organized around three questions.
+\begin{itemize}
+\item \textbf{RQ1.} Which serving changes reduce session latency
+and energy on the Pi while preserving the baseline accuracy floor?
+\item \textbf{RQ2.} When weight or KV quantization improves
+throughput or memory, does the 12-task exam still hold?
+\item \textbf{RQ3.} On this tool-calling workload, does generated
+length predict energy per turn, as reported for quantized LLMs on
+a Pi~4~\cite{husom2025}?
+\end{itemize}
+
+This paper makes four contributions.
+\begin{enumerate}
+\item An on-device measurement protocol for long-context tool
+calling, covering accuracy, wall time, energy, peak resident
+set size (RSS),
+temperature, and throttle state.
+\item A keep/discard lineage from BF16 to Q8 + prompt cache, with
+an explicit reason for every rejected stack.
+\item A held-out 12-test evaluation of Q4, importance-matrix
+(imatrix), filter, and checker stacks on the same exam.
+\item An energy analysis in the style of Husom \emph{et al.}:
+joules per token, accuracy--energy Pareto plots, and the
+correlation between response length and turn energy.
+\end{enumerate}
+
+\section{Related Work}
+\paragraph{Tool-calling evaluation.}
+Toolformer, ReAct, and Gorilla established tool selection,
+interleaved reasoning, and API-call generation as standard
+LLM capabilities~\cite{schick2023,yao2023,patil2024}. BFCL
+scores whether a model can emit valid calls and complete
+multi-turn tasks against executable backends~\cite{bfcl}. We use
+its TradingBot and MessageAPI environments and its functional
+checks. We do not submit to the public leaderboard. Our exam is
+harder than a single-turn call: two held-out tasks require a fact
+stated early in the session, and tool outputs can fill a 16\,k
+window.
+
+\paragraph{Quantized inference.}
+Post-training quantization is the standard compression path for
+deploying LLMs under a memory cap~\cite{frantar2023,dettmers2022,lin2024}.
+Those papers optimize accuracy at a target bit-width. Our setting
+adds a second constraint: a change that preserves host accuracy
+can still fail on the Pi if it does not reduce prefill cost, or
+if it overflows 8\,GB. We therefore treat quantization as a
+systems change as well as a model-quality change.
+
+\paragraph{Edge energy measurement.}
+Husom \emph{et al.} measure 28 quantized models on a Raspberry
+Pi~4 with a Joulescope~\cite{husom2025}. They show that energy
+per token varies by model family and task, that longer responses
+amortize fixed overhead, and that length--energy correlation is
+strong on long-generation sets and weak on short ones. We adopt
+their reporting views---J/token, Pareto fronts, and a
+length--energy heatmap---and recompute them on this Pi~5, this
+exam, and the on-board power rails. We do not reuse their idle
+subtraction or their dataset numbers.
+
+\paragraph{Serving systems.}
+Prefix reuse and KV management dominate long-context
+serving~\cite{kwon2023,pope2023}. On this board the same idea
+appears as \texttt{llama.cpp} prompt caching~\cite{llamacpp}. The
+client must append history without rewriting earlier turns;
+otherwise the cached prefix is silently invalid.
+
+\section{Problem Setup}
+\subsection{Hardware and model}
+The device is a Raspberry Pi~5 Model~B Rev~1.0 with 8\,GB of
+RAM, four Cortex-A76 cores, and no discrete GPU~\cite{rpi5}.
+The hostname is \texttt{g7a1-machine}. The model is
+Qwen3-1.7B~\cite{qwen3}, served by \texttt{llama.cpp} commit
+\texttt{d1eb0de}. BF16 weights are the baseline file. 16-bit
+floating point (FP16), Q8\_0, and Q4\_K\_M are later
+GPT-Generated Unified Format (GGUF) copies of the same family
+member. The production server uses four threads pinned to cores
+0--3 and a 16\,384-token context. A 32\,768-token context does
+not fit beside BF16 weights.
+
+Table~\ref{tab:memory} is the 8\,GB budget. The first column is
+the resident object. The second column is its size. Read the
+table as a packing constraint: weights stay loaded, the KV cache
+grows with the chat, and Linux plus the server take the rest.
+The 112\,KiB figure is $2\times 28\times 8\times 128\times 2$
+bytes. A 16\,k cache fits beside BF16. A 32\,k cache does not.
+That is why the course baseline is 16\,k, and why the later
+32\,k full-dump run is a capacity test rather than a tuning run.
+
+\begin{table}[H]
+\caption{Memory that must fit in 8\,GB on the Pi~5}
+\label{tab:memory}
+\centering
+\tblfont
+\begin{tabular}{lr}
+\toprule
+Resident object & Size \\
+\midrule
+BF16 weight file & 3.8\,GB \\
+KV cache per token & 112\,KiB \\
+KV cache at 8\,192 tokens & 0.88\,GiB \\
+KV cache at 16\,384 tokens & 1.75\,GiB \\
+KV cache at 32\,768 tokens & 3.50\,GiB \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Fig.~\ref{fig:membudget} draws the same 8\,GB packing. The
+three boxes share one board: the 3.8\,GB model file, the chat
+notes at 112\,KB per token, and Linux plus the server. The
+diagram is the reason a 32\,k cache is out of scope beside
+BF16 weights.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=4mm]
+\node[dacc] (w) {Model file\\3.8\,GB};
+\node[dbox, right=of w] (k) {Chat notes\\112\,KB per token};
+\node[dbox, right=of k] (o) {Linux and\\the server};
+\draw[darr, -] (w) -- (k);
+\draw[darr, -] (k) -- (o);
+\begin{scope}[on background layer]
+\node[draw=cLine, rounded corners=3pt, inner sep=5pt, fit=(w)(k)(o),
+      label={[dlab]above:8\,GB on the Raspberry Pi~5}] {};
+\end{scope}
+\end{tikzpicture}
+\caption{What has to fit in 8\,GB. Weights stay loaded. Chat
+notes grow with the transcript. Linux and the server take the
+rest.}
+\label{fig:membudget}
+\end{figure}
+
+\subsection{Tasks and metrics}
+\label{sec:metrics}
+The tool set contains 30 functions: 20 TradingBot actions and
+10 MessageAPI actions. Table~\ref{tab:splits} lists the task
+files. The first column is the pile. The second is the count.
+The third is the role in the study. Practice tasks may be used
+for later model work. The 12 exam tasks are scored and are not
+used to tune. Two exam tasks hide an early fact. The default
+timed Pi run uses held-out task~118.
+
+Read Table~\ref{tab:splits} as the evaluation contract. A stack
+that looks good on the 26 practice tasks still has to clear the
+12-task exam. Host GPU train scores later in the paper are
+therefore labeled as practice scores, not as exam scores.
+
+\begin{table}[H]
+\caption{Task files used in this study}
+\label{tab:splits}
+\centering
+\tblfont
+\begin{tabular}{lrp{0.42\columnwidth}}
+\toprule
+Pile & Count & Role \\
+\midrule
+BFCL long-context pool & 33 & Filtered to the 30-tool subset \\
+Practice & 26 & Development only \\
+Held-out exam & 12 & Reported accuracy \\
+Long-extra stress tasks & 5 & 16k--32k context tests \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Accuracy uses the BFCL multi-turn checker. The model calls
+and the ground-truth calls are executed on fresh backends.
+After each scored turn, the checker compares backend state
+and requires every ground-truth result to appear among the
+model results so far. A turn with an empty ground-truth call
+list is skipped. A session succeeds only when every scored
+turn passes. The 12 exam tasks contain 50 scored turns, so
+session accuracy is the number of successful sessions out of
+12, and turn accuracy is the number of correct scored turns
+out of 50.
+
+Call validity is a schema check: the tool must exist, and
+the arguments must match the required names and types. A
+valid call can still leave the account in the wrong state,
+so validity does not replace the BFCL score.
+
+Wall time is the sampler duration from the first device
+sample to the last. Power is the sum of on-board rails that
+report both voltage and current. Energy is the trapezoidal
+integral of those power samples, with no idle subtraction.
+Peak RSS is the maximum \texttt{llama-server} resident set
+size during the run. Average temperature is the mean of the
+sampled chip temperatures. Throttle is the union of throttle
+flags observed during the run.
+
+Prefill tok/s is tokens reprocessed divided by prefill time.
+Decode tok/s is completion tokens divided by decode time.
+Exam decode tok/s uses the sum of completion tokens over the
+sum of decode seconds. Characterization sweeps use the same
+ratio on dummy prompts of 512, 2048, and 4096 tokens.
+
+Turn energy is the power-trace integral over that turn,
+after the turn clocks are scaled to the trace duration.
+Joules per token divide turn energy by completion tokens.
+Exam J/token uses total exam energy and total completion
+tokens. Pearson $r$ is the correlation between completion
+tokens and turn energy. A cell needs at least three turns
+and nonzero variance.
+
+The accuracy floor is the BF16 12-test score on a host GPU with
+the same weights: 3/12 sessions and 29/50 turns. Latency,
+memory, and energy for that baseline come from the Pi task-118
+run. A faster stack that falls through the floor is discarded.
+Among finished Pi 12-tests we rank by turn accuracy, then
+session accuracy, then wall time, then decode throughput. Host
+scores are labeled as host scores.
+
+\subsection{Power, temperature, and throttle}
+Power is the sum of power-management integrated circuit
+(PMIC) rails read by \texttt{vcgencmd pmic\_read\_adc} that
+report both voltage and current. Rails \texttt{EXT5V} and
+\texttt{BATT} report voltage only and are left out. Temperature
+and throttle flags come from the same on-board interface. There
+is no external Joule meter. Full 12-tests sample every 2\,s.
+Some early task-118 energy numbers used 600\,s sampling and are
+coarser. Energy is the trapezoidal integral of sampled power.
+We do not subtract an idle baseline. Peak RSS is the high-water
+mark of the server process, not the occupancy of the whole
+8\,GB board.
+
+\section{Method}
+\subsection{Baseline}
+Table~\ref{tab:baseline} is the starting configuration in
+\texttt{configs/baseline.yaml}. The first column is the setting.
+The second is the value. The third is why that value is the
+baseline. Later experiments change one row and report whether
+the change was kept.
+
+Read the table as the unoptimized parent. Cache is off, so every
+turn is re-read. Thinking stays on, because thinking off later
+skipped a required \texttt{fund\_account} call. Sampling follows
+the Qwen thinking recipe. The 2\,048-token reply cap leaves room
+for the scratchpad and the call; an earlier 512-token cap could
+spend the whole budget on thinking.
+
+\begin{table}[H]
+\caption{Baseline settings. Later stacks change one row at a time}
+\label{tab:baseline}
+\centering
+\tblfont
+\begin{tabular}{lp{0.28\columnwidth}p{0.38\columnwidth}}
+\toprule
+Setting & Value & Role \\
+\midrule
+Weights & BF16 GGUF & Full starting file \\
+Context & 16\,384 & Course cache that fits in 8\,GB \\
+Prompt cache & Off & Every turn is re-read \\
+Thinking & On & Scratchpad before the call \\
+Sampling & 0.6 / 0.95 / 20 & Qwen thinking recipe \\
+Reply cap & 2\,048 tokens & Room for thinking and the call \\
+Chat slots & 1 & One KV cache, not four \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Fig.~\ref{fig:software} is the software path. The left group
+is the project files: baseline settings, saved exam questions,
+and the harness. The right group is the programs built on the
+Pi. Settings and the harness both feed \texttt{llama-server}.
+\texttt{llama-quantize} and \texttt{llama-imatrix} are already
+compiled; the starting measurement uses the full BF16 file
+only.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=4mm and 12mm]
+\node[dbox] (y) {baseline.yaml\\settings};
+\node[dbox, below=of y] (t) {Saved exam\\questions};
+\node[dacc, below=of t] (h) {Our harness};
+\node[dacc, right=12mm of y] (l) {llama-server\\runs the model};
+\node[dbox, below=of l] (q) {llama-quantize\\later};
+\node[dbox, below=of q] (i) {llama-imatrix\\later};
+\draw[darr] (y) -- (l);
+\draw[darr] (t) -- (h);
+\draw[darr] (h.east) -- ++(6mm,0) |- (l.south);
+\begin{scope}[on background layer]
+\node[draw=cLine, rounded corners=3pt, inner sep=5pt, fit=(y)(t)(h),
+      label={[dlab]above:Files}] {};
+\node[draw=cLine, rounded corners=3pt, inner sep=5pt, fit=(l)(q)(i),
+      label={[dlab]above:Programs on the Pi}] {};
+\end{scope}
+\end{tikzpicture}
+\caption{Software path from project files to the programs
+built on the Pi. The baseline run uses BF16 and
+\texttt{llama-server}.}
+\label{fig:software}
+\end{figure}
+
+Fig.~\ref{fig:seq} is one baseline turn as a sequence. The
+harness sends the entire chat and asks the server to read it
+all. The server returns scratch work and then a tool request.
+If the request is well formed, TradingBot runs and returns
+text. The harness then sends the same chat again, with that
+result stuck on the end.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  life/.style={dacc, minimum width=18mm, inner sep=3pt},
+  msg/.style={darr},
+  ret/.style={darr, dashed}
+]
+\node[life] (h) {Harness};
+\node[life, right=16mm of h] (s) {llama-server};
+\node[life, right=16mm of s] (b) {TradingBot};
+\draw[cLine] (h.south) -- ++(0,-40mm);
+\draw[cLine] (s.south) -- ++(0,-40mm);
+\draw[cLine] (b.south) -- ++(0,-40mm);
+\draw[msg] ([yshift=-5mm]h.south) -- node[above, dlab] {entire chat} ([yshift=-5mm]s.south);
+\draw[ret] ([yshift=-12mm]s.south) -- node[above, dlab] {tool request} ([yshift=-12mm]h.south);
+\draw[msg] ([yshift=-19mm]h.south) -- node[above, dlab] {run if valid} ([yshift=-19mm]b.south);
+\draw[ret] ([yshift=-26mm]b.south) -- node[above, dlab] {text result} ([yshift=-26mm]h.south);
+\draw[msg] ([yshift=-33mm]h.south) -- node[above, dlab] {chat + result} ([yshift=-33mm]s.south);
+\end{tikzpicture}
+\caption{One baseline turn. The client is stateless, so the
+next request resends the whole chat.}
+\label{fig:seq}
+\end{figure}
+
+Fig.~\ref{fig:pipeline} is the measurement path on the Pi. A
+saved user message enters the harness. The harness sends the
+entire chat to \texttt{llama-server} and, in the baseline,
+asks the server not to reuse the last read. Qwen3 reads and
+writes. A tool call runs TradingBot or the inbox and returns
+to the harness. Device samples of watts, degrees, and memory
+join the harness log. The log becomes a JSON file and then
+the public dashboard.
+
+\begin{figure*}[!ht]
+\centering
+\begin{tikzpicture}[node distance=5mm and 6mm]
+\node[dbox] (u) {Saved user message};
+\node[dacc, right=of u] (h) {Our harness};
+\node[dacc, right=of h] (s) {llama-server};
+\node[dbox, right=of s] (m) {Qwen3 reads and writes};
+\node[draw=cAccent, diamond, aspect=2.0, align=center, font=\small,
+      inner sep=1pt, fill=cAccentSoft, text=cInk, right=of m] (c) {Tool call?};
+\node[dbox, above right=7mm and 7mm of c] (b) {TradingBot or inbox};
+\node[dbox, below right=7mm and 7mm of c] (e) {Turn is over};
+\node[dbox, below=10mm of u] (v) {Device sample};
+\node[dbox, below=10mm of h] (j) {A log line};
+\node[dbox, below=10mm of s] (t) {Full test split};
+\node[dbox, below=8mm of j] (d) {JSON for the website};
+\node[dacc, right=of d] (p) {Public dashboard};
+\draw[darr] (u) -- (h);
+\draw[darr] (h) -- (s);
+\draw[darr] (s) -- (m);
+\draw[darr] (m) -- (c);
+\draw[darr] (c) -- node[above, dlab] {yes} (b);
+\draw[darr] (c) -- node[below, dlab] {no} (e);
+\draw[darr] (b.north) -- ++(0,3.5mm) -| (h.north);
+\draw[darr] (h) -- (j);
+\draw[darr] (v) -- (j);
+\draw[darr] (h.south east) -- (t.north west);
+\draw[darr] (t) -- (j);
+\draw[darr] (j) -- (d);
+\draw[darr] (d) -- (p);
+\begin{scope}[on background layer]
+\node[draw=cLine, rounded corners=3pt, inner sep=6pt,
+      fit=(u)(h)(s)(m)(c)(b)(e)(v)(j)(t),
+      label={[dlab]above:On the Raspberry Pi}] {};
+\end{scope}
+\end{tikzpicture}
+\caption{Measurement path for one saved task. Accuracy,
+timings, and device samples stay on the Pi and are exported
+to the dashboard.}
+\label{fig:pipeline}
+\end{figure*}
+
+The harness logs tokens sent, tokens reprocessed, prefill time,
+decode time, tool time, and call validity. Characterization
+sweeps dummy prompts of 512, 2048, and 4096 tokens with a
+32-token decode.
+
+\subsection{One-factor lineage}
+Each later stack changes one factor from a measured parent:
+prompt cache, weight format, KV format, thinking mode,
+tool-output policy, checker, or fine-tune. Combined stacks are
+admitted only after the parents have been measured. The
+production client appends messages and does not rewrite earlier
+turns. Probe logs confirm prefix reuse, for example
+\texttt{cache\_n}=35 and \texttt{prompt\_n}=16 on an extended
+turn. The server is pinned with \texttt{taskset} to cores 0--3.
+
+\subsection{Held-out 12-test stacks}
+After the task-118 lineage, the 12-test exam re-scores the
+accuracy-sensitive stacks with seed~1, 16\,k context, prompt
+cache on, and a 4000-character tool-output filter:
+\begin{enumerate}
+\item Q8 + cache + filter
+\item Q8 + cache + filter + checker
+\item Q4\_K\_M + imatrix + cache + filter
+\item Q4\_K\_M + imatrix + cache + filter + checker
+\item Fine-tuned Q4 + imatrix + cache + filter + checker
+\end{enumerate}
+The reported Pi exam scores in Section~\ref{sec:results} are
+the finished runs of this protocol. Unfinished attempts are
+not imputed.
+
+\subsection{Per-turn energy}
+The logs store turn wall time and completion tokens, not a
+per-turn Joule reading. Turn energy is the integral of the
+2\,s power trace over that turn. The turn clocks are scaled
+to the trace duration when the two clocks differ. Joules per
+token divide that energy by completion tokens. Exam J/token
+divides total exam energy by total completion tokens.
+Pearson $r$ is the correlation between completion tokens and
+turn energy, following~\cite{husom2025}. A cell needs at
+least three turns and nonzero variance. These definitions
+match Section~\ref{sec:metrics}.
+
+\section{Results}
+\label{sec:results}
+\subsection{Baseline characterization}
+Table~\ref{tab:sweep} is the BF16 speed sweep. Each row is a
+target prompt length. Prefill is reading speed. Decode is
+writing speed. Prefill stays near 1.45\,tok/s at every length.
+Decode falls from 0.58 to 0.50\,tok/s as the chat grows. That
+pattern is the bandwidth story in miniature: each new token
+must touch the BF16 weights and a longer KV cache.
+
+The sweep itself took about 70\,min, peaked at 6.13\,GiB, and
+used about 28\,kJ. The held-out task-118 session took 12.6\,h,
+peaked at 5.69\,GiB, used 311\,kJ, and reached 74.7\,\textdegree C
+with no throttle. Last-turn prompt size was 6\,414 tokens. Call
+validity on that archive was 5/5. Those two runs are the Week~1
+parent for every later change.
+
+\begin{table}[H]
+\caption{BF16 characterization sweep on the Pi. Cache is off}
+\label{tab:sweep}
+\centering
+\tblfont
+\begin{tabular}{lrr}
+\toprule
+Target length & Prefill tok/s & Decode tok/s \\
+\midrule
+512 & 1.45 & 0.58 \\
+2048 & 1.45 & 0.54 \\
+4096 & 1.45 & 0.50 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Memory and bandwidth}
+Table~\ref{tab:weights} compares weight-file size with peak
+server RSS on task~118. File size is the GGUF on disk. RSS is
+the live server, including KV, allocator, and chat state. The
+two columns are therefore not equal. BF16 and FP16 files are
+both about 3.8\,GB; Q8 is 2.1\,GB; Q4 is 1.1\,GB. RSS falls
+with the file, but it stays well above the file size because
+the 16\,k cache and the runtime are still present.
+
+The reading of Table~\ref{tab:weights} is that quantization
+helps memory, and that RSS alone does not decide the stack.
+KV q8\_0 later lowers RSS to 4.83\,GiB and still leaves the
+session at 12.7\,h.
+
+\begin{table}[H]
+\caption{Weight file size and peak server RSS on task~118}
+\label{tab:weights}
+\centering
+\tblfont
+\begin{tabular}{lrr}
+\toprule
+Format & File (GB) & Peak RSS (GiB) \\
+\midrule
+BF16 baseline & 3.8 & 5.7--6.1 \\
+FP16 & 3.8 & 5.3 \\
+Q8\_0 & 2.1 & 5.2 stateless; 4.9 with cache \\
+Q4\_K\_M & 1.1 & 3.8 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:bw} is the 4096-token sweep after the first
+serving and quantization changes. Prefill and decode are
+tok/s. RSS is peak server memory. BF16 decode at 0.50\,tok/s
+implies about 1.9\,GiB/s if each token touches the 3.8\,GiB
+weight file once. That rate sits below the Pi~5 DRAM pin
+bandwidth of roughly 15--20\,GB/s, so decode is memory-limited
+in the roofline model and CPU-bound in practice on four A76
+cores.
+
+Read Table~\ref{tab:bw} left to right. KV q8\_0 raises decode
+from 0.50 to 0.99\,tok/s and lowers RSS, but prefill stays near
+1.4\,tok/s. Q8 raises prefill to 32.3\,tok/s and decode to
+2.55\,tok/s. Q8 + cache keeps those throughput gains and is the
+stack that later wins on session wall time. The sweep is a
+short synthetic load. Session time is decided by the multi-turn
+harness, which is why KV q8\_0 can look better here and still
+fail the 12.7\,h task-118 run.
+
+\begin{table}[H]
+\caption{Sweep at 4096 tokens: throughput and peak RSS}
+\label{tab:bw}
+\centering
+\tblfont
+\begin{tabular}{lrrr}
+\toprule
+Stack & Prefill & Decode & RSS \\
+\midrule
+BF16 stateless & 1.45 & 0.50 & 6.1 \\
+KV q8\_0, BF16 weights & 1.37 & 0.99 & 4.8 \\
+Q8 stateless & 32.3 & 2.55 & 5.2 \\
+Q8 + prompt cache & 27.3 & 2.43 & 4.9 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{RQ1: serving changes}
+Table~\ref{tab:week2} is the Week~2 one-knob record on task~118.
+Wall time, energy, and peak RSS are Pi measurements. Call
+validity counts well-formed tool calls on that archive. The
+baseline row is the parent. Each later row changes one factor,
+except the last row, which combines the two kept parents.
+
+Read Table~\ref{tab:week2} as a session-time table first.
+Prompt cache cuts 12.6\,h to 2.0\,h with weights unchanged.
+FP16 and Q8 then cut the stateless session to 83\,min and
+62\,min. KV q8\_0 leaves the session at 12.7\,h. The combined
+Q8 + cache row is 31\,min and 11\,kJ, with 5/5 validity and no
+throttle. Median prefill on the baseline is about 4\,112\,s per
+turn; with cache it falls to about 59\,s. That is the
+mechanical cause: later turns reuse the prefix.
+
+Fig.~\ref{fig:week2} draws the same wall-time and energy
+numbers as paired bars under each stack. The discarded KV
+pair stays next to the baseline. The kept Q8 + cache pair is
+the short pair on the right.
+
+\begin{table}[H]
+\caption{Week~2 task-118 measurements on the Pi}
+\label{tab:week2}
+\centering
+\tblfont
+\begin{tabular}{lrrrr}
+\toprule
+Stack & Wall & Energy & RSS & Valid \\
+\midrule
+BF16 baseline & 12.6\,h & 311\,kJ & 5.69\,GiB & 5/5 \\
+BF16 + cache & 2.0\,h & 44\,kJ & 5.66\,GiB & 6/6 \\
+FP16 & 83\,min & 37\,kJ & 5.27\,GiB & 6/6 \\
+Q8 & 62\,min & 30\,kJ & 5.19\,GiB & 6/6 \\
+KV q8\_0 & 12.7\,h & 313\,kJ & 4.83\,GiB & 4/4 \\
+Q8 + cache & 31\,min & 11\,kJ & 4.95\,GiB & 5/5 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure*}[!ht]
+\centering
+\includegraphics[width=\textwidth]{bar_week2.png}
+\caption{Task~118 wall time and energy for the Week~2 stacks.
+Each category has a solid wall-time bar and a hatched energy
+bar. Green is the kept combined stack. Red is the discarded
+KV-only stack.}
+\label{fig:week2}
+\end{figure*}
+
+Fig.~\ref{fig:lineage} is the Week~2 lineage. The BF16
+stateless baseline takes 12.6\,h. Prompt cache, FP16, and Q8
+are kept. KV q8\_0 alone is discarded. The kept cache and Q8
+parents combine into the primary serving stack at about
+31\,min.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=3.4mm]
+\node[dbox, minimum width=0.78\columnwidth] (b) {Baseline BF16 stateless\\12.6\,h session};
+\node[dkeep, below=of b, minimum width=0.78\columnwidth] (p) {Prompt cache\\2.0\,h, KEEP};
+\node[dkeep, below=of p, minimum width=0.78\columnwidth] (f) {FP16 weights\\1.4\,h, KEEP};
+\node[dkeep, below=of f, minimum width=0.78\columnwidth] (q) {Q8 weights\\1.0\,h, KEEP};
+\node[ddrop, below=of q, minimum width=0.78\columnwidth] (k) {KV q8\_0 only\\12.7\,h, DISCARD};
+\node[dkeep, below=of k, minimum width=0.78\columnwidth] (qc) {Q8 + prompt cache\\$\sim$31\,min, KEEP primary};
+\draw[darr] (b.west) -- ++(-3.2mm,0) |- (p.west);
+\draw[darr] (b.west) -- ++(-3.2mm,0) |- (f.west);
+\draw[darr] (b.west) -- ++(-3.2mm,0) |- (q.west);
+\draw[darr] (b.west) -- ++(-3.2mm,0) |- (k.west);
+\draw[darr] (p.east) -- ++(3.2mm,0) |- (qc.east);
+\draw[darr] (q.east) -- ++(3.2mm,0) |- (qc.east);
+\end{tikzpicture}
+\caption{Kept versus discarded Week~2 stacks on task~118.
+The combined Q8 + cache stack is the primary serving
+configuration.}
+\label{fig:lineage}
+\end{figure}
+
+On the Pi 12-test, Q8 + cache scores 6/12 and 37/50 in 4.67\,h
+and 106\,kJ. That stack clears the accuracy floor and is the
+kept serving configuration. Three later serving variants are
+discarded. Thinking off reaches 8.4\,min on task~118, but host
+turn accuracy falls to 46\%, and the model skipped a required
+funding call. KV q8 with cache scores 2/5 turns on task~118.
+
+\subsection{Keep and discard record}
+Table~\ref{tab:lineage} is the decision table for every measured
+change. The first column is the stack. The second is the
+decision. The third is the metric that decided it. Cost numbers
+are Pi measurements. Host accuracy is named as host accuracy.
+
+Read Table~\ref{tab:lineage} from top to bottom as the project
+history. The first block is the Week~2 serving lineage. The
+middle block is the accuracy discards: Q4, imatrix Q4 at the
+task-118 gate, KV + cache, thinking off, and 32\,k full dumps.
+The last block is the 12-test revision: Q4 imatrix + filter is
+cheap and too weak; the checker recovers accuracy; the
+22 December 2026 fine-tuned checker stack leads the finished Pi
+exam. Layer removal and thinking limits are host ablations and
+are discarded on those host scores.
+
+\begin{table*}[!ht]
+\caption{Keep and discard decisions. Cost figures are Pi measurements. Host accuracy is labeled as host accuracy}
+\label{tab:lineage}
+\centering
+\tblfont
+\begin{tabular}{p{0.28\textwidth}p{0.16\textwidth}p{0.48\textwidth}}
+\toprule
+Stack & Decision & Reason \\
+\midrule
+BF16, cache off, 16k & Baseline & Task 118: 12.6\,h, 311\,kJ, 5.69\,GiB. Host floor: 3/12 and 29/50. \\
+BF16 + prompt cache & Keep & Same task: 2.0\,h and 44\,kJ. Later turns reuse the prefix. \\
+FP16 weights & Keep as measurement & 83\,min, 37\,kJ. Does not replace the BF16 baseline file. \\
+Q8\_0 weights & Keep & 62\,min, 30\,kJ, 5.19\,GiB. Decode rises to 2.55\,tok/s. \\
+KV q8\_0 alone & Discard & RSS falls to 4.83\,GiB; task 118 stays 12.7\,h and 313\,kJ. \\
+Q8 + prompt cache & Keep; serving stack & Task 118: 31\,min, 11\,kJ. Pi 12-test: 6/12 and 37/50. \\
+Q4\_K\_M & Discard & Fast and small; early Pi task-118 turns were 0\%. \\
+Q4\_K\_M + imatrix & Discard at that gate & 40\% turns on task 118; still below later 12-test leaders. \\
+KV q8 + prompt cache & Discard & 2/5 turns on task 118; 115\,min. \\
+Thinking off + Q8 + cache & Discard & 8.4\,min on task 118; host turns fall to 46\%. \\
+32k context, full dumps & Discard & Request of $\sim$34.5k tokens exceeded the slot; RSS 6.83\,GiB. \\
+Filter, 16k, long\_extra & Keep for Task 7 & \texttt{long\_extra\_01} passed, 4/4 turns, 20\,min, 7.9\,kJ. \\
+Q4 imatrix + filter, 12-test & Discard as primary & 3/12 and 30/50. Cheapest exam, accuracy too low. \\
+Q4 imatrix + checker, 12-test & Keep as Q4 option & 7/12 and 41/50, 4.18\,h, 101\,kJ. \\
+Fine-tuned Q4 + checker, 22 Dec & Keep; accuracy leader & 9/12 and 46/50, 4.88\,h, 118\,kJ. Throttled. \\
+Two blocks removed, no recovery & Discard & Host test turns 2.7\%, sessions 0\%. \\
+Thinking-token limits & Discard & No train-accuracy gain; savings small. \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{RQ2: quantization, filter, and checker}
+Generic Q4\_K\_M is the smallest and one of the fastest weight
+copies: 43\,min and 13\,kJ on task~118, peak RSS 3.78\,GiB. The
+early Pi check scored 0\% turns on that task, so Q4 was
+discarded as a ship candidate. Imatrix calibration recovered
+40\% turns on the same task and was still below the later
+12-test leaders.
+
+Table~\ref{tab:host} is the Colab T4 12-test. Session and turn
+columns are host accuracy. Latency, energy, and decode are the
+matching Pi task-118 runs, not a Pi 12-test. Read the table as
+a no-regression check against the BF16 floor. Q8 + cache holds
+4/12 strict sessions and 35/50 turns on the host. Q4 matches
+the floor. Thinking off keeps 3/12 sessions and loses turns,
+23/50. The host Q4 file is not byte-identical to the Pi file,
+so that row is approximate.
+
+\begin{table}[H]
+\caption{Host 12-test accuracy on Colab T4. Cost columns are Pi task-118 runs}
+\label{tab:host}
+\centering
+\tblfont
+\begin{tabular}{lcccc}
+\toprule
+Stack & Session & Turn & Pi wall & Pi energy \\
+\midrule
+BF16 baseline & 3/12 & 29/50 & 12.6\,h & 311\,kJ \\
+Q8 + cache & 4/12 & 35/50 & 31\,min & 11\,kJ \\
+Q4\_K\_M & 3/12 & 29/50 & 43\,min & 13\,kJ \\
+Thinking off + Q8 + cache & 3/12 & 23/50 & 8.4\,min & 3.6\,kJ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The 12-test campaign revises the Q4 picture without reversing
+the rule. Table~\ref{tab:pi12} lists the four finished Pi
+12-tests. Session and turn are Pi exam scores. Wall, energy,
+RSS, temperature, and decode come from that same exam.
+
+Read Table~\ref{tab:pi12} with the ranking rule. Fine-tuned Q4
++ checker leads accuracy at 9/12 and 46/50, and it pays 4.88\,h,
+118\,kJ, and throttle flags. Q4 imatrix + checker is second at
+7/12 and 41/50, with almost the same wall time as the filter
+stack. Q8 + cache is the serving stack with a complete
+task-118 cost cut and a Pi exam above the floor. Q4 imatrix +
+filter is the fastest exam at 4.13\,h and the weakest at 3/12
+and 30/50, so it is not the primary system.
+
+\begin{table}[H]
+\caption{Finished Pi 12-tests. All accuracy and cost columns are from the same Pi exam}
+\label{tab:pi12}
+\centering
+\tblfont
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}p{0.30\columnwidth}cccccc@{}}
+\toprule
+Stack & Sess. & Turn & Wall & Energy & RSS & Dec. \\
+\midrule
+Q8 + prompt cache & 6/12 & 37/50 & 4.67\,h & 106\,kJ & 5.97\,GiB & 1.70 \\
+Fine-tuned Q4\newline+ checker & 9/12 & 46/50 & 4.88\,h & 118\,kJ & 5.70\,GiB & 1.86 \\
+Q4 imatrix\newline+ filter & 3/12 & 30/50 & 4.13\,h & 99.7\,kJ & 5.60\,GiB & 1.92 \\
+Q4 imatrix\newline+ checker & 7/12 & 41/50 & 4.18\,h & 101\,kJ & 5.54\,GiB & 1.87 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:pertask} breaks the same four exams into tasks.
+Each cell is turns correct and pass or fail. A session passes
+only when the task checks succeed.
+
+Read Table~\ref{tab:pertask} by column. Q8 + cache fails
+task~120 completely and fails several multi-turn trading tasks.
+The fine-tuned checker stack recovers 120, 132, 146, and
+\texttt{long\_extra\_02}. The filter-only Q4 stack fails 118,
+127, 132, and 100. Adding the checker restores 118, 107, 146,
+and 138. Task~145 fails on every finished stack. Task~131
+remains hard: the best finished score is 6/7 turns and still a
+session fail. The two long-extra tasks pass on the checker
+stacks, which is the early-detail evidence on the Pi.
+
+\begin{table}[H]
+\caption{Per-task outcomes on the four finished Pi 12-tests}
+\label{tab:pertask}
+\centering
+\tblfont
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Task & Q8+cache & FT+chk & Q4+flt & Q4+chk \\
+\midrule
+118 & 5/5 pass & 5/5 pass & 2/5 fail & 5/5 pass \\
+145 & 4/5 fail & 4/5 fail & 4/5 fail & 2/5 fail \\
+107 & 5/5 pass & 5/5 pass & 4/5 fail & 5/5 pass \\
+127 & 4/4 pass & 4/4 pass & 2/4 fail & 2/4 fail \\
+120 & 0/3 fail & 3/3 pass & 3/3 pass & 3/3 pass \\
+132 & 1/2 fail & 2/2 pass & 0/2 fail & 0/2 fail \\
+146 & 2/4 fail & 4/4 pass & 2/4 fail & 4/4 pass \\
+131 & 6/7 fail & 5/7 fail & 2/7 fail & 6/7 fail \\
+138 & 2/5 fail & 4/5 fail & 2/5 fail & 5/5 pass \\
+100 & 2/2 pass & 2/2 pass & 1/2 fail & 1/2 fail \\
+long\_extra\_01 & 4/4 pass & 4/4 pass & 4/4 pass & 4/4 pass \\
+long\_extra\_02 & 2/4 pass & 4/4 pass & 4/4 pass & 4/4 pass \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Context policy is a hard constraint. Full tool dumps with a
+32\,k slot requested about 34.5\,k tokens on
+\texttt{long\_extra\_01} and were rejected; peak RSS reached
+6.83\,GiB and the board throttled. We discard that policy. The
+filter rerun passed the same task in 20\,min and 7.9\,kJ and is
+kept for the long-extra stress test.
+
+Table~\ref{tab:gpu} is the laptop GPU 12-test, mean of three
+seeds. These rows have no Pi cost. Read them as host ablations
+of output policy and compression. Full outputs score 0\%
+sessions. Filter raises Q8 to 38.9\% sessions and 64.0\% turns.
+Checker and retry raise that stack to 77.8\% and 90.0\%.
+Removing two blocks without recovery collapses turns to 2.7\%.
+Low-rank adaptation (LoRA) recovery brings that compressed
+stack back to 41.7\% and
+64.7\%. Train-imatrix Q4 + filter matches Q8 + filter on
+sessions and beats it on turns, which is why that GGUF was
+queued for a Pi run that could not start.
+
+\begin{table}[H]
+\caption{Laptop GPU 12-test accuracy, mean of seeds 1--3. Pi cost was not measured}
+\label{tab:gpu}
+\centering
+\tblfont
+\begin{tabular}{lcc}
+\toprule
+Stack & Session & Turn \\
+\midrule
+Q8, full outputs & 0\% & 33.3\% \\
+Q8 + filter & 38.9\% & 64.0\% \\
+Q4\_K\_M + filter & 13.9\% & 55.3\% \\
+Q4 + train imatrix + filter & 38.9\% & 70.0\% \\
+Q8, 2 blocks removed + filter & 0\% & 2.7\% \\
+Same, plus LoRA + filter & 41.7\% & 64.7\% \\
+Q8 + filter + checker + retry & 77.8\% & 90.0\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:train} is the same GPU on the 26 practice tasks.
+These scores are not comparable with Table~\ref{tab:gpu}. Read
+the table as development evidence only. Checker and retry lift
+Q8 from 34.6\% / 63.9\% to 66.7\% / 90.9\%. Fine-tuned Q4 +
+imatrix with checker reaches 62.8\% / 88.4\%. Thinking limits
+from 512 to 128 tokens do not beat unlimited thinking on this
+split, so those limits were discarded.
+
+\begin{table}[H]
+\caption{Laptop GPU practice tasks, 26 train tasks, mean of seeds 1--3. Not an exam score}
+\label{tab:train}
+\centering
+\tblfont
+\begin{tabular}{lcc}
+\toprule
+Stack & Session & Turn \\
+\midrule
+Q8, rules only & 34.6\% & 63.9\% \\
+Q8, rules + checker + retry & 66.7\% & 90.9\% \\
+Q4 + imatrix, checker + retry & 59.0\% & 85.3\% \\
+Fine-tuned Q8, rules only & 41.0\% & 71.2\% \\
+Fine-tuned Q8, checker + retry & 61.5\% & 87.0\% \\
+Fine-tuned Q4 + imatrix, checker & 62.8\% & 88.4\% \\
+Q4 imatrix + filter, thinking unlimited & 34.6\% & 62.1\% \\
+Q4 imatrix + filter, thinking 512 & 29.5\% & 58.6\% \\
+Q4 imatrix + filter, thinking 256 & 35.9\% & 60.7\% \\
+Q4 imatrix + filter, thinking 128 & 32.1\% & 59.3\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Pareto view}
+Fig.~\ref{fig:pareto} places the four finished Pi 12-tests on
+accuracy--cost axes. A stack is on the front when no other
+finished stack is at least as good on both axes and strictly
+better on one. Fine-tuned Q4 + checker leads accuracy and pays
+the most wall time and energy. Q4 imatrix + filter leads cost
+and loses accuracy. Q8 + cache and Q4 imatrix + checker sit
+between those corners. Peak RSS stays in a narrow band.
+Average temperature tracks the longer exam. The Q4 stacks
+decode faster than Q8 + cache; throughput alone does not
+recover the filter-only accuracy loss.
+
+\begin{figure*}[!ht]
+\centering
+\includegraphics[width=\textwidth]{pareto_12test.png}
+\caption{Turn accuracy versus wall time, energy, peak RSS,
+average temperature, and decode throughput on the four
+finished Pi 12-tests.}
+\label{fig:pareto}
+\end{figure*}
+
+Fig.~\ref{fig:bars} repeats the same four exams as bars so the
+absolute gaps are visible without reading the scatter. Wall
+time and energy move together. RSS stays near
+5.5--6.0\,GiB. The fine-tuned checker exam is the only run
+that hits the frequency cap and the throttle flag.
+
+\begin{figure*}[!ht]
+\centering
+\includegraphics[width=\textwidth]{bar_12test.png}
+\caption{12-test wall time, energy, peak RSS, average
+temperature, and throttle flags for the four finished stacks.}
+\label{fig:bars}
+\end{figure*}
+
+\subsection{RQ3: energy and response length}
+Table~\ref{tab:jtoken} reports energy per generated token.
+Turns is the number of reconstructed turns. Median, mean, and
+standard deviation are over those turns. Exam is total exam
+energy divided by total completion tokens.
+
+Read Table~\ref{tab:jtoken} by comparing median with mean. The
+medians are tight, 3.91--4.03\,J/token. The means are higher
+because short turns form a heavy upper tail. The fine-tuned
+stack has the widest spread, with a maximum above 90\,J/token.
+Exam-level J/token stays near 4\,J on every stack. The median
+is the stable serving cost. The tail is the short-turn effect.
+
+Fig.~\ref{fig:jtoken} is the matching box plot. The boxes sit
+together near 4\,J/token. The outliers sit far above the
+whiskers.
+
+\begin{table}[H]
+\caption{Energy per generated token on four finished Pi 12-tests}
+\label{tab:jtoken}
+\centering
+\tblfont
+\begin{tabular}{lrrrr}
+\toprule
+Stack & Turns & Median & Mean $\pm$ std & Exam \\
+\midrule
+Q8 + cache & 103 & 3.96 & $4.95 \pm 5.55$ & 4.02 \\
+Fine-tuned Q4 + checker & 128 & 3.92 & $5.95 \pm 10.79$ & 4.01 \\
+Q4 imatrix + filter & 112 & 3.91 & $5.41 \pm 8.23$ & 3.89 \\
+Q4 imatrix + checker & 136 & 4.03 & $5.16 \pm 6.74$ & 4.05 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\columnwidth]{energy_per_token.png}
+\caption{Distribution of energy per generated token. Each point
+is one turn. The layout follows~\cite{husom2025}.}
+\label{fig:jtoken}
+\end{figure}
+
+Fig.~\ref{fig:corr} reports Pearson $r$ between completion
+tokens and turn energy. Average $r$ is 0.98, 0.94, 0.97, and
+0.97 on the four finished stacks. Most tasks sit near 1. The
+weak cells are short tasks, especially task~118 on the
+fine-tuned and checker stacks ($r=0.31$ and $0.20$) and
+task~100 on the checker stack ($r=0.49$). Length predicts
+energy when decode dominates. It does not, when the turn is
+short.
+
+\begin{figure*}[!ht]
+\centering
+\includegraphics[width=\textwidth]{corr_length_energy.png}
+\caption{Pearson correlation between completion tokens and reconstructed turn energy, by stack and held-out task. The layout follows~\cite{husom2025}}
+\label{fig:corr}
+\end{figure*}
+
+Table~\ref{tab:stop} lists runs that were cancelled or stopped
+before a summary. The first column is the stack. The second is
+the status. The third is the stopping point.
+
+Read Table~\ref{tab:stop} as negative evidence with a cost.
+The BF16 KV early-detail run was stopped after about 8.8\,h on
+turn~3 of \texttt{long\_extra\_01}. Mixed KV on BF16 was
+stopped after about 7\,h on task~118 turn~2. Both repeats of
+the 12\,h stateless pathology. The Q8 filter attempts stopped
+on reboot or after four scored tasks. Those rows stay in the
+paper so an unfinished run is not mistaken for a zero score.
+
+\begin{table}[H]
+\caption{Stopped or unfinished Pi runs. No 12-test score is imputed}
+\label{tab:stop}
+\centering
+\tblfont
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}p{0.32\columnwidth}p{0.18\columnwidth}p{0.42\columnwidth}@{}}
+\toprule
+Stack & Status & Notes \\
+\midrule
+BF16 + KV q8\_0, early-detail & Cancelled & Stopped after $\sim$8.8\,h on turn 3. \\
+BF16 + mixed KV & Cancelled & Stopped after $\sim$7\,h on task 118 turn 2. \\
+Q8 + cache + mixed KV & Not started & Queued behind the cancelled BF16 mixed-KV run. \\
+Q4 no-cache 12-test & Stopped & No 12-test summary. \\
+Q8 + cache + filter, first try & Stopped & Pi reboot during task 145. \\
+Q8 + cache + filter, 23 Dec & Partial & Stopped at task 120 after four tasks. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Integration}
+The kept serving stack is also the demo stack.
+\texttt{start\_final\_stack.sh} serves Q8 + cache and the web
+UI. A live task outside the 12-task exam,
+\texttt{demo\_viva\_goog\_watch}, passed recall with 2/2 valid
+calls on 19 December 2026.
+
+Table~\ref{tab:cold} is the cold versus warm latency check on
+that stack. Cold boot is the time to a listening server. Cold
+and warm prefill are measured at about 2048 tokens. Wall is
+the full request.
+
+Read Table~\ref{tab:cold} as the serving claim in one request.
+A cold prefill takes about 66\,s. The same prompt, already
+cached, takes about 0.6\,s, roughly 107$\times$ faster. End to
+end, the cold request is about 86\,s and the warm request is
+about 13\,s. That gap is the same prefix-reuse effect that
+cut task~118 from 12.6\,h to 2.0\,h.
+
+\begin{table}[H]
+\caption{Cold versus warm latency on the Q8 + cache serving stack}
+\label{tab:cold}
+\centering
+\tblfont
+\begin{tabular}{lr}
+\toprule
+Measurement & Value \\
+\midrule
+Cold boot to listening server & $\sim$34\,s \\
+Cold prefill, $\sim$2048 tokens & $\sim$66\,s \\
+Warm prefill, same prompt & $\sim$0.6\,s \\
+Cold request wall time & $\sim$86\,s \\
+Warm request wall time & $\sim$13\,s \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Discussion}
+RQ1 has a clear answer. On this board, long tool sessions are
+prefill-bound when the prefix is resent. Prompt caching is
+therefore worth more than a modest change in weight format,
+and KV quantization without caching does not buy session time.
+Q8 + cache is the serving stack that jointly clears the
+accuracy floor and the task-118 cost cut.
+
+RQ2 is not a monotone bit-width story. Q4 wins the sweep and
+loses the first accuracy check. The later 12-tests show the
+same tension at exam scale: the cheapest finished Q4 stack is
+also the weakest, and the checker recovers most of that loss.
+Fine-tuning plus checker currently leads accuracy and spends
+more energy. A blanket claim that 4-bit quantization is the
+better edge default would not survive these measurements.
+
+RQ3 agrees with Husom \emph{et al.} in direction and differs in
+magnitude. Their mean length--energy correlation is 0.54 across
+short QA sets and long code sets. Our exam turns are longer and
+more decode-heavy, so average $r$ is above 0.94. The short-task
+cells remain the exception, which is the same mechanism: when
+prefill dominates, token count is a weak energy model.
+
+The ranking also depends on the metric. If the objective is
+task-118 latency, Q8 + cache wins. If the objective is 12-test
+turn accuracy, the 22 December 2026 fine-tuned Q4 checker stack wins
+and pays energy, wall time, and throttle. We report both rather
+than collapsing them into one score.
+
+\section{Limitations}
+The 12-task exam is small; a one-task difference can be noise.
+Most stacks have one Pi seed. Host GPU rows use three seeds and
+are not Pi measurements. Some planned 12-test stacks have no
+finished Pi summary. Energy is whole-board
+PMIC energy, sampled at 2\,s on the later runs and 600\,s on
+some early runs. Per-turn joules are reconstructed from wall
+time, not measured with a Joule meter. The filter removes
+benchmark padding, so its gain on unconstrained tool output may
+be smaller. We did not subtract idle power.
+
+\section{Reproducibility}
+The full project artifact is the public repository
+\url{https://github.com/WajahatRiaz/g7a1-ai-edge-devices-project}~\cite{g7a1repo}.
+It contains the harness, scoring code, device sampler,
+configs, task files, and the scripts that rebuild the
+reported tables and plots. The reported lineage uses
+\texttt{llama.cpp} commit \texttt{d1eb0de} and the BFCL tool
+code at gorilla commit \texttt{6ea5797}. A rerun that changes
+the llama.cpp commit, the weight file, or the 16\,k and cache
+flags is a different stack. We do not use a prebuilt Hugging
+Face Q8 file for the reported lineage.
+
+\section{Conclusion}
+An 8\,GB Pi~5 can run the 12-task tool-calling exam, but only
+after the serving path stops re-reading the transcript. The
+BF16 baseline sets the accuracy floor and is too slow to
+deploy. Prompt cache plus Q8 is the kept serving stack. Filter
+is kept for the long-extra overflow. Checker and fine-tuning
+produce the highest finished Pi 12-test score. KV-only
+quantization, thinking off, 32\,k full dumps, unrecovered
+layer removal, and the weak Q4 filter 12-test are discarded
+for measured reasons.
+
+\section*{Acknowledgment}
+This work was carried out for AI624, Fall 2026, Track~A,
+Project~A1, at Lahore University of Management Sciences.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

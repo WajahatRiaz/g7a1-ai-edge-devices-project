@@ -1,0 +1,16 @@
+---
+description: Keep the IEEE paper free of empty page space
+globs: docs/paper/**,docs/plots/**
+alwaysApply: true
+---
+
+# No empty paper space
+
+After any change to the paper, plots, tables, or diagrams, inspect every PDF page.
+
+- Do not leave large blank regions, sparse columns, or float-only pages with unused lower halves.
+- Keep figures and tables next to the text that explains them.
+- If a float leaves a hole, resize the float, move the surrounding text, or change the float placement.
+- Rebuild `docs/paper/main.pdf` and run `scripts/check_paper_ieee.py`.
+- A page fails when a content-area empty band is taller than 1.35 in, or when a non-final page is less than 78% filled.
+- The last page may end early. Every earlier page must stay filled.
