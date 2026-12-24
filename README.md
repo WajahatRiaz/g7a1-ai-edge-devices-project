@@ -1,174 +1,264 @@
 # Long Context Tool-Calling Agent
 
 AI624 · AI on Edge Devices · Fall 2026  
-**Track A — Project A1** · 8 GB Raspberry Pi 5
+**Track A — Project A1** · Group 7 · 8 GB Raspberry Pi 5
 
-On-device multi-turn tool calling with Qwen3 through [llama.cpp](https://github.com/ggml-org/llama.cpp) `llama-server`. Sessions grow to tens of thousands of tokens as tool outputs are appended; the agent must still emit a valid call at the end.
+On-device multi-turn tool calling with Qwen3-1.7B through [llama.cpp](https://github.com/ggml-org/llama.cpp) `llama-server`. Sessions grow to tens of thousands of tokens as tool outputs are appended, and the agent must still make a valid call at the end. Every token is processed on the Pi.
 
-**Dashboard:** [wajahatriaz.github.io/g7a1-ai-edge-devices-project](https://wajahatriaz.github.io/g7a1-ai-edge-devices-project/)  
-**Presentation:** [docs/Presentation.md](docs/Presentation.md)  
-**Handout checklist:** [docs/checklist.md](docs/checklist.md) (status table; evidence in [Presentation.md](docs/Presentation.md))
+| | |
+|---|---|
+| **Report** | [final_report/report.pdf](final_report/report.pdf) (source, tables, figures and build script in [final_report/](final_report/)) |
+| **Slides** | [final_report/slides/final_presentation.pptx](final_report/slides/final_presentation.pptx) |
+| **Model files** | [huggingface.co/WajahatRiaz/g7a1-machine](https://huggingface.co/WajahatRiaz/g7a1-machine) (every GGUF used in the report, with `SHA256SUMS`) |
+| **Dashboard** | [wajahatriaz.github.io/g7a1-ai-edge-devices-project](https://wajahatriaz.github.io/g7a1-ai-edge-devices-project/) (29 archived Pi runs) |
+| **Live demo UI** | [ui/README.md](ui/README.md) |
+| **Course handout** | [docs/Project_Description_AI624_2026.pdf](docs/Project_Description_AI624_2026.pdf) |
 
 ## Table of contents
 
-1. [Overview](#1-overview)
-2. [System diagram](#2-system-diagram)
-3. [Milestones and progress](#3-milestones-and-progress)
-4. [Tool subset and tasks](#4-tool-subset-and-tasks)
-5. [Requirements](#5-requirements)
-6. [Setup](#6-setup)
-7. [Week 1 workflow](#7-week-1-workflow)
-8. [Measurement notes](#8-measurement-notes)
-9. [Repository layout](#9-repository-layout)
+1. [Overview and results](#1-overview-and-results)
+2. [Quick start](#2-quick-start)
+3. [Reproducing the reported results](#3-reproducing-the-reported-results)
+4. [Versions, build flags and settings](#4-versions-build-flags-and-settings)
+5. [System diagram](#5-system-diagram)
+6. [Tool subset and tasks](#6-tool-subset-and-tasks)
+7. [Requirements](#7-requirements)
+8. [Setup in detail](#8-setup-in-detail)
+9. [Running the baseline and the experiments](#9-running-the-baseline-and-the-experiments)
+10. [Measurement notes](#10-measurement-notes)
+11. [Repository layout](#11-repository-layout)
 
 ---
 
-## 1. Overview
+## 1. Overview and results
 
 | | |
 |---|---|
 | **Runtime** | `llama.cpp` / `llama-server` (every token on device) |
-| **Model family** | Qwen3, full attention in every layer (Qwen3.5 hybrids are out of scope) |
-| **Baseline** | Qwen3-1.7B BF16, `cache_prompt: false`, thinking on, **16k** cache (`-c 16384` per [docs/Project_Description_AI624_2026.pdf](docs/Project_Description_AI624_2026.pdf)). **32k** does not fit 8 GB with BF16 weights. |
-| **Tools** | ~20–30 BFCL multi-turn functions, long-context mode, must include TradingBot |
-| **Out of scope** | Multi-agent orchestration; model served from another machine |
+| **Model family** | Qwen3-1.7B, full attention in every layer |
+| **Baseline** | BF16 weights, `cache_prompt: false`, thinking on, **16k** cache (`-c 16384`). **32k** does not fit 8 GB with BF16 weights. |
+| **Tools** | 30 BFCL multi-turn functions (TradingBot 20 + MessageAPI 10), long-context mode |
+| **Held-out set** | 12 test tasks, 50 user turns ([data/tasks/test.jsonl](data/tasks/test.jsonl)) |
 
-Inference, latency, memory, power, and held-out accuracy are measured on this Raspberry Pi 5. The talk outline, diagrams, and references are in [docs/Presentation.md](docs/Presentation.md).
+### Final results on the Pi (12 test tasks, Table VII of the report)
+
+| | BF16 baseline | Q8 + cache | Q4 + filter | Q4 + checker | **Tuned Q4 + checker** |
+|---|---|---|---|---|---|
+| Correct turns (of 50) | 29 (58%)¹ | 37 (74%) | 30 (60%) | 41 (82%) | **46 (92%)** |
+| Sessions with every turn correct | 3¹ | 5 | 3 | 7 | **9** |
+| Total time, 12 tasks | – | 4.76 h | 4.13 h | 4.18 h | 4.88 h |
+| Energy, 12 tasks | – | 106.1 kJ | 99.7 kJ | 101.0 kJ | 117.6 kJ |
+| Task 118 alone (fresh server) | 758 min, 310.9 kJ | 30.9 min, 11.2 kJ | 19.7 min, 8.5 kJ | 18.4 min, 7.8 kJ | 25.2 min, 10.7 kJ |
+| Peak memory, task 118 | 5.69 GiB | 4.95 GiB | 3.87 GiB | 3.86 GiB | 3.93 GiB |
+
+¹ BF16 accuracy was scored on Colab with the identical weight file; a full BF16 test split on the Pi would take days.
+
+Each change was applied on top of the last kept configuration and marked **kept** or **discarded**; the full lineage, including discarded steps (FP16, KV quantization, layer pruning, thinking limits), is in the report.
 
 ### Baseline rules (before any optimization)
 
-- Qwen3-1.7B (or the 2–4B member of the family) in BF16
-- 16k context (fits in 8 GB). On the Pi, time a session that processes about 10k tokens. A stateless resend much larger than that, such as ~36k tokens at ~1.4 tok/s, is about 7 hours and is prohibitively long for the baseline. Later experiments (FP16, prompt caching, quantization) are what should make those sessions feasible.
-- Stateless client: full history resent every turn, prefix caching **off**
+- Qwen3-1.7B in BF16, 16k context
+- Stateless client: full history resent every turn, prefix caching **off** (`cache_prompt: false`, because `llama-server` caches prefixes by default)
 - All tool schemas in the system prompt
-- Thinking on, which is the Qwen chat-template default. Sampling is Qwen's thinking-mode setting: temperature 0.6, top-p 0.95, top-k 20. Non-thinking mode skipped `fund_account` after login.
+- Thinking on (the Qwen chat-template default), with Qwen's thinking-mode sampling: temperature 0.6, top-p 0.95, top-k 20
 - Flash attention left at llama-server's default, `--flash-attn auto`
 
-`llama-server` caches prompt prefixes by default. The baseline client must send `cache_prompt: false`. BF16 stays the baseline. If decode stays near 1.4 tok/s, an FP16 conversion is the first improvement to report, because the Pi has faster FP16 instructions. Do not replace the baseline weights with that conversion. Prompt caching is the next serving change. Score the full test split on the Pi with `./scripts/run_test_accuracy.sh` when you are ready for a long run.
+### Project status
+
+| Milestone | Due | Status |
+|---|---|---|
+| Week 1 presentation: tool subset, traces, harness, baseline characterization | 29 Nov 2026 | Done |
+| Week 2 presentation: prompt caching, FP16, Q8, Q4, KV quantization | 6 Dec 2026 | Done |
+| Final presentation, live demo, viva | 18–20 Dec 2026 | Done ([slides](final_report/slides/final_presentation.pptx), [demo UI](ui/)) |
+| Code and report | 24 Dec 2026 | Done ([report](final_report/report.pdf)) |
 
 ---
 
-## 2. System diagram
+## 2. Quick start
+
+On a Raspberry Pi 5 (8 GB) with Raspberry Pi OS 64-bit. The same steps work on any Linux machine for accuracy runs; speed, energy and temperature are only meaningful on the Pi.
+
+```bash
+# 1. System packages
+sudo apt-get update
+sudo apt-get install -y build-essential cmake git pkg-config \
+  libcurl4-openssl-dev python3-venv python3-dev
+
+# 2. Code, submodules, .venv and the llama.cpp build (pinned commit, see section 4)
+git clone --recurse-submodules --shallow-submodules \
+  https://github.com/WajahatRiaz/g7a1-ai-edge-devices-project.git
+cd g7a1-ai-edge-devices-project
+./setup.sh
+source .venv/bin/activate
+
+# 3. Model files (not in git). Either download the exact files used in the report ...
+.venv/bin/pip install huggingface_hub
+python - <<'PY'
+from huggingface_hub import hf_hub_download
+for name in ["qwen3-1.7b-q8_0.gguf", "qwen3-1.7b-tools-q4_k_m_imatrix.gguf", "SHA256SUMS"]:
+    hf_hub_download("WajahatRiaz/g7a1-machine", name, local_dir="models")
+PY
+(cd models && sha256sum -c --ignore-missing SHA256SUMS)
+# ... or rebuild them from Qwen/Qwen3-1.7B (section 3.3)
+
+# 4a. Chat with the Q8 + prompt cache stack in llama-server's web UI (http://127.0.0.1:8080)
+./scripts/start_final_stack.sh
+
+# 4b. Or run the live demo UI with the final stack (tuned Q4 + checker), see ui/README.md
+.venv/bin/python ui/pi_demo_ui.py --cores 0-3   # open http://<pi-address>:8000
+
+# 5. Tests (no model needed)
+.venv/bin/pip install pytest
+.venv/bin/python -m pytest -q
+```
+
+---
+
+## 3. Reproducing the reported results
+
+All Pi runs were wrapped in `./scripts/sample_device.sh -- <command>`, which samples power, temperature, throttling and `llama-server` memory for the whole command and archives the run under `results/baseline/history/<timestamp>/`. `results/` is gitignored; the archived Pi runs are exported to [docs/data/dashboard.json](docs/data/dashboard.json) by `./scripts/export_dashboard.sh`, and the report is built from that file.
+
+Start `llama-server` with the matching config first (`A1_CONFIG=<yaml> ./scripts/start_server.sh`), except for `run_checker.py`, `run_local_tasks.py` and `run_thinking_limits.py`, which start and stop their own servers.
+
+### 3.1 Pi results
+
+| Report result | Config | Command (from the repo root, on the Pi) | Pi time |
+|---|---|---|---|
+| BF16 baseline, task 118 (Table V) | [configs/baseline.yaml](configs/baseline.yaml) | `./scripts/sample_device.sh -- ./scripts/run_harness.sh --split test --limit 1` | 12.6 h |
+| Each stack on task 118 (Tables V, VII) | `configs/experiments/<stack>.yaml` | `./scripts/sample_device.sh -- ./scripts/run_harness.sh --config configs/experiments/<stack>.yaml --split test --limit 1` | 18 min to hours |
+| Prefill/decode sweeps (Table IX) | same | `./scripts/sample_device.sh -- ./scripts/characterize_baseline.sh --config <yaml> --lengths 512,2048,4096` | – |
+| Q8 + cache, 12 test tasks (Table VII) | [q8_prompt_cache.yaml](configs/experiments/q8_prompt_cache.yaml) | `./scripts/sample_device.sh -- ./scripts/run_harness.sh --config configs/experiments/q8_prompt_cache.yaml --split test` | 4.8 h |
+| Q4 + filter, 12 test tasks | Q4 config, section 3.2 | `./scripts/sample_device.sh -- ./scripts/run_harness.sh --config <q4_filter.yaml> --split test --seed 1` | 4.1 h |
+| Q4 + checker, 12 test tasks | Q4 config + checker, section 3.2 | `./scripts/sample_device.sh -- ./scripts/run_harness.sh --config <q4_checker.yaml> --split test --seed 1` | 4.2 h |
+| **Tuned Q4 + checker (final system)** | built by the script | `./scripts/sample_device.sh -- python scripts/run_checker.py --split test --setups ft_q4_checker_nudge --seeds 1 --workers 1 --out results/checker_r4_pi_test` | 4.9 h |
+| Cold and warm time to first call | any | `python scripts/measure_cold_warm.py --base-url http://127.0.0.1:8080 --length 2048 -o <out.json>` | minutes |
+| Full test split with device log, any stack | any | `CONFIG=<yaml> ./scripts/run_test_accuracy.sh` | hours |
+
+Stack names for task 118: `prompt_cache` (BF16 + cache), `fp16_weights`, `weight_q8_0`, `q8_prompt_cache`, `kv_q8_0`, `kv_q8_prompt_cache`, `q8_cache_kv_k_q8_v_q4`, `q4_k_m`, `q4_k_m_imatrix`, `thinking_off_q8_cache` (all in [configs/experiments/](configs/experiments/), described in its [README](configs/experiments/README.md)).
+
+### 3.2 The Q4 configs used on the Pi
+
+The two Q4 12-task runs used configs that were written on the Pi and are not in git. To recreate them, copy [configs/experiments/q8_prompt_cache.yaml](configs/experiments/q8_prompt_cache.yaml) and change only these keys:
+
+```yaml
+gguf: models/qwen3-1.7b-q4_k_m_imatrix.gguf   # from the Hugging Face repo
+context_size: 16384
+context_size_max: 16384
+server:
+  threads: 4
+client:
+  cache_prompt: true
+  long_context: true
+  context_policy: filter     # keep the useful part of each tool output
+  output_budget: 4000        # characters per tool output
+  # for "Q4 + checker" also add:
+  rules: true
+  checker: true
+  nudge: true
+```
+
+Thinking stays on and the tool schemas stay in the system prompt, as in the parent config.
+
+### 3.3 Model files
+
+Download them from [huggingface.co/WajahatRiaz/g7a1-machine](https://huggingface.co/WajahatRiaz/g7a1-machine) and check them with its `SHA256SUMS` (Table XV of the report lists the hashes), or rebuild them:
+
+| File | Command |
+|---|---|
+| `qwen3-1.7b-bf16.gguf` | `./scripts/download_and_convert_baseline.sh` (Qwen/Qwen3-1.7B → BF16 GGUF) |
+| `qwen3-1.7b-f16.gguf` | `./scripts/convert_fp16.sh` |
+| `qwen3-1.7b-q8_0.gguf`, `qwen3-1.7b-q4_k_m.gguf` | `./scripts/quantize_weights.sh Q8_0`, `./scripts/quantize_weights.sh Q4_K_M` |
+| `qwen3-1.7b.imatrix.gguf` and the imatrix Q4 | `./scripts/build_imatrix.sh` (train traces only; corpus from `scripts/build_imatrix_corpus.py`) |
+| `qwen3-1.7b-tools-q4_k_m_imatrix.gguf` (tuned) | `python scripts/make_finetune_tasks.py --count 600 --seed 2026`, then `python scripts/collect_finetune.py`, then `python scripts/finetune_lora.py --epochs 2 --batch 8 --lr 2e-4 --rank 16` (GPU, about 20 min); convert the merged model in `models/hf/Qwen3-1.7B-tools` with `third_party/llama.cpp/convert_hf_to_gguf.py` and quantize it to Q4_K_M with the imatrix |
+
+### 3.4 Host accuracy runs (Colab and laptop)
+
+Accuracy depends only on the GGUF and the settings, so the multi-seed accuracy tests ran on a host with the same llama.cpp commit. Times there are host times, not Pi times.
+
+| Report result | Command |
+|---|---|
+| Colab T4 accuracy per stack (Appendix B) | `python scripts/run_harness.py --config <yaml> --split test`, steps in [docs/host_accuracy.md](docs/host_accuracy.md) |
+| Context policy, pruning, imatrix (tasks 3e, 7, 6, 5b) | `python scripts/run_local_tasks.py 3e 7 6 5b` |
+| Thinking limits | `python scripts/run_thinking_limits.py` |
+| Rules, checker and retry (develop on train) | `python scripts/run_checker.py --split train` |
+| Checker on the test split | `python scripts/run_checker.py --split test --setups q8_checker_nudge` |
+| Fine-tuned Q4 + checker (train) | `python scripts/run_checker.py --split train --setups ft_q4_checker_nudge --out results/checker_r4` |
+
+Results and notes for these runs are in [docs/local_results.md](docs/local_results.md).
+
+### 3.5 Report, figures and dashboard
+
+```bash
+python final_report/scripts/build_assets.py   # tables and figures from docs/data and docs/plots (needs matplotlib)
+cd final_report && tectonic report.tex        # or: latexmk -pdf report.tex
+./scripts/export_dashboard.sh                 # results/baseline/history → docs/data/dashboard.json
+python scripts/pareto_12test.py               # Pareto plots of the 12-task runs
+python scripts/energy_per_token.py            # energy per token
+python scripts/corr_length_energy.py          # session length against energy
+```
+
+---
+
+## 4. Versions, build flags and settings
+
+| | |
+|---|---|
+| Board | Raspberry Pi 5 Model B Rev 1.0, 8 GB, 4 Cortex-A76 cores, official active cooler |
+| llama.cpp | submodule `third_party/llama.cpp`, commit `d1eb0debaddc9f9246ee884653ee3a7764f60b77` |
+| BFCL (Gorilla) | submodule `third_party/gorilla`, commit `6ea57973c7a6097fd7c5915698c54c17c5b1b6c8` |
+| Build flags (`setup.sh`) | `-DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=ON -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_EXAMPLES=OFF -DLLAMA_BUILD_SERVER=ON -DLLAMA_BUILD_TOOLS=ON -DLLAMA_OPENSSL=ON` |
+| Python | 3.10+; `.venv`: `requests>=2.31`, `PyYAML>=6.0` ([requirements.txt](requirements.txt)); `.venv-convert`: `numpy~=2.2.6`, `torch==2.11.0` (CPU) |
+| Model | [Qwen/Qwen3-1.7B](https://huggingface.co/Qwen/Qwen3-1.7B); our GGUFs on [Hugging Face](https://huggingface.co/WajahatRiaz/g7a1-machine) |
+| Server | `-c 16384`, `-np 1`, `--jinja`, 4 threads (`-t 4 -tb 4`), pinned to cores 0–3 for the final stacks, `--flash-attn auto`, timeout 86400 s |
+| Sampling | temperature 0.6, top-p 0.95, top-k 20, `max_tokens` 2048, thinking on |
+| Client | schemas in the system prompt and in the `tools` field, `tool_choice: auto`; `cache_prompt` false for the baseline, true from "Q8 + cache" on |
+| Final stack | tuned Q4_K_M with our train imatrix, prompt cache, long-context backends, `context_policy: filter` with `output_budget: 4000`, prompt rules, call checker and one retry (`rules`, `checker`, `nudge`) |
+| Device sampling | `vcgencmd pmic_read_adc` (paired rails, V × A), `measure_temp`, `get_throttled`, `llama-server` RSS, every 2 s |
+
+Every archived run stores its stack (model, weights, context, threads, `cache_prompt`, config name) in `meta.json`, and the dashboard shows it. Record the llama.cpp commit with every new result:
+
+```bash
+git -C third_party/llama.cpp rev-parse HEAD
+```
+
+---
+
+## 5. System diagram
 
 Each user turn: the model emits a tool call → the tool runs locally via BFCL backends → the result is appended to the chat context → the model continues.
 
 ```mermaid
 flowchart LR
   U[User turn] --> H[Harness]
-  H --> S[llama-server<br/>Qwen3 BF16 on the Pi]
+  H --> S[llama-server<br/>Qwen3 on the Pi]
   S --> C{Tool call?}
-  C -->|yes| T[BFCL backend<br/>TradingBot / MessageAPI]
-  T --> H
+  C -->|yes| K[Checker<br/>stop and retry invalid calls]
+  K --> T[BFCL backend<br/>TradingBot / MessageAPI]
+  T --> F[Output filter]
+  F --> H
   C -->|no| D[End of turn]
   P[vcgencmd sampler] --> R[Dated history]
   H --> R
   R --> G[GitHub Pages dashboard]
 ```
 
-The sampler runs beside the harness for the whole command. The client resends the full history on every turn and sets `cache_prompt: false`.
+The sampler runs beside the harness for the whole command. The baseline client resends the full history on every turn and sets `cache_prompt: false`.
 
-Improvement lineage (kept / discarded steps, same held-out split):
+Improvement lineage (kept and discarded steps, same held-out split):
 
 ```mermaid
 flowchart TD
   B[Baseline BF16<br/>cache_prompt=false] --> R[Runtime: threads, prompt cache]
   R --> Q[Weight + KV quantization]
-  Q --> F[Further compression]
-  F --> X[Context management]
-  X --> I[Integration / demo]
+  Q --> F[Further compression: imatrix, pruning]
+  F --> X[Context management: output filter]
+  X --> A[Accuracy: rules, checker, fine-tuning]
+  A --> I[Integration / live demo]
 ```
 
 ---
 
-## 3. Milestones and progress
-
-Each change is applied on top of the last accepted configuration. Every step is measured on the same held-out split and marked **kept** or **discarded**. Discarded steps stay in the lineage.
-
-| When | Due | Status | Deliverable |
-|---|---|---|---|
-| Week 1 presentation | 29 Nov 2026 | **Mostly complete** on the Pi | Tool subset, trace set, harness; one held-out session + characterization sweep on dashboard |
-| Week 2 presentation | 6 Dec 2026 | Single-task measurements | Prompt caching, FP16, Q8, Q4 and KV quantization. Only the Q4 archive contains an accuracy score (0/5 turns). |
-| Final presentation, demo, viva | 18 Dec per team plan, 20 Dec in handout | Experiment and CLI code added, measurements pending | Further compression, context management, live demo |
-| Code and report | 24 Dec 2026 | Pending | Documented code and written report |
-
-**Final experiments.** See the [runbook](configs/experiments/PENDING_RUNBOOK.md) and [candidate configurations](configs/final.yaml). The historical BF16 task 118 archive has exit code 1 and missing session accuracy. Its actual decode thread count was unrecorded and may have been two. Treat its timing as historical evidence with these limitations. The current YAML specifies four decode threads. The original harness cut each tool response after 12,000 characters. The new controls expose this as `legacy` alongside `full` and `filter`.
-
-### 3.1 Week 1 checklist
-
-Legend: `[x]` done · `[ ]` still open. Accuracy can run on a host with identical weights and settings. Report device performance from the Pi.
-
-#### Infrastructure
-
-- [x] Repo layout, `setup.sh`, lean `.venv`, `.venv-convert`
-- [x] Submodules: `third_party/llama.cpp` (`d1eb0de`), `third_party/gorilla`
-- [x] Native `llama-server`, `llama-cli`, `llama-quantize`, and `llama-imatrix` built on this Pi 5
-- [x] Download `Qwen/Qwen3-1.7B` and convert `models/qwen3-1.7b-bf16.gguf`
-- [x] Serve BF16 on the Pi (`127.0.0.1:8080`, `-c 16384`, `-np 1`, `-t 2`, `-tb 4`)
-- [x] Dated power and thermal traces, GitHub Pages dashboard
-- [x] TradingBot long-context filler cap in the shared `long_context.py` (`setup.sh` reapplies it)
-
-#### Task 1 — tool subset and long session
-
-- [x] Fixed subset: TradingBot (20) + MessageAPI (10) = 30 tools
-- [x] BFCL long-context tasks for that subset (33 tasks)
-- [x] Train (26) / test (12) hold-out
-- [x] Five project long tasks; two early-detail tasks sit in the test split
-- [ ] A finished session whose tool output is in the manual's 16k–32k range, after the filler cap (median tool context should fall near 8–11k tokens)
-
-#### Task 2 — client harness
-
-- [x] `src/a1_agent` harness (client, BFCL backends, parse/validate)
-- [x] Per-turn token and timing logs, call validity
-- [x] `cache_prompt: false`, schemas in the system prompt
-- [x] Thinking on, with Qwen thinking-mode sampling (temperature 0.6, top-p 0.95, top-k 20)
-- [x] Pi harness log for default held-out task (`multi_turn_long_context_118`, 5/5 calls) — `results/baseline/history/2026-11-27T09-37-23Z/`
-
-#### Task 3 — baseline characterization
-
-- [x] Prefill/decode sweep at 512, 2048, and 4096 with power and temperature — `results/baseline/history/2026-11-29T05-25-53Z/`
-- [ ] Peak memory breakdown and bandwidth-bound decode write-up (numbers exist on dashboard; needs a short analysis for the PDF §2.1 Task 3 bullet)
-- [ ] Full held-out test split on the Pi (`./scripts/run_test_accuracy.sh`)
-- [ ] Sessions in the 16k–32k range with functional success checks (long_extra tasks), or defer until FP16 / prompt caching
-
-### 3.2 Next steps (course PDF §2.1 and Week 2, 6 Dec 2026)
-
-Aligned with [docs/Project_Description_AI624_2026.pdf](docs/Project_Description_AI624_2026.pdf): Week 1 is **substantially met** for the first presentation; the items below close gaps before optimization work and Week 2.
-
-**Before Week 2 experiments (prompt caching, quantization)**
-
-1. **Document Task 3 analysis** — Compare the held-out peak RSS (5.69 GiB), sweep peak RSS (6.13 GiB), component buffer sizes and estimated decode traffic with measured copy bandwidth.
-2. **Score the full test split on the Pi** — PDF baseline expectation before optimization:
-
-   ```bash
-   tmux new-session -d -s accuracy \
-     'cd ~/g7a1-ai-edge-devices-project && ./scripts/run_test_accuracy.sh 2>&1 | tee -a results/baseline/run_test_accuracy.log'
-   ```
-
-   Use `--limit N` or `--task-id` for partial runs while debugging. Export when done: `./scripts/run_baseline.sh --only export --git-push`.
-
-3. **Keep `llama-server` stable** — One BF16 server at `-c 16384`; do not change weights until the baseline numbers are frozen in the report.
-
-**Week 2 (due 6 Dec 2026)**
-
-4. **Prompt caching** — `configs/experiments/prompt_cache.yaml` (`cache_prompt: true`). Restart server, then `./scripts/run_baseline.sh --config configs/experiments/prompt_cache.yaml`.
-5. **Weight / KV quantization** — FP16 and Q8 GGUFs stay separate from the baseline file:
-   - `./scripts/convert_fp16.sh` → `configs/experiments/fp16_weights.yaml`
-   - `./scripts/quantize_weights.sh Q8_0` → `configs/experiments/weight_q8_0.yaml`
-   - `configs/experiments/kv_q8_0.yaml` — BF16 weights, KV `q8_0` via `start_server.sh`
-6. **Batch helper** — `./scripts/run_week2.sh` walks experiments in order (you restart `llama-server` with `A1_CONFIG=...` between stacks). See [configs/experiments/README.md](configs/experiments/README.md).
-
-**Later (final milestone)**
-
-7. Long **16k–32k** `long_extra` sessions with success checks, further compression, context management, live demo, written report (24 Dec 2026).
-
-**Housekeeping**
-
-- Full baseline on the Pi: `./scripts/run_baseline.sh` (session → characterize → export); partial steps use `--only` and respect `pi_scenarios.export.git_push` in `configs/baseline.yaml`.
-- Presentation checklist in [docs/Presentation.md](docs/Presentation.md) should be updated to match the Nov 2026 Pi runs.
-
----
-
-## 4. Tool subset and tasks
+## 6. Tool subset and tasks
 
 Configured in [`configs/tool_subset.json`](configs/tool_subset.json).
 
@@ -218,13 +308,13 @@ python scripts/prepare_tasks.py
 
 ---
 
-## 5. Requirements
+## 7. Requirements
 
-### 5.1 Hardware
+### 7.1 Hardware
 
 - **This machine:** Raspberry Pi 5 Model B Rev 1.0, 8 GB, 4 cores. `llama.cpp`, the harness, and accuracy scoring all run here.
 
-### 5.2 System packages
+### 7.2 System packages
 
 Debian / Ubuntu / Raspberry Pi OS:
 
@@ -234,29 +324,29 @@ sudo apt-get install -y build-essential cmake git pkg-config \
   libcurl4-openssl-dev python3-venv python3-dev
 ```
 
-### 5.3 Python
+### 7.3 Python
 
 - Python 3.10+
 - `.venv` — lean harness deps (`requests`, `PyYAML`) + BFCL via submodule path
 - `.venv-convert` — GGUF converter (`numpy~=2.2.6`, `torch==2.11.0` CPU)
 
-### 5.4 Submodules (shallow)
+### 7.4 Submodules (shallow)
 
 | Path | Repository | Role |
 |---|---|---|
 | `third_party/llama.cpp` | [ggml-org/llama.cpp](https://github.com/ggml-org/llama.cpp) | Server, quantize, imatrix, HF→GGUF |
 | `third_party/gorilla` | [ShishirPatil/gorilla](https://github.com/ShishirPatil/gorilla) | BFCL (`berkeley-function-call-leaderboard` only) |
 
-### 5.5 Weights
+### 7.5 Weights
 
-Not in git. Convert locally from [Qwen/Qwen3-1.7B](https://huggingface.co/Qwen/Qwen3-1.7B).  
+Not in git. Download our GGUFs from [huggingface.co/WajahatRiaz/g7a1-machine](https://huggingface.co/WajahatRiaz/g7a1-machine), or convert them locally from [Qwen/Qwen3-1.7B](https://huggingface.co/Qwen/Qwen3-1.7B) (section 3.3).  
 The official GGUF repo ships Q8_0 only — that is **not** the baseline.
 
 ---
 
-## 6. Setup
+## 8. Setup in detail
 
-### 6.1 Clone
+### 8.1 Clone
 
 ```bash
 git clone --recurse-submodules --shallow-submodules \
@@ -270,7 +360,7 @@ If submodules are missing:
 git submodule update --init --depth 1
 ```
 
-### 6.2 Build toolchains and llama.cpp
+### 8.2 Build toolchains and llama.cpp
 
 ```bash
 ./setup.sh
@@ -284,7 +374,7 @@ What `./setup.sh` does by default:
 3. Build `llama-server`, `llama-cli`, `llama-quantize`, `llama-imatrix`  
 4. `.venv-convert` (torch/transformers) is created only when you download or convert weights
 
-### 6.3 Optional: download and convert the model
+### 8.3 Optional: download and convert the model
 
 Weights are opt-in (several GB):
 
@@ -296,7 +386,7 @@ DOWNLOAD_MODEL=1 ./setup.sh
 
 ---
 
-## 7. Week 1 workflow
+## 9. Running the baseline and the experiments
 
 ```mermaid
 flowchart TD
@@ -308,7 +398,7 @@ flowchart TD
   D --> G[run_test_accuracy.sh optional full test split]
 ```
 
-### 7.1 Download and convert BF16 GGUF
+### 9.1 Download and convert BF16 GGUF
 
 Preferred (resume-safe): `huggingface_hub` for small files, then `curl -C -` for the ~3.3 GB `model-00001` shard, then convert.
 
@@ -339,7 +429,7 @@ curl -L --retry 50 --retry-all-errors --retry-delay 3 \
 
 Optional: `export HF_TOKEN=...` for higher Hugging Face rate limits.
 
-### 7.2 Serve the baseline
+### 9.2 Serve the baseline
 
 **Memory:** BF16 weights are about 3.8 GB. One server at the PDF baseline **`-c 16384`** (~1.75 GiB KV). **Do not** use 32768 on 8 GB. `-np 1`. Leave `--long-context` off until a short session has been measured. The filler cap in `setup.sh` is what keeps long-context dumps within the **16k–32k session** targets from the PDF.
 
@@ -370,7 +460,7 @@ export LD_LIBRARY_PATH="${PWD}/build/llama.cpp/bin:${LD_LIBRARY_PATH:-}"
 
 **One-shot prompt (terminal, not multi-turn):** `./scripts/chat_once.sh "your question"` — uses `llama-cli`; this build has no `-cnv` REPL.
 
-### 7.3 Baseline runs
+### 9.3 Baseline runs
 
 Keep that **single** `llama-server` running. Stack settings: [`configs/baseline.yaml`](configs/baseline.yaml) (BF16, **16k** `-c`, thinking on, temperature 0.6, top-p 0.95, top-k 20, `cache_prompt: false`). The course handout is [docs/Project_Description_AI624_2026.pdf](docs/Project_Description_AI624_2026.pdf) §2.1.
 
@@ -491,7 +581,7 @@ If the fan spins briefly then stops while the chip stays hot, check:
 
 When device tree reports `cooling_fan` **disabled**, add the lines in [docs/pi5-active-cooler.snippet](docs/pi5-active-cooler.snippet) under `[pi5]` in `/boot/firmware/config.txt` and **reboot**. Use the **4-pin JST** fan header on the Pi 5, not GPIO-only wiring, for the official active cooler.
 
-### 7.4 Quantize only after the baseline is characterized
+### 9.4 Quantize only after the baseline is characterized
 
 ```bash
 ./scripts/quantize_weights.sh Q8_0
@@ -508,7 +598,7 @@ Manual equivalent:
   Q4_K_M
 ```
 
-### 7.5 Week 2 experiments (prompt cache, FP16, Q8, KV quant)
+### 9.5 Week 2 experiments (prompt cache, FP16, Q8, KV quant)
 
 `start_server.sh` reads the stack from **`A1_CONFIG`** (GGUF path, context, threads, `--cache-type-k` / `--cache-type-v` when set). Example:
 
@@ -529,7 +619,7 @@ Full sequence with prompts between restarts: `./scripts/run_week2.sh` (set `WEEK
 
 ---
 
-## 8. Measurement notes
+## 10. Measurement notes
 
 **Every change reports:** session success, call validity, per-turn latency (prefill / decode / tool), cold and warm time to first call, peak memory, energy per session, thermal state.
 
@@ -553,7 +643,7 @@ git -C third_party/llama.cpp rev-parse HEAD
 
 Also record build flags and GGUF formats.
 
-### 8.1 Accuracy: session success and per-turn accuracy
+### 10.1 Accuracy: session success and per-turn accuracy
 
 The harness now scores every BFCL task against its ground truth with BFCL's own multi-turn checks (`src/a1_agent/scoring.py`):
 
@@ -577,50 +667,78 @@ Score saved logs offline (no server needed):
 
 Logs from before this change have no `tool_calls`, so they are reported as not scorable; rerun those sessions to score them.
 
-Tests (no model needed; a scripted client stands in for llama-server):
+Tests (no model needed; a scripted client stands in for llama-server). `pytest.ini` limits collection to `tests/`, so the submodules' own tests are not collected:
 
 ```bash
 .venv/bin/pip install pytest
-.venv/bin/python -m pytest tests -q
+.venv/bin/python -m pytest -q
 ```
 
 ---
 
-## 9. Repository layout
+## 11. Repository layout
 
 ```text
-setup.sh                              # submodules, venvs, llama.cpp build
-requirements.txt                      # lean harness deps
+README.md                             # this file
+setup.sh                              # submodules, .venv, llama.cpp build
+requirements.txt                      # lean harness deps (requests, PyYAML)
+pytest.ini                            # pytest collects tests/ only
 configs/
   tool_subset.json                    # TradingBot + MessageAPI (30 tools)
   baseline.yaml                       # BF16 stack + pi_scenarios defaults
-  experiments/                        # Week 2 one-knob YAMLs + README
-src/a1_agent/                         # client, parser, backends, harness
+  final.yaml                          # named stack variants for scripts/final_runs.py
+  roofline.yaml                       # roofline assumptions for the dashboard
+  experiments/                        # one-knob stack YAMLs (prompt cache, FP16, Q8, Q4, KV, thinking off) + README
+src/a1_agent/
+  client.py                           # llama-server client
+  harness.py                          # multi-turn loop, logging, output policy
+  backends.py                         # BFCL backends (long-context mode)
+  reference.py                        # replay of known turns (fine-tuning traces, isolated turns)
+  parse.py, schemas.py                # tool-call parsing, tool schemas
+  context.py                          # how tool outputs are rendered (context_policy: legacy, full, filter)
+  checker.py                          # prompt rules, call checker and retry
+  scoring.py                          # BFCL session and per-turn accuracy
 scripts/
-  start_server.sh                     # llama-server on the Pi
-  run_baseline.sh                     # Pi baseline scenarios (session / characterize / export)
-  pi_cooling_check.sh                 # Pi 5 fan device-tree / throttling hints
+  start_server.sh, start_final_stack.sh   # llama-server from a stack YAML
+  run_harness.sh / run_harness.py     # run tasks against llama-server
   run_test_accuracy.sh                # full test split on the Pi (device trace)
-  sample_device.sh                    # power, temperature, RSS for one command
-  export_dashboard.sh                 # results/baseline/history → docs/data
-  run_harness.py                      # multi-turn loop vs llama-server
-  characterize_baseline.py            # prefill/decode sweep
-  prepare_tasks.py                    # BFCL subset + long extras + split
-  download_and_convert_baseline.sh    # HF + curl resume + BF16 GGUF
-  convert_fp16.sh                     # Week 2 FP16 GGUF (separate file)
-  quantize_weights.sh                 # Week 2 llama-quantize wrapper
-  run_week2.sh                        # Week 2 experiment batch helper
-  read_server_config.py               # env exports for start_server.sh from YAML
-data/tasks/                           # train / test / long_extra
+  characterize_baseline.sh / .py      # prefill/decode sweep
+  sample_device.sh / .py              # power, temperature, throttling, RSS for one command
+  measure_cold_warm.py                # cold and warm time to first call
+  run_checker.py                      # rules, checker, retry and the final system
+  run_local_tasks.py                  # context policy, pruning, imatrix (host)
+  run_thinking_limits.py              # thinking limits (host)
+  make_finetune_tasks.py, collect_finetune.py, finetune_lora.py   # fine-tuning
+  build_imatrix_corpus.py, build_imatrix.sh, prune_layers.py, build_pruned.sh
+  download_and_convert_baseline.sh, convert_fp16.sh, quantize_weights.sh
+  export_dashboard.sh / .py           # results/baseline/history → docs/data/dashboard.json
+  pareto_12test.py, energy_per_token.py, corr_length_energy.py    # analysis plots
+  agent_cli.py, demo.sh, demo_short.sh, run_live_demo.sh          # terminal demo
+  run_week2*.sh, week2_*.sh, run_task*.sh, phase_a2_*.sh          # one-off drivers kept for the record
+ui/
+  pi_demo_ui.py                       # browser demo UI for the Pi
+  README.md                           # how to set it up and run it on the Pi
+final_report/
+  report.pdf, report.tex              # final report
+  scripts/build_assets.py             # builds tables/ and figures/ from docs/data
+  data/, tables/, figures/            # generated inputs of the report
+  slides/final_presentation.pptx      # final presentation
+tests/                                # pytest suite, no model needed
+data/tasks/                           # train / test / long_extra / demo / fine-tuning tasks
 docs/
-  Presentation.md                     # talk: architecture, checklist, references
+  data/                               # dashboard.json and host results used by the report
+  plots/, figures/                    # analysis plots
+  local_results.md, host_accuracy.md  # host experiments and how to rerun them
+  task3b_3c_memory_bandwidth.md       # memory and bandwidth analysis
+  Presentation.md, checklist.md       # earlier talk notes and handout checklist
+  paper/                              # earlier draft of the paper
   index.html                          # GitHub Pages dashboard
-  Project_Description_AI624_2026.pdf  # course manual
+  Project_Description_AI624_2026.pdf  # course handout
 third_party/llama.cpp                 # inference runtime (submodule)
-third_party/gorilla/…                 # BFCL backends (submodule)
-build/llama.cpp/bin/                  # llama-server and tools (local)
+third_party/gorilla                   # BFCL backends (submodule)
+build/llama.cpp/bin/                  # llama-server and tools (local, gitignored)
 models/                               # HF weights + GGUF (gitignored)
-results/                              # per-run metrics (gitignored)
+results/                              # per-run logs (gitignored)
 ```
 
 Gitignored: `.venv/`, `.venv-convert/`, `build/`, `models/`, `results/`, `logs/`.
