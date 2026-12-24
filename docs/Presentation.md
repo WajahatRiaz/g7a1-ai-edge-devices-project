@@ -918,22 +918,46 @@ Faster alone is not enough (**Q4** is fastest, **0%** turn accuracy on held-out 
 | Q4_K_M + imatrix | not run | not run | 33 min, task 118 (Pi) | 14 kJ, task 118 (Pi) | 3.53 GiB (Pi) | 70.4 °C (Pi) | none (Pi) | 38.7 @ 4096 (Pi) | 3.01 @ 4096 (Pi) |
 | KV q8 + prompt cache | not run | not run | 115 min, task 118 (Pi) | 46 kJ, task 118 (Pi) | 4.85 GiB (Pi) | 70.7 °C (Pi) | none (Pi) | 1.31 @ 4096 (Pi) | 1.00 @ 4096 (Pi) |
 | Thinking off + Q8 + cache | 25% (host, Colab T4) | 46% (host, Colab T4) | 8.4 min, task 118 (Pi) | 3.6 kJ, task 118 (Pi) | 5.28 GiB (Pi) | 71.1 °C (Pi) | none (Pi) | 28.9 @ 4096 (Pi) | 2.57 @ 4096 (Pi) |
-| Fine-tuned Q4 + filter + checker | 75% (Pi) | 92% (Pi) | 4.88 h, 12-test (Pi) | 118 kJ, 12-test (Pi) | 5.70 GiB, 12-test (Pi) | 69.7 °C, 12-test (Pi) | soft temp limit, freq capped, throttled (Pi) | 33.1 session (Pi) | 1.86 session (Pi) |
+| Fine-tuned Q4 + filter + checker | 75% (Pi) | 92% (Pi) | 4.88 h, 12-test (Pi) | 118 kJ, 12-test (Pi) | 5.70 GiB, 12-test (Pi) | 69.7 °C (Pi) | soft temp limit, freq capped, throttled (Pi) | 33.1 session (Pi) | 1.86 session (Pi) |
+| Q4_K_M + imatrix + cache + filter, 12-test | 25% (Pi) | 60% (Pi) | 4.13 h, 12-test (Pi) | 99.7 kJ, 12-test (Pi) | 5.60 GiB, 12-test (Pi) | 69.0 °C, 12-test (Pi) | soft temp limit, 12-test (Pi) | 33.6 session (Pi) | 1.92 session (Pi) |
+| Q4_K_M + imatrix + cache + filter + checker, 12-test | 58% (Pi) | 82% (Pi) | 4.18 h, 12-test (Pi) | 101 kJ, 12-test (Pi) | 5.54 GiB, 12-test (Pi) | 68.4 °C, 12-test (Pi) | soft temp limit, 12-test (Pi) | 34.7 session (Pi) | 1.87 session (Pi) |
 
-**12-task comparison.** Session accuracy is successful tasks out of 12. Turn accuracy is correct scored turns out of 50. Finished Pi 12-tests report wall time, energy, peak RSS, average temperature, throttle during the run, first cold prefill tok/s, and decode tok/s from that same exam. Stacks still running or waiting in the Pi queue are quoted as in progress or queued. Host Colab T4 accuracies stay in the measured-stacks table above.
+**12-task comparison.** Session accuracy is successful tasks out of 12. Turn accuracy is correct scored turns out of 50. Finished Pi 12-tests report wall time, energy, peak RSS, average temperature, throttle during the run, session-mean prefill tok/s, and decode tok/s from that same exam. Host rows keep Colab T4 or laptop GPU accuracy labels. GPU rows have no Pi cost. Snapshot **24 Dec 2026**: prioritized Pi iter5 batch finished two of three Q4 stacks (fine-tuned Q4 + imatrix + checker not run — queue.list line-count bug at launch).
 
 | Stack | Session accuracy | Turn accuracy | Latency | Power | Peak RSS | Avg temp | Throttle | Prefill tok/s | Decode tok/s |
 |-------|-----------------:|--------------:|---------|-------|---------:|---------:|----------|--------------:|-------------:|
-| BF16 baseline | 25% (3/12, Pi) | 58% (29/50, Pi) | 12.6 h, task 118 (Pi) | 311 kJ, task 118 (Pi) | 5.69 GiB (Pi) | 72.0 °C (Pi) | none (Pi) | 1.45 @ 4096 (Pi) | 0.50 @ 4096 (Pi) |
+| BF16 baseline | 25% (3/12, host Colab T4) | 58% (29/50, host Colab T4) | 12.6 h, task 118 (Pi) | 311 kJ, task 118 (Pi) | 5.69 GiB (Pi) | 72.0 °C (Pi) | none (Pi) | 1.45 @ 4096 (Pi) | 0.50 @ 4096 (Pi) |
 | Q8 + prompt cache | 50% (6/12, Pi) | 74% (37/50, Pi) | 4.67 h, 12-test (Pi) | 106 kJ, 12-test (Pi) | 5.97 GiB, 12-test (Pi) | 68.0 °C, 12-test (Pi) | none, 12-test (Pi) | 28.5 session (Pi) | 1.70 session (Pi) |
-| Q8 + cache + filter | in progress | in progress | in progress | in progress | in progress | in progress | in progress | in progress | in progress |
-| Q8 + cache + filter + checker | queued | queued | queued | queued | queued | queued | queued | queued | queued |
-| Q4_K_M + imatrix + cache + filter | queued | queued | queued | queued | queued | queued | queued | queued | queued |
-| Q4_K_M + imatrix + cache + filter + checker | queued | queued | queued | queued | queued | queued | queued | queued | queued |
+| Q8 + prompt cache | 33% (4/12 strict, host Colab T4) | 70% (35/50, host Colab T4) | 31 min, task 118 (Pi) | 11 kJ, task 118 (Pi) | 4.95 GiB (Pi) | 62.7 °C (Pi) | none (Pi) | 27.3 @ 4096 (Pi) | 2.43 @ 4096 (Pi) |
+| Q4_K_M | 25% (3/12, host Colab T4) | 58% (29/50, host Colab T4) | 43 min, task 118 (Pi) | 13 kJ, task 118 (Pi) | 3.78 GiB (Pi) | 67.6 °C (Pi) | none (Pi) | 39.4 @ 4096 (Pi) | 2.85 @ 4096 (Pi) |
+| Thinking off + Q8 + cache | 25% (3/12, host Colab T4) | 46% (23/50, host Colab T4) | 8.4 min, task 118 (Pi) | 3.6 kJ, task 118 (Pi) | 5.28 GiB (Pi) | 71.1 °C (Pi) | none (Pi) | 28.9 @ 4096 (Pi) | 2.57 @ 4096 (Pi) |
+| Q8, full outputs | 0% (host GPU, 3 seeds) | 33.3% (host GPU, 3 seeds) | — | — | — | — | — | — | — |
+| Q8 + filter | 38.9% (host GPU, 3 seeds) | 64.0% (host GPU, 3 seeds) | — | — | — | — | — | — | — |
+| Q4_K_M + filter | 13.9% (host GPU, 3 seeds) | 55.3% (host GPU, 3 seeds) | — | — | — | — | — | — | — |
+| Q4_K_M + train imatrix + filter | 38.9% (host GPU, 3 seeds) | 70.0% (host GPU, 3 seeds) | — | — | — | — | — | — | — |
+| Q8, 2 blocks removed + filter | 0% (host GPU, 3 seeds) | 2.7% (host GPU, 3 seeds) | — | — | — | — | — | — | — |
+| Q8, 2 blocks removed + LoRA + filter | 41.7% (host GPU, 3 seeds) | 64.7% (host GPU, 3 seeds) | — | — | — | — | — | — | — |
+| Q8 + filter + rules + checker + retry | 77.8% (host GPU, 3 seeds) | 90.0% (host GPU, 3 seeds) | — | — | — | — | — | — | — |
 | Fine-tuned Q4 + filter + checker (22 Dec) | 75% (9/12, Pi) | 92% (46/50, Pi) | 4.88 h, 12-test (Pi) | 118 kJ, 12-test (Pi) | 5.70 GiB, 12-test (Pi) | 69.7 °C, 12-test (Pi) | soft temp limit, freq capped, throttled (Pi) | 33.1 session (Pi) | 1.86 session (Pi) |
-| Fine-tuned Q4 + imatrix + cache + filter + checker | queued | queued | queued | queued | queued | queued | queued | queued | queued |
+| Q4_K_M + imatrix + cache + filter | 25% (3/12, Pi) | 60% (30/50, Pi) | 4.13 h, 12-test (Pi) | 99.7 kJ, 12-test (Pi) | 5.60 GiB, 12-test (Pi) | 69.0 °C, 12-test (Pi) | soft temp limit, 12-test (Pi) | 33.6 session (Pi) | 1.92 session (Pi) |
+| Q4_K_M + imatrix + cache + filter + checker | 58% (7/12, Pi) | 82% (41/50, Pi) | 4.18 h, 12-test (Pi) | 101 kJ, 12-test (Pi) | 5.54 GiB, 12-test (Pi) | 68.4 °C, 12-test (Pi) | soft temp limit, 12-test (Pi) | 34.7 session (Pi) | 1.87 session (Pi) |
+| Fine-tuned Q4 + imatrix + cache + filter + checker | not run | not run | — | — | — | — | — | — | — |
 
-**Task → metrics (summary):** **3b/3c** [above](#task-3b--memory-breakdown-handout); **4a/4c** [below](#task-4a-and-4c--runtime-serving-handout); **3f** BF16 **25% / 58%**, Q8+cache Pi **50% / 74%**, fine-tuned Q4 + checker Pi **75% / 92%**; **5b** Q4 imatrix (discard on task 118); **5d** / **5f–5g** [cancelled](#task-5d--kv-on-early-detail-handout); **8a–8c** [integration](#tasks-8a--8b--8c--integration-final-stack).
+**Pi 12-test Pareto (turn accuracy vs cost).** Four finished Pi 12-tests on the same held-out exam (`scripts/pareto_12test.py`). Higher is better on turn accuracy; lower is better on wall time, energy, and peak RSS; higher is better on decode tok/s.
+
+| Plot | File |
+|------|------|
+| Turn accuracy vs wall time | [pareto_wall_h.png](plots/pareto_wall_h.png) |
+| Turn accuracy vs energy | [pareto_energy_kj.png](plots/pareto_energy_kj.png) |
+| Turn accuracy vs peak RSS | [pareto_peak_gib.png](plots/pareto_peak_gib.png) |
+| Turn accuracy vs decode tok/s | [pareto_decode_tok_s.png](plots/pareto_decode_tok_s.png) |
+
+![Turn accuracy vs 12-test wall time](plots/pareto_wall_h.png)
+![Turn accuracy vs 12-test energy](plots/pareto_energy_kj.png)
+![Turn accuracy vs peak RSS](plots/pareto_peak_gib.png)
+![Turn accuracy vs decode tok/s](plots/pareto_decode_tok_s.png)
+
+**Task → metrics (summary):** **3b/3c** [above](#task-3b--memory-breakdown-handout); **4a/4c** [below](#task-4a-and-4c--runtime-serving-handout); **3f** BF16 **25% / 58%**, Q8+cache Pi **50% / 74%**, fine-tuned Q4 + checker Pi **75% / 92%**, Q4 imatrix + filter Pi **25% / 60%**, Q4 imatrix + checker Pi **58% / 82%**; **5b** Q4 imatrix (discard on task 118); **5d** / **5f–5g** [cancelled](#task-5d--kv-on-early-detail-handout); **8a–8c** [integration](#tasks-8a--8b--8c--integration-final-stack).
 
 ---
 
