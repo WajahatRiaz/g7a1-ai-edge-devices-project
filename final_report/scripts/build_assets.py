@@ -32,13 +32,15 @@ PI = dict(  # short key: run id. All are task 118 unless noted
     q8="2026-12-01T13-57-18Z", q8_cache="2026-12-02T12-07-02Z", q8_nothink="2026-12-18T04-58-00.295424Z",
     q8_full32="2026-12-18T09-17-59.443145Z", q8_filter32="2026-12-18T10-27-17.414184Z",
     q4="2026-12-08T09-36-12Z", q4_im="2026-12-19T06-51-40Z",
-    q8_12="2026-12-19T23-20-58Z", ft_12="2026-12-22T13-16-51.802931Z")
+    q8_12="2026-12-19T23-20-58Z", ft_12="2026-12-22T13-16-51.802931Z",
+    q4f_12="2026-12-23T15-51-26.253679Z", q4c_12="2026-12-23T19-59-25.352642Z")
 SWEEP = dict(bf16="2026-11-29T05-25-53Z", bf16_cache="2026-11-30T13-23-44Z", bf16_kv="2026-12-02T07-54-34Z",
     bf16_kv_cache="2026-12-18T04-08-19.860327Z", fp16="2026-12-01T07-07-46Z", q8="2026-12-01T14-59-32Z",
     q8_cache="2026-12-02T12-37-57Z", q4="2026-12-08T10-19-04Z", q4_im="2026-12-19T07-24-09Z")
 NAME = dict(bf16="BF16 baseline", bf16_cache="BF16, cache", fp16="FP16", bf16_kv="BF16, KV q8", bf16_kv_cache="BF16, KV q8, cache",
     q8="Q8", q8_cache="Q8, cache", q8_nothink="Q8, cache, no thinking", q8_full32="Q8, cache, 32k, full outputs",
-    q8_filter32="Q8, cache, 32k, filter", q4="Q4", q4_im="Q4, imatrix", q8_12="Q8, cache", ft_12="Tuned Q4, filter, checker")
+    q8_filter32="Q8, cache, 32k, filter", q4="Q4", q4_im="Q4, imatrix", q8_12="Q8 + cache", q4f_12="Q4 + filter", q4c_12="Q4 + checker", ft_12="Tuned Q4 + checker")
+FOUR = ("q8_12", "q4f_12", "q4c_12", "ft_12")   # the four 12-task runs. All use the prompt cache; "checker" includes the filter
 
 
 def summarise(key):
@@ -86,7 +88,7 @@ def task118(key):
                 rss_gib=max(x.get("rss_bytes") or 0 for x in p) / GIB, generated=sum(t["completion_tokens"] for t in s["turns"]))
 
 
-FT118 = task118("ft_12")
+T118 = {k: task118(k) for k in FOUR}; FT118 = T118["ft_12"]
 
 
 def tasks(key):
@@ -100,7 +102,9 @@ def tasks(key):
     return o
 
 
-T8, TF = tasks("q8_12"), tasks("ft_12")
+T12 = {k: tasks(k) for k in FOUR}; T8, TF = T12["q8_12"], T12["ft_12"]
+P12 = dict(zip(("q8_12", "ft_12", "q4f_12", "q4c_12"), load("../plots/pareto_12test.json")))
+assert all(P12[k]["turns_ok"] == sum(v["ok"] for v in T12[k].values()) for k in FOUR)
 
 # ---------------------------------------------------------------- host tests
 colab, loc, loc32 = load("host_accuracy/colab_t4_2026-12-18.json")["summary"], load("local_tasks/summary.json"), load("local_tasks/summary_32k.json")
@@ -172,211 +176,226 @@ def write_csv(name, rows):
 write_csv("pi_runs.csv", list(S.values()))
 write_csv("pi_sweeps.csv", [dict(stack=k, context_tokens=m["ctx"], tokens_prefilled=m["n"], prefill_tok_s=m["pre"], decode_tok_s=m["dec"], decode_traffic_gb_s=traffic(k, m)) for k, v in SW.items() for m in v])
 write_csv("pi_decode_fit.csv", [dict(stack=k, intercept_ms=a, slope_ms_per_1000_tokens=b) for k, (a, b) in FT.items()])
-write_csv("pi_final_tasks.csv", [dict(stack=n, task=t, **v) for n, d in (("Q8, cache", T8), ("Tuned Q4, filter, checker", TF)) for t, v in d.items()])
+write_csv("pi_final_tasks.csv", [dict(stack=n, task=t, **v) for n, d in ((NAME[k], T12[k]) for k in FOUR) for t, v in d.items()])
 write_csv("host_tests.csv", [{k: ("|".join(map(str, v)) if isinstance(v, list) else v) for k, v in h.items()} for h in HOST])
 
 # ------------------------------------------------------------------ tables
 NM = r"\nm"
-def tab(name, spec, head, rows, size="small", sep=None):
+def tab(name, spec, head, rows, sep=None):
     body = "\n".join(r if isinstance(r, str) else " & ".join(r) + r" \\" for r in rows)
-    (OUT / "tables" / f"{name}.tex").write_text((f"\\setlength{{\\tabcolsep}}{{{sep}}}\n" if sep else "") + f"\\{size}\n\\begin{{tabular}}{{@{{}}{spec}@{{}}}}\n\\toprule\n{head} \\\\\n\\midrule\n{body}\n\\bottomrule\n\\end{{tabular}}\n", encoding="utf-8")
+    (OUT / "tables" / f"{name}.tex").write_text((f"\\setlength{{\\tabcolsep}}{{{sep}}}\n" if sep else "") + f"\\tblfont\n\\begin{{tabular}}{{@{{}}{spec}@{{}}}}\n\\toprule\n{head} \\\\\n\\midrule\n{body}\n\\bottomrule\n\\end{{tabular}}\n", encoding="utf-8")
 
 
 pm = lambda m, sd: NM if m is None else f"{100 * m:.1f}" + ("" if sd is None else f" $\\pm$ {100 * sd:.1f}")
 frac = lambda a, b: NM if a is None else f"{a}/{b}"
+bold = lambda c, on=True: [f"\\textbf{{{x}}}" for x in c] if on else c
+head = lambda n, t: f"\\multicolumn{{{n}}}{{@{{}}l}}{{\\textit{{{t}}}}} \\\\"
 THR = {"none": "no", "soft_temp_limit": "soft limit"}
-def pirow(k, bold=False):
-    s = S[k]; c = [NAME[k], f"{s['wall_min']:.1f}", f"{s['first_s']:,.0f}", f"{s['prefill_med_s']:,.1f}", f"{s['decode_med_s']:.1f}", f"{s['rss_gib']:.2f}", f"{s['energy_kj']:.1f}",
-        f"{s['temp_c']:.0f}", THR.get(s["throttled"], "yes"), frac(s["calls_ok"], s["calls"]), frac(s["turns_ok"], s["turns"])]
-    return [f"\\textbf{{{x}}}" if bold else x for x in c]
-PIH = (r"Stack & Session & Cold first & Prefill & Decode & Peak & Energy & Max & Throt- & Valid & Correct \\" "\n" r" & min & call, s & s & s & GiB & kJ & \textdegree C & tled & calls & turns")
-tab("pi_bf16_fp16", "l" + "r" * 7 + "lrr", PIH, [pirow(k) for k in ("bf16", "bf16_cache", "bf16_kv", "bf16_kv_cache", "fp16")], "footnotesize", "3.2pt")
-tab("pi_q8", "l" + "r" * 7 + "lrr", PIH, [pirow("bf16"), r"\midrule", pirow("q8"), pirow("q8_cache", True), pirow("q8_nothink")], "footnotesize", "3pt")
-tab("pi_q4", "l" + "r" * 7 + "lrr", PIH, [pirow("q8"), r"\midrule", pirow("q4"), pirow("q4_im")], "footnotesize", "3.2pt")
 
+# Table: every stack on task 118
+def pirow(k, on=False):
+    s = S[k]
+    return bold([NAME[k], f"{s['wall_min']:.1f}", f"{s['first_s']:,.0f}", f"{s['prefill_med_s']:,.1f}", f"{s['decode_med_s']:.1f}", f"{s['rss_gib']:.2f}", f"{s['energy_kj']:.1f}",
+        f"{s['temp_c']:.0f}", THR.get(s["throttled"], "yes"), frac(s["calls_ok"], s["calls"]), frac(s["turns_ok"], s["turns"])], on)
+def firstrow(k, on=False):
+    x = T118[k]; s = next(s for s in RUNS[PI[k]]["sessions"] if s["task_id"].endswith("_118")); t = s["turns"]
+    return bold([NAME[k], f"{x['wall_min']:.1f}", f"{t[0]['wall_ms'] / 1e3:,.0f}", f"{median(v['prefill_ms'] for v in t) / 1e3:.1f}", f"{median(v['decode_ms'] for v in t) / 1e3:.1f}", f"{x['rss_gib']:.2f}", f"{x['energy_kj']:.1f}",
+        NM, NM, frac(s["calls_ok"], s["calls_total"]), frac(s["accuracy"]["turns_ok"], s["accuracy"]["turns_total"])], on)
+tab("pi_118", "l" + "r" * 7 + "lrr", r"Stack & Session & First call, & Prefill & Decode & Peak & Energy & Max. & Throttled & Valid & Correct \\" "\n" r" & min & cold, s & s & s & GiB & kJ & \textdegree C & & calls & turns",
+    [head(11, "BF16 and FP16 weights")] + [pirow(k, k == "bf16_cache") for k in ("bf16", "bf16_cache", "bf16_kv", "bf16_kv_cache", "fp16")]
+    + [r"\addlinespace[2pt]", head(11, "Q8 weights")] + [pirow(k, k == "q8_cache") for k in ("q8", "q8_cache", "q8_nothink")]
+    + [r"\addlinespace[2pt]", head(11, "Q4 weights, no prompt cache")] + [pirow(k) for k in ("q4", "q4_im")]
+    + [r"\addlinespace[2pt]", head(11, "Q4 weights, prompt cache and filter (first task of each 12-task run)")] + [firstrow(k, k == "ft_12") for k in FOUR[1:]], "5pt")
+
+# Table: every host test
 rows, last = [], None
 for h in HOST:
     if h["group"] != last:
-        rows += ([r"\addlinespace[2pt]"] if last else []) + [f"\\multicolumn{{9}}{{@{{}}l}}{{\\textit{{{h['group']}}}}} \\\\"]; last = h["group"]
-    b = (lambda x: f"\\textbf{{{x}}}") if h["verdict"] == "to Pi" else (lambda x: x)
-    rows.append([h["id"], h["machine"], b(h["setup"]), h["split"], h["window"], str(h["seeds"]), pm(h["turn_acc"], h["turn_sd"]), pm(h["session_acc"], h["session_sd"]), b(h["verdict"])])
-tab("host_all", "lllllrrrl", r"ID & Machine & Setup & Tasks & Window & Seeds & Correct turns, \% & Sessions, \% & Outcome", rows, "scriptsize", "4pt")
-
-
-def hostsel(name, keys):
-    tab(name, "llllrrr", r"ID & Setup & Tasks & Machine & Correct turns, \% & Sessions, \% & Tokens written", [[H[k]["id"], H[k]["setup"], H[k]["split"], H[k]["machine"], pm(H[k]["turn_acc"], H[k]["turn_sd"]), pm(H[k]["session_acc"], H[k]["session_sd"]),
-        NM if H[k]["generated"] is None else f"{H[k]['generated']:,.0f}"] for k in keys], "footnotesize", "4pt")
-hostsel("host_q8", ["c_bf16", "c_q8", "c_nothink", "short", "long", "q8_f", "final_q8_checker_nudge", "r3_q8_rules", "r3_q8_checker_nudge", "r3_ft_q8_rules", "r3_ft_q8_checker_nudge", "drop2", "drop2r"])
-hostsel("host_q4", ["c_q4", "q4_f", "q4i_f", "q4", "q4_t512", "q4_t256", "q4_t128", "r3_q4_checker_nudge", "r4_ft_q4_checker_nudge"])
+        rows += ([r"\addlinespace[1.5pt]"] if last else []) + [head(10, h["group"])]; last = h["group"]
+    on = h["verdict"] == "to Pi"
+    rows.append([h["id"], h["machine"], bold([h["setup"]], on)[0], h["split"], h["window"], str(h["seeds"]), pm(h["turn_acc"], h["turn_sd"]), pm(h["session_acc"], h["session_sd"]), NM if h["generated"] is None else f"{h['generated']:,.0f}", bold([h["verdict"]], on)[0]])
+tab("host_all", "lllllrrrrl", r"ID & Machine & Setup & Tasks & Window & Seeds & Correct turns, \% & Sessions, \% & Tokens per session & Outcome", rows, "5pt")
 
 a, b = S["q8_full32"], S["q8_filter32"]
-tab("pi_long", "lrr", " & Full outputs & Filter", [["Outcome", "overflow, failed", "all 4 turns correct"], ["Session, min", f"{a['wall_min']:.1f}", f"{b['wall_min']:.1f}"],
+tab("pi_long", "lrr", " & Full outputs & Filter", [["Outcome", "overflow, failed", "4/4 turns"], ["Session, min", f"{a['wall_min']:.1f}", f"{b['wall_min']:.1f}"],
     ["Largest prompt, tokens", f"{a['max_prompt']:,}", f"{b['max_prompt']:,}"], ["Peak memory, GiB", f"{a['rss_gib']:.2f}", f"{b['rss_gib']:.2f}"], ["Energy, kJ", f"{a['energy_kj']:.1f}", f"{b['energy_kj']:.1f}"],
     ["Maximum temperature, \\textdegree C", f"{a['temp_c']:.1f}", f"{b['temp_c']:.1f}"], ["Throttled", "yes", "no"]])
 
-
-def finals(k, T):
-    s = S[k]; warm = [v["first_s"] for v in T.values() if v["first_new"] < 100]; cold = [v["first_s"] for v in T.values() if v["first_new"] > 5000]
-    return s, sum(v["min"] for v in T.values()), median(warm), len(warm), cold[0]
-q, qm, qw, qn, qc = finals("q8_12", T8); f, fm, fw, fn, fc = finals("ft_12", TF); h = H["c_bf16"]; base = S["bf16"]
-R = lambda n, *v: [n, *v]
-tab("pi_final", "lrrr", r" & BF16 & Q8, & Tuned Q4, \\" "\n" r" & baseline & cache & filter, checker", [
-    r"\multicolumn{4}{@{}l}{\textit{Accuracy, 12 test tasks, 50 turns}} \\",
-    R("Correct turns", r"29/50 (58\%)$^{a}$", f"{q['turns_ok']}/50 ({2 * q['turns_ok']}\\%)", f"\\textbf{{{f['turns_ok']}/50 ({2 * f['turns_ok']}\\%)}}"),
-    R("Sessions, every turn correct", "3/12$^{a}$", f"{q['sessions_strict']}/12", f"\\textbf{{{f['sessions_strict']}/12}}"),
-    R("Sessions, harness flag", "3/12$^{a}$", f"{q['sessions_flag']}/12", f"{f['sessions_flag']}/12"),
-    R("Valid calls", r"\nm", f"{q['calls_ok']}/{q['calls']}", f"{f['calls_ok']}/{f['calls']}"),
-    r"\midrule", r"\multicolumn{4}{@{}l}{\textit{Cost of all 12 test tasks on the Pi}} \\",
-    R("Total time, h", r"\nm", f"{qm / 60:.2f}", f"{fm / 60:.2f}"), R("Mean session, min", r"\nm", f"{qm / 12:.1f}", f"{fm / 12:.1f}"),
-    R("Energy, total and per session, kJ", r"\nm", f"{q['energy_kj']:.1f} / {q['energy_kj'] / 12:.1f}$^{{b}}$", f"{f['energy_kj']:.1f} / {f['energy_kj'] / 12:.1f}"),
-    R("Requests, tokens written", r"\nm", f"{q['requests']}, {q['generated']:,}", f"{f['requests']}, {f['generated']:,}"),
-    R("Decode speed, tokens/s", r"\nm", f"{q['generated'] / q['decode_total_s']:.2f}", f"{f['generated'] / f['decode_total_s']:.2f}"),
-    R("First call, cold / warm, s", r"\nm", f"{qc:.0f} / {qw:.0f}", f"{fc:.0f} / {fw:.0f}"),
-    R("Peak memory, GiB", r"\nm", f"{q['rss_gib']:.2f}", f"{f['rss_gib']:.2f}"),
-    R("Maximum temperature, throttled", r"\nm", f"{q['temp_c']:.0f}\\,\\textdegree C, no", f"{f['temp_c']:.0f}\\,\\textdegree C, yes"),
-    r"\midrule", r"\multicolumn{4}{@{}l}{\textit{Cost of the same single task (118) on a fresh server}} \\",
-    R("Session, min", f"{base['wall_min']:.1f}", f"{S['q8_cache']['wall_min']:.1f}", f"\\textbf{{{FT118['wall_min']:.1f}}}"),
-    R("Energy, kJ", f"{base['energy_kj']:.1f}", f"{S['q8_cache']['energy_kj']:.1f}$^{{b}}$", f"\\textbf{{{FT118['energy_kj']:.1f}}}"),
-    R("Peak memory, GiB", f"{base['rss_gib']:.2f}", f"{S['q8_cache']['rss_gib']:.2f}", f"\\textbf{{{FT118['rss_gib']:.2f}}}")], "small", "6pt")
+# Table: the four 12-task runs
+def finals(k):
+    s, T = S[k], T12[k]; warm = [v["first_s"] for v in T.values() if v["first_new"] < 100]; cold = [v["first_s"] for v in T.values() if v["first_new"] > 5000]
+    return dict(s, min=sum(v["min"] for v in T.values()), warm=median(warm), n_warm=len(warm), cold=cold[0], stopped=sum(v["blocked"] for v in T.values()), nudged=sum(v["nudged"] for v in T.values()), avg=P12[k]["temp_c_avg"])
+F = {k: finals(k) for k in FOUR}; base = S["bf16"]
+def line(n, first, f, best=None): return [n, first] + [bold([f(k, F[k])], k == best)[0] for k in FOUR]
+tab("pi_final", "l" + "r" * 5, r" & BF16 & Q8 + & Q4 + & Q4 + & Tuned Q4 \\" "\n" r" & baseline & cache & filter & checker & + checker", [
+    head(6, "Accuracy, 12 test tasks and 50 turns"),
+    line("Correct turns", r"29 (58\%)$^{a}$", lambda k, s: f"{s['turns_ok']} ({2 * s['turns_ok']}\\%)", "ft_12"),
+    line("Sessions, every turn correct", "3$^{a}$", lambda k, s: str(s["sessions_strict"]), "ft_12"),
+    line("Valid calls", NM, lambda k, s: f"{s['calls_ok']}/{s['calls']}"),
+    line("Calls stopped, forced retries", NM, lambda k, s: NM if "filter" in NAME[k] or k == "q8_12" else f"{s['stopped']}, {s['nudged']}"),
+    r"\addlinespace[2pt]", head(6, "Cost of all 12 test tasks"),
+    line("Total time, h", NM, lambda k, s: f"{s['min'] / 60:.2f}", "q4f_12"), line("Mean session, min", NM, lambda k, s: f"{s['min'] / 12:.1f}", "q4f_12"),
+    line("Energy, kJ", NM, lambda k, s: f"{s['energy_kj']:.1f}" + ("$^{b}$" if k == "q8_12" else ""), "q4f_12"), line("Energy per session, kJ", NM, lambda k, s: f"{s['energy_kj'] / 12:.1f}" + ("$^{b}$" if k == "q8_12" else ""), "q4f_12"),
+    line("Requests", NM, lambda k, s: str(s["requests"])), line("Tokens written", NM, lambda k, s: f"{s['generated']:,}"),
+    line("Decode, tokens/s", NM, lambda k, s: f"{s['generated'] / s['decode_total_s']:.2f}", "q4f_12"),
+    line("First call, cold / warm, s", NM, lambda k, s: f"{s['cold']:.0f} / {s['warm']:.0f}"),
+    line("Peak memory, GiB", NM, lambda k, s: f"{s['rss_gib']:.2f}", "q4c_12"),
+    line("Mean / maximum temperature, \\textdegree C", NM, lambda k, s: f"{s['avg']:.0f} / {s['temp_c']:.0f}"),
+    line("Thermal flags", NM, lambda k, s: {"none": "none$^{b}$", "soft_temp_limit": "soft limit"}.get(s["throttled"], "throttled")),
+    r"\addlinespace[2pt]", head(6, "Cost of task 118 alone, on a fresh server"),
+    ["Session, min", f"{base['wall_min']:.1f}", f"{S['q8_cache']['wall_min']:.1f}"] + [f"{T118[k]['wall_min']:.1f}" for k in FOUR[1:]],
+    ["Energy, kJ", f"{base['energy_kj']:.1f}", f"{S['q8_cache']['energy_kj']:.1f}$^{{b}}$"] + [f"{T118[k]['energy_kj']:.1f}" for k in FOUR[1:]],
+    ["Peak memory, GiB", f"{base['rss_gib']:.2f}", f"{S['q8_cache']['rss_gib']:.2f}"] + [f"{T118[k]['rss_gib']:.2f}" for k in FOUR[1:]]], "7pt")
 
 tn = lambda t: t.replace("multi_turn_long_context_", "BFCL ").replace("long_extra_01_early_price", "Early price").replace("long_extra_02_early_order_id", "Early order ID")
-tab("pi_final_tasks", "lrrrrrrrr", r" & \multicolumn{3}{c}{Q8, cache} & \multicolumn{5}{c}{Tuned Q4, filter, checker} \\" "\n" r"\cmidrule(lr){2-4}\cmidrule(l){5-9}" "\n" "Task & Turns & Min & Tokens & Turns & Min & Tokens & Stopped & Retries",
-    [[tn(t), f"{T8[t]['ok']}/{T8[t]['n']}", f"{T8[t]['min']:.1f}", f"{T8[t]['gen']:,}", f"{TF[t]['ok']}/{TF[t]['n']}", f"{TF[t]['min']:.1f}", f"{TF[t]['gen']:,}", str(TF[t]["blocked"]), str(TF[t]["nudged"])] for t in T8]
-    + [r"\midrule", ["Total", f"{q['turns_ok']}/50", f"{qm:.1f}", f"{q['generated']:,}", f"{f['turns_ok']}/50", f"{fm:.1f}", f"{f['generated']:,}", str(sum(v["blocked"] for v in TF.values())), str(sum(v["nudged"] for v in TF.values()))]], "footnotesize", "5pt")
+cell = lambda v: (lambda x: f"\\textbf{{{x}}}" if v["ok"] == v["n"] else x)(f"{v['ok']}/{v['n']}")
+tab("pi_tasks", "lrrrr", r" & Q8 + & Q4 + & Q4 + & Tuned Q4 \\" "\n" r"Task & cache & filter & checker & + checker", [[tn(t)] + [cell(T12[k][t]) for k in FOUR] for t in T8] + [r"\midrule", ["All turns"] + [f"{F[k]['turns_ok']}/50" for k in FOUR], ["Sessions"] + [f"{F[k]['sessions_strict']}/12" for k in FOUR]])
 
-tab("sweep", "lrrrrrr", r" & \multicolumn{3}{c}{Prefill, tokens/s} & \multicolumn{3}{c}{Decode, tokens/s} \\" "\n" r"\cmidrule(lr){2-4}\cmidrule(l){5-7}" "\n" "Context & 488 & 1,951 & 3,901 & 488 & 1,951 & 3,901",
-    [[NAME[k], *(f"{m['pre']:.2f}" for m in SW[k]), *(f"{m['dec']:.2f}" for m in SW[k])] for k in SW], "footnotesize")
-tab("fit", "lrrrr", r"Stack & $a$, ms & $b$, ms per & \multicolumn{2}{c}{Implied traffic, GB/s} \\" "\n" r" & & 1,000 tokens & at 488 & at 3,901", [[NAME[k] + ("$^{c}$" if k == "bf16" else ""), f"{FT[k][0]:,.0f}", f"{FT[k][1]:.1f}", f"{traffic(k, SW[k][0]):.1f}", f"{traffic(k, SW[k][-1]):.1f}"] for k in SW], "footnotesize")
-mem = []
-for k in ("bf16", "bf16_kv", "fp16", "q8", "q8_cache", "q4", "q4_im"):
-    w, c = weights(k) / GIB, 16384 * kvb(k) / GIB; mem.append((k, w, c, S[k]["rss_gib"]))
-tab("memory", "lrrrrr", r"Stack & Weights & KV cache & Sum & Measured & Difference", [[NAME[k], f"{w:.2f}", f"{c:.2f}", f"{w + c:.2f}", f"{r:.2f}", f"${r - w - c:+.2f}$"] for k, w, c, r in mem], "footnotesize")
+# Table: sweep and fit
+tab("sweep", "l" + "r" * 10, r" & \multicolumn{3}{c}{Prefill, tokens/s} & \multicolumn{3}{c}{Decode, tokens/s} & \multicolumn{2}{c}{Fit $\tau=a+bn$} & \multicolumn{2}{c}{Traffic, GB/s} \\" "\n" r"\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-9}\cmidrule(l){10-11}" "\n" r"Context, tokens & 488 & 1951 & 3901 & 488 & 1951 & 3901 & $a$, ms & $b$, ms/1000 & 488 & 3901",
+    [[NAME[k] + ("$^{c}$" if k == "bf16" else ""), *(f"{m['pre']:.2f}" for m in SW[k]), *(f"{m['dec']:.2f}" for m in SW[k]), f"{FT[k][0]:,.0f}", f"{FT[k][1]:.1f}", f"{traffic(k, SW[k][0]):.1f}", f"{traffic(k, SW[k][-1]):.1f}"] for k in SW], "5pt")
+mem = [(k, weights(k) / GIB, 16384 * kvb(k) / GIB, S[k]["rss_gib"]) for k in ("bf16", "bf16_kv", "fp16", "q8", "q8_cache", "q4", "q4_im")]
+
+# Energy per generated token. The values come from scripts/energy_per_token.py; they are stored in run order, so match them to turns in that order.
+ORDER = ("_118", "_145", "_107", "_127", "_120", "_132", "_146", "_131", "_138", "_100", "early_price", "early_order_id")
+EN = {}
+for x, k in zip(load("../plots/energy_per_token.json")["stacks"], ("q8_12", "ft_12", "q4f_12", "q4c_12")):
+    ss = sorted(RUNS[PI[k]]["sessions"], key=lambda s: next(i for i, o in enumerate(ORDER) if s["task_id"].endswith(o)))
+    n = [t["completion_tokens"] for s in ss for t in s["turns"]]; assert abs(sum(a * b for a, b in zip(n, x["values"])) / 1e3 - S[k]["energy_kj"]) < .1, k
+    EN[k] = dict(x, tokens=n)
+RHO = {k: row[-1] for k, row in zip(("q8_12", "ft_12", "q4f_12", "q4c_12"), load("../plots/corr_length_energy.json")["pearson_r"])}
+tab("energy", "lrrrrr", r" & & \multicolumn{3}{c}{J per generated token} & \\" "\n" r"\cmidrule(lr){3-5}" "\n" r"Stack & Requests & Median & Mean $\pm$ SD & Whole run & $r$", [[NAME[k], str(EN[k]["n"]), f"{EN[k]['median']:.2f}", f"{EN[k]['mean']:.2f} $\\pm$ {EN[k]['std']:.2f}", f"{EN[k]['exam_j_per_token']:.2f}", f"{RHO[k]:.2f}"] for k in FOUR], "4pt")
 
 # ----------------------------------------------------------------- figures
-# Black and white print style: white, hatched or solid black fills with black edges, boxed axes, serif type.
-INK = "black"
-PLAIN, FOCUS, SOLID = (dict(facecolor="white"), dict(facecolor="white", hatch="//////"), dict(facecolor="black"))
-EDGE = dict(edgecolor=INK, lw=.8)
-plt.rcParams.update({"font.family": "STIXGeneral", "mathtext.fontset": "stix", "font.size": 9, "axes.edgecolor": INK, "axes.linewidth": .8, "axes.titlesize": 9.5, "axes.axisbelow": True,
-    "xtick.direction": "in", "ytick.direction": "in", "xtick.top": True, "ytick.right": True, "hatch.linewidth": .6, "legend.fontsize": 8.5, "legend.frameon": False,
-    "pdf.fonttype": 42, "lines.linewidth": 1.1, "lines.color": INK})
+# Black and white print style at final IEEE width (3.5 in column, 7.16 in page): white, hatched or solid black fills with black edges, boxed axes, serif type.
+COL, FULL, INK = 3.5, 7.16, "black"
+PLAIN, FOCUS, SOLID = dict(facecolor="white"), dict(facecolor="white", hatch="//////"), dict(facecolor="black")
+EDGE = dict(edgecolor=INK, lw=.7)
+plt.rcParams.update({"font.family": "STIXGeneral", "mathtext.fontset": "stix", "font.size": 8.5, "axes.edgecolor": INK, "axes.linewidth": .7, "axes.titlesize": 9, "axes.axisbelow": True,
+    "xtick.direction": "in", "ytick.direction": "in", "xtick.top": True, "ytick.right": True, "hatch.linewidth": .5, "legend.fontsize": 8.5, "legend.frameon": False,
+    "pdf.fonttype": 42, "lines.linewidth": 1, "lines.color": INK})
+STY = dict(q8_12=dict(ls="--", marker="o", mfc="white"), q4f_12=dict(ls=":", marker="^", mfc="white"), q4c_12=dict(ls="-.", marker="s", mfc="white"), ft_12=dict(ls="-", marker="o", mfc=INK))
+plain_log = lambda ax: (ax.set_xscale("log"), ax.xaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _: f"{v:g}")), ax.xaxis.set_minor_formatter(matplotlib.ticker.NullFormatter()))
+note = lambda ax, t, xy, d=(4, 0), **k: ax.annotate(t, xy, xytext=d, textcoords="offset points", va=k.pop("va", "center"), fontsize=8, **k)
 
 
 def save(fig, name):
-    fig.tight_layout(); fig.savefig(OUT / "figures" / f"{name}.pdf", bbox_inches="tight", metadata={"CreationDate": None}); plt.close(fig)
+    fig.savefig(OUT / "figures" / f"{name}.pdf", bbox_inches="tight", pad_inches=.01, metadata={"CreationDate": None}); plt.close(fig)
 
 
-def hbars(ax, labels, vals, colors, fmt=lambda v: f"{v:.1f}", log=False, sd=None, seeds=None):
-    y = range(len(vals)); ax.barh(y, vals, height=.6, facecolor="white", hatch=[c.get("hatch", "") for c in colors], xerr=[s or float("nan") for s in sd] if sd else None, error_kw=dict(ecolor=INK, lw=.9, capsize=2), **EDGE)
-    ax.set_yticks(list(y), labels); ax.set_ylim(len(vals) - .45, -.55); ax.tick_params(axis="y", length=0)
-    if log: ax.set_xscale("log"); ax.xaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _: f"{v:g}")); ax.xaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
+def new(w, h, *shape, **k): return plt.subplots(*(shape or (1, 1)), figsize=(w, h), layout="constrained", **k)
+
+
+def hbars(ax, labels, vals, focus, fmt=lambda v: f"{v:.1f}", log=False, sd=None, seeds=None):
+    y = range(len(vals)); ax.barh(y, vals, height=.62, facecolor="white", hatch=["//////" if f else "" for f in focus], xerr=[s or float("nan") for s in sd] if sd else None, error_kw=dict(ecolor=INK, lw=.8, capsize=1.8), **EDGE)
+    ax.set_yticks(list(y), labels); ax.set_ylim(len(vals) - .4, -.6); ax.tick_params(axis="y", length=0)
+    if log: plain_log(ax)
     for i, v in enumerate(vals):
         edge = max([v + ((sd[i] or 0) if sd else 0)] + (seeds[i] if seeds else []))
-        if seeds and len(seeds[i]) > 1: ax.plot(seeds[i], [i] * len(seeds[i]), "o", color=INK, ms=3, mec="white", mew=.5)
-        ax.annotate(fmt(v), (edge, i), xytext=(4, 0), textcoords="offset points", va="center", fontsize=8)
-
-
-def stacked(ax, keys, title):
-    y = range(len(keys)); p = [S[k]["prefill_total_s"] / 60 for k in keys]; d = [S[k]["decode_total_s"] / 60 for k in keys]
-    ax.barh(y, p, height=.6, label="prefill", **SOLID, **EDGE); ax.barh(y, d, left=p, height=.6, label="decode", **PLAIN, **EDGE)
-    ax.set_yticks(list(y), [NAME[k] for k in keys]); ax.set_ylim(len(keys) - .45, -.55); ax.tick_params(axis="y", length=0)
-    for i, k in enumerate(keys): ax.annotate(f"{p[i] + d[i]:.1f}", (p[i] + d[i], i), xytext=(4, 0), textcoords="offset points", va="center", fontsize=8)
-    ax.set(title=title, xlabel="minutes, task 118", xlim=(0, max(a + b for a, b in zip(p, d)) * 1.25)); ax.legend(loc="upper center", bbox_to_anchor=(.45, -.24), ncol=2)
+        if seeds and len(seeds[i]) > 1: ax.plot(seeds[i], [i] * len(seeds[i]), "o", color=INK, ms=2.8, mec="white", mew=.4)
+        note(ax, fmt(v), (edge, i))
 
 
 def acc(ax, items, title, focus=()):
     hh = [H[k] for k, _ in items]
-    hbars(ax, [n for _, n in items], [100 * x["turn_acc"] for x in hh], [FOCUS if k in focus else PLAIN for k, _ in items], sd=[100 * x["turn_sd"] if x["turn_sd"] else None for x in hh], seeds=[[100 * z for z in x["turn_seeds"]] for x in hh])
-    ax.set(title=title, xlabel="correct turns, %", xlim=(0, 118), xticks=range(0, 101, 25))
+    hbars(ax, [n for _, n in items], [100 * x["turn_acc"] for x in hh], [k in focus for k, _ in items], sd=[100 * x["turn_sd"] if x["turn_sd"] else None for x in hh], seeds=[[100 * z for z in x["turn_seeds"]] for x in hh])
+    ax.set(title=title, xlabel="correct turns, %", xlim=(0, 122), xticks=range(0, 101, 25))
 
 
-# 1. Accepted path on one task
-fig, ax = plt.subplots(1, 2, figsize=(6.6, 1.75), sharey=True)
-path = [("BF16 baseline", S["bf16"]), ("+ prompt cache", S["bf16_cache"]), ("+ Q8 weights", S["q8_cache"]), ("Tuned Q4, filter, checker", FT118)]
-for a, m, t, x in ((ax[0], "wall_min", "Session time, minutes (log)", (10, 2600)), (ax[1], "energy_kj", "Energy, kJ (log)", (5, 900))):
-    hbars(a, [n for n, _ in path], [v[m] for _, v in path], [PLAIN] * 3 + [FOCUS], log=True); a.set(title=t, xlim=x)
-save(fig, "accepted_path")
+# 1. All stacks on task 118: time, energy, memory
+ks = ["bf16", "bf16_cache", "bf16_kv", "bf16_kv_cache", "fp16", "q8", "q8_cache", "q8_nothink", "q4", "q4_im"]; kept = {"bf16_cache", "q8_cache", "ft_12"}
+lab = [NAME[k] for k in ks] + [NAME[k] for k in FOUR[1:]]; al = ks + list(FOUR[1:]); val = lambda k, m: (S[k] if k in ks else T118[k])[m]
+fig, ax = new(FULL, 2.75, 1, 3, sharey=True)
+for a, m, t, x in zip(ax, ("wall_min", "energy_kj", "rss_gib"), ("Session time, min (log scale)", "Energy, kJ (log scale)", "Peak memory, GiB"), ((4, 4000), (2, 1700), (0, 7.4))):
+    hbars(a, lab, [val(k, m) for k in al], [k in kept for k in al], log=m != "rss_gib", fmt=(lambda v: f"{v:.2f}") if m == "rss_gib" else (lambda v: f"{v:.1f}")); a.set(title=t, xlim=x)
+    for y in (4.5, 7.5): a.axhline(y, color=INK, lw=.5, ls=":")
+save(fig, "task118")
 
-# 2. BF16 and FP16
-fig, ax = plt.subplots(1, 2, figsize=(6.6, 1.9), sharey=True); ks = ("bf16", "bf16_kv", "bf16_cache", "bf16_kv_cache", "fp16")
-hbars(ax[0], [NAME[k] for k in ks], [S[k]["wall_min"] for k in ks], [PLAIN, PLAIN, FOCUS, PLAIN, PLAIN], log=True); ax[0].set(title="Session time, minutes (log)", xlim=(40, 2600))
-hbars(ax[1], [NAME[k] for k in ks], [S[k]["energy_kj"] for k in ks], [PLAIN, PLAIN, FOCUS, PLAIN, PLAIN], log=True); ax[1].set(title="Energy, kJ (log)", xlim=(8, 900)); save(fig, "bf16_fp16")
-
-# 3. Requests
-fig, ax = plt.subplots(1, 4, figsize=(6.6, 1.75))
+# 2. Requests
+fig, ax = new(FULL, 1.75, 1, 4)
 for a, k in zip(ax, ("bf16", "bf16_cache", "fp16", "q8_cache")):
     t = RUNS[PI[k]]["sessions"][0]["turns"]; x = range(1, len(t) + 1); p = [v["prefill_ms"] / 6e4 for v in t]; d = [v["decode_ms"] / 6e4 for v in t]
     a.bar(x, p, width=.72, label="prefill", **SOLID, **EDGE); a.bar(x, d, bottom=p, width=.72, label="decode", **PLAIN, **EDGE); a.set(title=NAME[k], xlabel="request", xticks=[1, 5, 10])
-ax[0].set_ylabel("minutes (scales differ)"); fig.legend(*ax[0].get_legend_handles_labels(), loc="lower center", ncol=2, bbox_to_anchor=(.5, -.09)); save(fig, "requests")
+ax[0].set_ylabel("minutes (scales differ)"); ax[3].legend(loc="upper right"); save(fig, "requests")
 
-# 4. Q8 family
-fig, ax = plt.subplots(1, 2, figsize=(6.6, 2.35), width_ratios=[1, 1.15]); stacked(ax[0], ("q8", "q8_cache", "q8_nothink"), "Pi: where the time goes")
-acc(ax[1], [("c_nothink", "Thinking off (Colab)"), ("c_q8", "Short outputs (Colab)"), ("short", "Short outputs"), ("long", "Long, no filter"), ("q8_f", "Long, filter"), ("final_q8_checker_nudge", "Long, filter, checker"), ("drop2", "2 blocks removed"), ("drop2r", "2 blocks removed, LoRA")], "Host: Q8 on the test tasks", ("final_q8_checker_nudge",)); save(fig, "q8_family")
+# 3. Host ablations and LoRA loss
+fig, ax = new(FULL, 2.2, 1, 3, width_ratios=[1.1, 1.1, .8])
+acc(ax[0], [("long", "Q8, full outputs"), ("q8_f", "Q8, filter"), ("q4_f", "Q4, filter"), ("q4i_f", "Q4 imatrix, filter"), ("final_q8_checker_nudge", "Q8, checker"), ("drop2", "Q8, 2 blocks cut"), ("drop2r", "same, LoRA")], "(a) Test tasks", ("final_q8_checker_nudge",))
+acc(ax[1], [("q4", "Q4, filter"), ("q4_t256", "Q4, thinking ≤ 256"), ("r3_q8_rules", "Q8, rules only"), ("r3_q8_checker_nudge", "Q8, checker"), ("r3_q4_checker_nudge", "Q4, checker"), ("r3_ft_q8_checker_nudge", "Tuned Q8, checker"), ("r4_ft_q4_checker_nudge", "Tuned Q4, checker")], "(b) Practice tasks", ("r3_q8_checker_nudge", "r3_q4_checker_nudge", "r3_ft_q8_checker_nudge", "r4_ft_q4_checker_nudge"))
+ft = load("finetune/finetune.json"); tr = ft["train"]; ax[2].plot(range(10, len(tr) + 1), [sum(tr[i - 10:i]) / 10 for i in range(10, len(tr) + 1)], color=INK, lw=.7, label="training"); ax[2].plot(*zip(*ft["validation"]), color=INK, ls="--", marker="o", mfc="white", ms=4, label="validation")
+ax[2].set(title="(c) LoRA loss", xlabel="step", ylim=(0, .12)); ax[2].legend(loc="lower left"); save(fig, "host")
 
-# 5. Long trace
-fig, ax = plt.subplots(1, 2, figsize=(6.6, 1.8))
-for k, st, n in (("q8_full32", dict(ls="-", lw=.7), "full outputs"), ("q8_filter32", dict(ls=(0, (3, 1.2)), lw=1.2), "filter")):
+# 4. Long trace
+fig, ax = new(COL, 2.7, 2, 1, sharex=True)
+for k, st, n in (("q8_full32", dict(ls="-", lw=.6), "full outputs"), ("q8_filter32", dict(ls=(0, (3, 1.2)), lw=1.1), "filter")):
     p = RUNS[PI[k]]["device"]["series"]; X = [v["t_s"] / 60 for v in p]
     ax[0].plot(X, [v["temp_c"] for v in p], color=INK, label=n, **st); m = max(1, len(p) // 90); ax[1].plot(X[::m], [sum(v["power_w"] or 0 for v in p[i:i + m]) / len(p[i:i + m]) for i in range(0, len(p), m)], color=INK, **st)
-ax[0].set(title="Chip temperature, °C", xlabel="minutes", ylim=(40, 90)); ax[1].set(title="Rail power, W", xlabel="minutes", ylim=(0, 12)); ax[0].legend(loc="lower right")
-save(fig, "long_trace")
+ax[0].set(ylabel="chip, °C", ylim=(40, 92)); ax[1].set(ylabel="rail power, W", xlabel="minutes", ylim=(0, 12)); ax[0].legend(loc="lower right"); save(fig, "long_trace")
 
-# 6. Q4 family
-fig, ax = plt.subplots(1, 2, figsize=(6.6, 2.35), width_ratios=[1, 1.15]); stacked(ax[0], ("q8", "q4", "q4_im"), "Pi, no prompt cache")
-acc(ax[1], [("q8_f", "Test: Q8 (reference)"), ("q4_f", "Test: Q4, no imatrix"), ("q4i_f", "Test: Q4, imatrix"), ("q4", "Practice: Q4, imatrix"), ("q4_t256", "Practice: thinking ≤ 256"), ("r3_q4_checker_nudge", "Practice: + checker"), ("r4_ft_q4_checker_nudge", "Practice: + tuning")], "Host: Q4 with the filter", ("r4_ft_q4_checker_nudge",)); save(fig, "q4_family")
+# 5. Pareto plots of the 12-task runs
+SHORT = {"q8_12": "Q8 + cache", "q4f_12": "Q4 + filter", "q4c_12": "Q4 + checker", "ft_12": "Tuned Q4 + checker"}
+AX = [("time, h", lambda k: F[k]["min"] / 60, (3.95, 5.15), 1), ("energy, kJ", lambda k: F[k]["energy_kj"], (95, 124), 1), ("peak memory, GiB", lambda k: F[k]["rss_gib"], (5.42, 6.09), 1),
+      ("mean temperature, °C", lambda k: F[k]["avg"], (67.6, 70.6), 1), ("decode, tokens/s", lambda k: F[k]["generated"] / F[k]["decode_total_s"], (1.66, 1.97), -1)]
+PO = [dict(q8_12=(0, -9, "center"), q4f_12=(6, 0, "left"), q4c_12=(7, -5, "left"), ft_12=(8, 9, "right")), dict(q8_12=(5, -7, "left"), q4f_12=(6, 0, "left"), q4c_12=(7, -5, "left"), ft_12=(8, 9, "right")),
+      dict(q8_12=(-2, -9, "center"), q4f_12=(6, 0, "left"), q4c_12=(-1, -9, "left"), ft_12=(0, 9, "center")), dict(q8_12=(2, -9, "left"), q4f_12=(5, 5, "left"), q4c_12=(7, -2, "left"), ft_12=(8, 9, "right")),
+      dict(q8_12=(0, -9, "left"), q4f_12=(-6, 0, "right"), q4c_12=(-6, -5, "right"), ft_12=(-8, 9, "center"))]
+FRONT = {}
+fig, ax = new(FULL, 3.5, 2, 3, sharey=True); ax = ax.ravel()
+for a, (t, g, x, sign), off in zip(ax, AX, PO):
+    pts = {k: (g(k), 2 * F[k]["turns_ok"]) for k in FOUR}
+    front = [k for k in FOUR if not any(sign * pts[o][0] <= sign * pts[k][0] and pts[o][1] >= pts[k][1] and pts[o] != pts[k] for o in FOUR)]; FRONT[t] = front
+    a.plot(*zip(*sorted((pts[k] for k in front), key=lambda q: q[1])), color=INK, lw=.8, ls="--")
+    for k in FOUR: a.plot(*pts[k], "o", ms=5.5, color=INK, mfc=INK if k in front else "white", mew=1); note(a, SHORT[k], pts[k], off[k][:2], ha=off[k][2], linespacing=.9)
+    a.set(xlabel=t, xlim=x, ylim=(52, 104), yticks=range(60, 101, 10))
+for i in (0, 3): ax[i].set_ylabel("correct turns, %")
+ax[2].tick_params(labelbottom=True); ax[5].axis("off")
+ax[5].legend(handles=[plt.Line2D([], [], marker="o", ls="", color=INK, ms=5.5, label="on the Pareto front"), plt.Line2D([], [], marker="o", ls="", color=INK, mfc="white", ms=5.5, label="dominated"), plt.Line2D([], [], color=INK, lw=.8, ls="--", label="Pareto front")], loc="center")
+save(fig, "pareto12")
 
-# 7. Checker and tuning
-fig, ax = plt.subplots(1, 2, figsize=(6.6, 2), width_ratios=[1.25, 1])
-acc(ax[0], [("r3_q8_rules", "Q8, rules only"), ("r3_q8_checker_nudge", "Q8, checker"), ("r3_q4_checker_nudge", "Q4, checker"), ("r3_ft_q8_rules", "Tuned Q8, rules only"), ("r3_ft_q8_checker_nudge", "Tuned Q8, checker"), ("r4_ft_q4_checker_nudge", "Tuned Q4, checker")], "Host: practice tasks", ("r3_q8_checker_nudge", "r3_q4_checker_nudge", "r3_ft_q8_checker_nudge", "r4_ft_q4_checker_nudge"))
-ft = load("finetune/finetune.json"); tr = ft["train"]; ax[1].plot(range(10, len(tr) + 1), [sum(tr[i - 10:i]) / 10 for i in range(10, len(tr) + 1)], color=INK, lw=.7, label="train, 10 step mean"); ax[1].plot(*zip(*ft["validation"]), color=INK, ls="--", marker="o", mfc="white", ms=4.5, label="validation")
-ax[1].set(title="LoRA fine tuning loss", xlabel="step", ylim=(0, .12)); ax[1].legend(loc="lower left"); save(fig, "checker_tuning")
-
-# 8. Final stacks per task
-fig, ax = plt.subplots(1, 2, figsize=(6.6, 4.1), sharey=True); ts = list(T8); y = range(len(ts))
-for T, st, o, n in ((T8, PLAIN, -.19, "Q8, cache"), (TF, FOCUS, .19, "Tuned Q4, filter, checker")):
-    v = [100 * T[t]["ok"] / T[t]["n"] for t in ts]; ax[0].barh([i + o for i in y], v, height=.34, label=n, **st, **EDGE); ax[1].barh([i + o for i in y], [T[t]["min"] for t in ts], height=.34, label=n, **st, **EDGE)
-    for i, t in enumerate(ts): ax[0].annotate(f"{T[t]['ok']}/{T[t]['n']}", (v[i], i + o), xytext=(4, 0), textcoords="offset points", va="center", fontsize=7.5); ax[1].annotate(f"{T[t]['min']:.0f}", (T[t]["min"], i + o), xytext=(4, 0), textcoords="offset points", va="center", fontsize=7.5)
-ax[0].set_yticks(list(y), [tn(t) for t in ts]); ax[0].set_ylim(len(ts) - .4, -.6); ax[0].set(title="Pi: correct turns, %", xlim=(0, 115), xticks=range(0, 101, 25)); ax[1].set(title="Pi: session time, minutes", xlim=(0, 62))
-for a in ax: a.tick_params(axis="y", length=0)
-hd, lb = ax[0].get_legend_handles_labels(); fig.legend(hd, lb, loc="lower center", ncol=2, bbox_to_anchor=(.55, -.05)); save(fig, "final_tasks")
-
-# 9. Final stacks over time
-fig, ax = plt.subplots(1, 2, figsize=(6.6, 1.8))
-for k, n, st in (("q8_12", "Q8, cache (one sample per 10 min)", dict(ls="--", lw=1, marker="o", mfc="white", ms=3.5, zorder=3)), ("ft_12", "Tuned Q4, filter, checker", dict(ls="-", lw=.7))):
-    p = RUNS[PI[k]]["device"]["series"]; X = [v["t_s"] / 3600 for v in p]; ax[0].plot(X, [v["temp_c"] for v in p], color=INK, label=n, **st)
-    ax[1].plot(*zip(*[(v["t_s"] / 3600, v["rss_bytes"] / GIB) for v in p if v.get("rss_bytes")]), color=INK, **st)
-ax[0].set(title="Chip temperature, °C", xlabel="hours", ylim=(40, 90)); ax[1].set(title="Server memory, GiB", xlabel="hours", ylim=(0, 7), yticks=range(0, 8, 2))
-hd, lb = ax[0].get_legend_handles_labels(); fig.legend(hd, lb, loc="lower center", ncol=2, bbox_to_anchor=(.5, -.1)); save(fig, "final_trace")
-
-# 10. Decode model
-fig, ax = plt.subplots(1, 2, figsize=(6.6, 2.3))
-for k, m, mf, ls in (("bf16_cache", "o", INK, "-"), ("bf16_kv", "o", "white", "--"), ("fp16", "^", INK, "-"), ("q8", "s", "white", "-"), ("q4", "D", INK, ":")):
-    X = [v["ctx"] for v in SW[k]]; ax[0].plot(X, [1e3 / v["dec"] for v in SW[k]], color=INK, marker=m, mfc=mf, ms=4.5, ls=ls, label="BF16" if k == "bf16_cache" else NAME[k]); ax[1].plot(X, [traffic(k, v) for v in SW[k]], color=INK, marker=m, mfc=mf, ms=4.5, ls=ls)
-ax[1].axhline(NOMINAL_BW / 1e9, color=INK, lw=.8, ls=":"); ax[1].annotate("17.1 GB/s, nominal (not measured)", (488, 17.1), xytext=(0, 3), textcoords="offset points", fontsize=8)
-ax[0].set(title="Decode time per token, ms", xlabel="context, tokens", ylim=(0, 1180), xticks=[488, 1951, 3901]); ax[1].set(title="Implied memory traffic, GB/s", xlabel="context, tokens", ylim=(0, 20), xticks=[488, 1951, 3901])
-fig.legend(*ax[0].get_legend_handles_labels(), loc="lower center", ncol=5, bbox_to_anchor=(.5, -.08)); save(fig, "decode_model")
-
-# 11. Memory
-fig, ax = plt.subplots(figsize=(5.8, 1.9)); y = range(len(mem))
-w, c, r = [m[1] for m in mem], [m[2] for m in mem], [m[3] for m in mem]
-ax.barh(y, w, height=.6, label="weights (file)", **SOLID, **EDGE); ax.barh(y, c, left=w, height=.6, label="KV cache, 16k window", **PLAIN, **EDGE); ax.plot(r, y, "D", color=INK, ms=4.5, mec="white", mew=.6, label="measured peak")
-ax.set_yticks(list(y), [NAME[m[0]] for m in mem]); ax.set_ylim(len(mem) - .4, -.6); ax.tick_params(axis="y", length=0); ax.set(xlabel="GiB", xlim=(0, 6.5)); fig.legend(*ax.get_legend_handles_labels(), loc="lower center", ncol=3, bbox_to_anchor=(.5, -.09)); save(fig, "memory")
-
-# 12. Pareto: cost of task 118 on the Pi, accuracy on the 12 test tasks (Pi where it exists, else Colab)
-P = [("BF16 baseline", S["bf16"], 58, "h"), ("Q8, cache", S["q8_cache"], 2 * S["q8_12"]["turns_ok"], "p"), ("Q4 (no cache)", S["q4"], 58, "h"), ("No thinking", S["q8_nothink"], 46, "h"), ("Tuned Q4,\nfilter, checker", FT118, 2 * S["ft_12"]["turns_ok"], "p")]
-OFF = {"BF16 baseline": (-4, 7, "right"), "Q8, cache": (6, 0, "left"), "Q4 (no cache)": (6, -9, "left"), "No thinking": (6, 0, "left"), "Tuned Q4,\nfilter, checker": (7, -4, "left")}
-fig, ax = plt.subplots(1, 3, figsize=(6.6, 2.2), sharey=True)
-for a, m, t, x, lg in zip(ax, ("wall_min", "energy_kj", "rss_gib"), ("Session, min (log)", "Energy, kJ (log)", "Peak memory, GiB"), ((5, 1500), (2.2, 620), (3.4, 6.3)), (1, 1, 0)):
-    if lg: a.set_xscale("log"); a.xaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _: f"{v:g}"))
-    front = sorted(((s[m], v) for _, s, v, _ in P if not any(o[m] <= s[m] and u >= v and (o[m], u) != (s[m], v) for _, o, u, _ in P))); a.plot(*zip(*front), color=INK, lw=.8, ls="--")
+# 6. Pareto plots of task 118: all formats. Accuracy is from the 12 test tasks, on the Pi (p) where it exists, else on Colab (h)
+P = [("BF16", S["bf16"], 58, "h"), ("Q8 + cache", S["q8_cache"], 74, "p"), ("Q4, no cache", S["q4"], 58, "h"), ("No thinking", S["q8_nothink"], 46, "h"), ("Q4 + filter", T118["q4f_12"], 60, "p"), ("Q4 + checker", T118["q4c_12"], 82, "p"), ("Tuned Q4 + checker", FT118, 92, "p")]
+assert [v for *_, v, w_ in P if w_ == "p"] == [2 * F[k]["turns_ok"] for k in ("q8_12", "q4f_12", "q4c_12", "ft_12")]
+OFF = {"BF16": (0, 8, "center"), "Q8 + cache": (6, 0, "left"), "Q4, no cache": (6, -5, "left"), "No thinking": (6, -1, "left"), "Q4 + filter": (6, 5, "left"), "Q4 + checker": (6, -3, "left"), "Tuned Q4 + checker": (4, 7, "left")}
+fig, ax = new(FULL, 2.1, 1, 3, sharey=True); FRONT118 = {}
+for a, m, t, x in zip(ax, ("wall_min", "energy_kj", "rss_gib"), ("session time, min (log scale)", "energy, kJ (log scale)", "peak memory, GiB"), ((5, 1700), (2.2, 700), (3.15, 6.2))):
+    if m != "rss_gib": plain_log(a)
+    front = [n for n, s, v, _ in P if not any(o[m] <= s[m] and u >= v and (o[m], u) != (s[m], v) for _, o, u, _ in P)]; FRONT118[m] = front
+    a.plot(*zip(*sorted((s[m], v) for n, s, v, _ in P if n in front)), color=INK, lw=.8, ls="--")
     for n, s, v, w_ in P:
-        a.plot(s[m], v, "o", ms=6, color=INK, mfc=INK if w_ == "p" else "white", mew=1.1); dx, dy, hal = OFF[n]
-        if m == "rss_gib" and n != "Tuned Q4,\nfilter, checker" and s[m] > 4.9: dx, dy, hal = (-6, 5, "right") if n == "Q8, cache" else (0, -12, "center")
-        a.annotate(n, (s[m], v), xytext=(dx, dy), textcoords="offset points", ha=hal, va="center", fontsize=8)
-    a.set(xlabel=t, xlim=x, ylim=(34, 100))
-ax[0].set_ylabel("correct turns, %"); save(fig, "pareto")
+        dx, dy, hal = OFF[n]
+        if m == "rss_gib": dx, dy, hal = {"No thinking": (0, -9, "center"), "Q4, no cache": (0, -9, "center"), "Q4 + filter": (6, 5, "left")}.get(n, (dx, dy, hal))
+        a.plot(s[m], v, "o", ms=5.5, color=INK, mfc=INK if w_ == "p" else "white", mew=1); note(a, n, (s[m], v), (dx, dy), ha=hal)
+    a.set(xlabel=t, xlim=x, ylim=(35, 102))
+ax[0].set_ylabel("correct turns, %"); save(fig, "pareto118")
 
-print(json.dumps(dict(ft118=FT118, q8_118={k: S["q8_cache"][k] for k in ("wall_min", "energy_kj", "rss_gib")}, base={k: S["bf16"][k] for k in ("wall_min", "energy_kj", "rss_gib", "prefill_total_s", "decode_total_s")},
-    speed=S["bf16"]["wall_min"] / FT118["wall_min"], energy=S["bf16"]["energy_kj"] / FT118["energy_kj"], speedq8=S["bf16"]["wall_min"] / S["q8_cache"]["wall_min"], energyq8=S["bf16"]["energy_kj"] / S["q8_cache"]["energy_kj"],
-    warm=(qn, qw, fn, fw), host_n=len(HOST), chars=(sum(v["raw"] for v in TF.values()), sum(v["sent"] for v in TF.values())),
-    decode_share=[(k, round(S[k]["decode_total_s"] / (S[k]["decode_total_s"] + S[k]["prefill_total_s"]), 3)) for k in ("bf16", "q8_cache", "q8_12", "ft_12")]), indent=1))
+# 7. The four 12-task runs over time
+fig, ax = new(FULL, 1.95, 1, 2)
+for k, n, st in (("q8_12", "Q8 + cache (one sample per 10 min)", dict(ls="--", lw=.9, marker="o", mfc="white", ms=3, zorder=3)), ("ft_12", "Tuned Q4 + checker", dict(ls="-", lw=.6))):
+    p = RUNS[PI[k]]["device"]["series"]; ax[0].plot([v["t_s"] / 3600 for v in p], [v["temp_c"] for v in p], color=INK, label=n, **st)
+for k in FOUR:
+    p = [(v["t_s"] / 3600, v["rss_bytes"] / GIB) for v in RUNS[PI[k]]["device"]["series"] if v.get("rss_bytes")]; ax[1].plot(*zip(*p), color=INK, lw=.9, ms=3.4, markevery=max(1, len(p) // 9), label=NAME[k], **STY[k])
+ax[0].set(title="(a) Chip temperature, °C", xlabel="hours", ylim=(40, 92)); ax[1].set(title="(b) Server memory, GiB", xlabel="hours", ylim=(0, 7), yticks=range(0, 8, 2)); ax[0].legend(loc="lower right"); ax[1].legend(loc="lower right", ncol=2); save(fig, "trace12")
+
+# 8. Decode model
+fig, ax = new(FULL, 2.1, 1, 2)
+for k, m, mf, ls in (("bf16_cache", "o", INK, "-"), ("bf16_kv", "o", "white", "--"), ("fp16", "^", INK, "-"), ("q8", "s", "white", "-"), ("q4", "D", INK, ":")):
+    X = [v["ctx"] for v in SW[k]]; ax[0].plot(X, [1e3 / v["dec"] for v in SW[k]], color=INK, marker=m, mfc=mf, ms=4, ls=ls, label="BF16" if k == "bf16_cache" else NAME[k]); ax[1].plot(X, [traffic(k, v) for v in SW[k]], color=INK, marker=m, mfc=mf, ms=4, ls=ls)
+ax[1].axhline(NOMINAL_BW / 1e9, color=INK, lw=.7, ls=":"); note(ax[1], "17.1 GB/s, nominal (not measured)", (488, 17.1), (0, 6))
+ax[0].set(title="(a) Decode time per token, ms", xlabel="context, tokens", ylim=(0, 1180), xticks=[488, 1951, 3901]); ax[1].set(title="(b) Implied memory traffic, GB/s", xlabel="context, tokens", ylim=(0, 20), xticks=[488, 1951, 3901])
+fig.legend(*ax[0].get_legend_handles_labels(), loc="outside lower center", ncol=5); save(fig, "decode_model")
+
+# 9. Memory
+fig, ax = new(COL, 2.1); y = range(len(mem)); w, c, r = [m[1] for m in mem], [m[2] for m in mem], [m[3] for m in mem]
+ax.barh(y, w, height=.6, label="weights", **SOLID, **EDGE); ax.barh(y, c, left=w, height=.6, label="KV cache, 16k", **PLAIN, **EDGE); ax.plot(r, y, "D", color=INK, ms=4.2, mec="white", mew=.5, label="measured peak")
+ax.set_yticks(list(y), [NAME[m[0]] for m in mem]); ax.set_ylim(len(mem) - .4, -.6); ax.tick_params(axis="y", length=0); ax.set(xlabel="GiB", xlim=(0, 6.5)); fig.legend(*ax.get_legend_handles_labels(), loc="outside lower center", ncol=3, columnspacing=1, handletextpad=.4); save(fig, "memory")
+
+# 10. Energy per token
+fig, ax = new(FULL, 2.1, 1, 2, width_ratios=[1, 1.25])
+ax[0].boxplot([EN[k]["values"] for k in FOUR], tick_labels=["Q8 +\ncache", "Q4 +\nfilter", "Q4 +\nchecker", "Tuned Q4\n+ checker"], widths=.5, boxprops=dict(lw=.8), medianprops=dict(color=INK, lw=1.6), whiskerprops=dict(lw=.8), capprops=dict(lw=.8), flierprops=dict(marker="o", ms=2.6, mfc="white", mew=.6))
+for k in FOUR: ax[1].plot(EN[k]["tokens"], EN[k]["values"], ls="", color=INK, marker=STY[k]["marker"], mfc=STY[k]["mfc"], ms=3, mew=.6, label=NAME[k])
+for a in ax: a.set_yscale("log"); a.set_yticks([3, 5, 10, 30, 100], ["3", "5", "10", "30", "100"]); a.yaxis.set_minor_formatter(matplotlib.ticker.NullFormatter()); a.set_ylim(2.4, 120)
+plain_log(ax[1]); ax[0].set(title="(a) Distribution over requests", ylabel="J per generated token"); ax[1].set(title="(b) Against the length of the answer", xlabel="tokens generated in the request"); ax[1].legend(loc="upper right"); save(fig, "energy")
+
+show = ("min", "energy_kj", "rss_gib", "avg", "temp_c", "generated", "requests", "max_prompt", "cold", "warm", "n_warm", "stopped", "nudged", "throttled")
+print(json.dumps(dict(final={k: {m: F[k][m] for m in show} | dict(decode_share=F[k]["decode_total_s"] / (F[k]["decode_total_s"] + F[k]["prefill_total_s"]), raw=sum(v["raw"] for v in T12[k].values()), sent=sum(v["sent"] for v in T12[k].values())) for k in FOUR},
+    task118=T118, front=FRONT, front118=FRONT118, speed=S["bf16"]["wall_min"] / FT118["wall_min"], energy=S["bf16"]["energy_kj"] / FT118["energy_kj"]), indent=1))

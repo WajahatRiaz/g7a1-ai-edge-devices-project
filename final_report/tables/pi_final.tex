@@ -1,29 +1,32 @@
-\setlength{\tabcolsep}{6pt}
-\small
-\begin{tabular}{@{}lrrr@{}}
+\setlength{\tabcolsep}{7pt}
+\tblfont
+\begin{tabular}{@{}lrrrrr@{}}
 \toprule
- & BF16 & Q8, & Tuned Q4, \\
- & baseline & cache & filter, checker \\
+ & BF16 & Q8 + & Q4 + & Q4 + & Tuned Q4 \\
+ & baseline & cache & filter & checker & + checker \\
 \midrule
-\multicolumn{4}{@{}l}{\textit{Accuracy, 12 test tasks, 50 turns}} \\
-Correct turns & 29/50 (58\%)$^{a}$ & 37/50 (74\%) & \textbf{46/50 (92\%)} \\
-Sessions, every turn correct & 3/12$^{a}$ & 5/12 & \textbf{9/12} \\
-Sessions, harness flag & 3/12$^{a}$ & 6/12 & 9/12 \\
-Valid calls & \nm & 61/61 & 88/88 \\
-\midrule
-\multicolumn{4}{@{}l}{\textit{Cost of all 12 test tasks on the Pi}} \\
-Total time, h & \nm & 4.76 & 4.88 \\
-Mean session, min & \nm & 23.8 & 24.4 \\
-Energy, total and per session, kJ & \nm & 106.1 / 8.8$^{b}$ & 117.6 / 9.8 \\
-Requests, tokens written & \nm & 103, 26,397 & 128, 29,323 \\
-Decode speed, tokens/s & \nm & 1.70 & 1.86 \\
-First call, cold / warm, s & \nm & 205 / 51 & 181 / 24 \\
-Peak memory, GiB & \nm & 5.97 & 5.70 \\
-Maximum temperature, throttled & \nm & 75\,\textdegree C, no & 84\,\textdegree C, yes \\
-\midrule
-\multicolumn{4}{@{}l}{\textit{Cost of the same single task (118) on a fresh server}} \\
-Session, min & 758.0 & 30.9 & \textbf{25.2} \\
-Energy, kJ & 310.9 & 11.2$^{b}$ & \textbf{10.7} \\
-Peak memory, GiB & 5.69 & 4.95 & \textbf{3.93} \\
+\multicolumn{6}{@{}l}{\textit{Accuracy, 12 test tasks and 50 turns}} \\
+Correct turns & 29 (58\%)$^{a}$ & 37 (74\%) & 30 (60\%) & 41 (82\%) & \textbf{46 (92\%)} \\
+Sessions, every turn correct & 3$^{a}$ & 5 & 3 & 7 & \textbf{9} \\
+Valid calls & \nm & 61/61 & 68/68 & 88/88 & 88/88 \\
+Calls stopped, forced retries & \nm & \nm & \nm & 6, 6 & 9, 5 \\
+\addlinespace[2pt]
+\multicolumn{6}{@{}l}{\textit{Cost of all 12 test tasks}} \\
+Total time, h & \nm & 4.76 & \textbf{4.13} & 4.18 & 4.88 \\
+Mean session, min & \nm & 23.8 & \textbf{20.6} & 20.9 & 24.4 \\
+Energy, kJ & \nm & 106.1$^{b}$ & \textbf{99.7} & 101.0 & 117.6 \\
+Energy per session, kJ & \nm & 8.8$^{b}$ & \textbf{8.3} & 8.4 & 9.8 \\
+Requests & \nm & 103 & 112 & 136 & 128 \\
+Tokens written & \nm & 26,397 & 25,662 & 24,915 & 29,323 \\
+Decode, tokens/s & \nm & 1.70 & \textbf{1.92} & 1.87 & 1.86 \\
+First call, cold / warm, s & \nm & 205 / 51 & 174 / 20 & 174 / 19 & 181 / 24 \\
+Peak memory, GiB & \nm & 5.97 & 5.60 & \textbf{5.54} & 5.70 \\
+Mean / maximum temperature, \textdegree C & \nm & 68 / 75 & 69 / 83 & 68 / 83 & 70 / 84 \\
+Thermal flags & \nm & none$^{b}$ & soft limit & soft limit & throttled \\
+\addlinespace[2pt]
+\multicolumn{6}{@{}l}{\textit{Cost of task 118 alone, on a fresh server}} \\
+Session, min & 758.0 & 30.9 & 19.7 & 18.4 & 25.2 \\
+Energy, kJ & 310.9 & 11.2$^{b}$ & 8.5 & 7.8 & 10.7 \\
+Peak memory, GiB & 5.69 & 4.95 & 3.87 & 3.86 & 3.93 \\
 \bottomrule
 \end{tabular}
