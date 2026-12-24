@@ -8,6 +8,7 @@ Wajahat Riaz
 
 Live charts: [wajahatriaz.github.io/g7a1-ai-edge-devices-project](https://wajahatriaz.github.io/g7a1-ai-edge-devices-project/)  
 How to run it: [README.md](../README.md)  
+Models: [huggingface.co/WajahatRiaz/g7a1-machine](https://huggingface.co/WajahatRiaz/g7a1-machine)  
 Course handout: [Project_Description_AI624_2026.pdf](Project_Description_AI624_2026.pdf)  
 **Handout checklist:** [complete table below](#handout-checklist-status--metrics--effort--target) · short index: [checklist.md](checklist.md)
 
@@ -108,7 +109,7 @@ cd g7a1-ai-edge-devices-project
 
 A second Python folder, `.venv-convert`, is created only when the model is downloaded. It holds the heavier libraries (`torch`, `numpy`) that turn the published model into our file. The harness does not need them.
 
-The model weights are not in git. They are downloaded from [Qwen/Qwen3-1.7B](https://huggingface.co/Qwen/Qwen3-1.7B) and converted locally:
+The model weights are not in git. They are downloaded from [Qwen/Qwen3-1.7B](https://huggingface.co/Qwen/Qwen3-1.7B) and converted locally, or taken from the project GGUF repo [WajahatRiaz/g7a1-machine](https://huggingface.co/WajahatRiaz/g7a1-machine):
 
 ```bash
 ./scripts/download_and_convert_baseline.sh
@@ -1050,7 +1051,7 @@ Pin these to reproduce dashboard numbers. Recorded **19 Dec 2026**.
 | Python env | `./setup.sh` → `.venv`, harness `scripts/run_harness.sh` |
 | Export | `./scripts/run_baseline.sh --only export` → `docs/data/dashboard.json` |
 
-**GGUF** from [Qwen/Qwen3-1.7B](https://huggingface.co/Qwen/Qwen3-1.7B) via `./scripts/download_and_convert_baseline.sh`; quantize with `./scripts/quantize_weights.sh` (see README). GGUFs are gitignored — verify with `sha256sum models/qwen3-1.7b-*.gguf`:
+**GGUF** from [Qwen/Qwen3-1.7B](https://huggingface.co/Qwen/Qwen3-1.7B) via `./scripts/download_and_convert_baseline.sh`; quantize with `./scripts/quantize_weights.sh` (see README). The converted and quantized files are published at [WajahatRiaz/g7a1-machine](https://huggingface.co/WajahatRiaz/g7a1-machine). GGUFs are gitignored — verify with `sha256sum models/qwen3-1.7b-*.gguf`:
 
 | File | Size (bytes) | SHA-256 |
 |------|-------------:|---------|

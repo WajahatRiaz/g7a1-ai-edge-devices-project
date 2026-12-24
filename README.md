@@ -7,7 +7,8 @@ On-device multi-turn tool calling with Qwen3 through [llama.cpp](https://github.
 
 **Dashboard:** [wajahatriaz.github.io/g7a1-ai-edge-devices-project](https://wajahatriaz.github.io/g7a1-ai-edge-devices-project/)  
 **Presentation:** [docs/Presentation.md](docs/Presentation.md)  
-**Handout checklist:** [docs/checklist.md](docs/checklist.md) (status table; evidence in [Presentation.md](docs/Presentation.md))
+**Handout checklist:** [docs/checklist.md](docs/checklist.md) (status table; evidence in [Presentation.md](docs/Presentation.md))  
+**Models:** [huggingface.co/WajahatRiaz/g7a1-machine](https://huggingface.co/WajahatRiaz/g7a1-machine)
 
 ## Table of contents
 
@@ -249,7 +250,7 @@ sudo apt-get install -y build-essential cmake git pkg-config \
 
 ### 5.5 Weights
 
-Not in git. Convert locally from [Qwen/Qwen3-1.7B](https://huggingface.co/Qwen/Qwen3-1.7B).  
+Not in git. Convert locally from [Qwen/Qwen3-1.7B](https://huggingface.co/Qwen/Qwen3-1.7B), or download the project GGUFs from [WajahatRiaz/g7a1-machine](https://huggingface.co/WajahatRiaz/g7a1-machine).  
 The official GGUF repo ships Q8_0 only — that is **not** the baseline.
 
 ---
