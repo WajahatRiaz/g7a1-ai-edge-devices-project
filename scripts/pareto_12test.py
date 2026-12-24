@@ -4,7 +4,8 @@
 Accuracy and cost come from the same 12-task exam on this Raspberry Pi.
 A stack is on the front when no other stack is at least as good on both axes
 and strictly better on one. Higher accuracy is better. Lower wall time, energy,
-and peak RSS are better. Higher decode tok/s is better.
+peak RSS, and average temperature are better. Higher decode tok/s is better.
+Throttle is a flag list, so it is plotted as a bar chart, not a Pareto axis.
 
   python scripts/pareto_12test.py
 """
@@ -39,15 +40,27 @@ ITER_LABELS = {
     "q8_checker": "Q8 + cache + filter + checker",
     "q4_imatrix_filter": "Q4 imatrix + cache + filter",
     "q4_imatrix_checker": "Q4 imatrix + cache + filter + checker",
-    "ft_q4_checker": "Fine-tuned Q4 + filter + checker, queued rerun",
+    "ft_q4_checker": "Fine-tuned Q4 + imatrix + cache + filter + checker",
+    "q4_filter": "Q4 + cache + filter",
+    "q4_imatrix_train_filter": "Q4 train imatrix + cache + filter",
 }
 
 COSTS = {
     "wall_h": ("12-test wall time (h, Pi)", False),
     "energy_kj": ("12-test energy (kJ, Pi)", False),
     "peak_gib": ("Peak RSS (GiB, Pi)", False),
+    "temp_c_avg": ("Average temperature (°C, Pi)", False),
     "decode_tok_s": ("Decode tok/s (12-test, Pi)", True),
 }
+
+BARS = {
+    "wall_h": ("12-test wall time (h, Pi)", "Latency"),
+    "energy_kj": ("12-test energy (kJ, Pi)", "Power"),
+    "peak_gib": ("Peak RSS (GiB, Pi)", "Peak RSS"),
+    "temp_c_avg": ("Average temperature (°C, Pi)", "Avg temp"),
+}
+
+THROTTLE_FLAGS = ("soft_temp_limit", "freq_capped", "throttled")
 
 
 def score_sessions(folder: Path) -> dict:
@@ -172,7 +185,7 @@ def write_csv(rows: list[dict], path: Path) -> None:
     cols = [
         "id", "label", "session_pct", "turn_pct", "sessions_ok", "sessions",
         "turns_ok", "turns", "wall_h", "energy_kj", "peak_gib", "temp_c_avg",
-        "prefill_tok_s", "decode_tok_s", "source",
+        "throttled_during", "prefill_tok_s", "decode_tok_s", "source",
     ]
     fronts = {cost: {r["id"] for r in pareto_front(rows, cost, higher)} for cost, (_, higher) in COSTS.items()}
     with path.open("w", newline="", encoding="utf-8") as handle:
@@ -180,6 +193,8 @@ def write_csv(rows: list[dict], path: Path) -> None:
         writer.writeheader()
         for row in rows:
             out = {k: row.get(k) for k in cols}
+            flags = row.get("throttled_during") or []
+            out["throttled_during"] = ",".join(flags) if flags else "none"
             for cost in COSTS:
                 out[f"front_{cost}"] = row["id"] in fronts[cost]
             writer.writerow(out)
@@ -229,6 +244,64 @@ def plot(rows: list[dict], cost: str, path: Path) -> None:
     plt.close(fig)
 
 
+def plot_bar(rows: list[dict], key: str, path: Path) -> None:
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    ylabel, title = BARS[key]
+    scored = [r for r in rows if r.get(key) is not None]
+    fig, ax = plt.subplots(figsize=(7.6, 4.8))
+    labels = [r["label"] for r in scored]
+    values = [r[key] for r in scored]
+    ax.bar(range(len(scored)), values, color="#1f77b4")
+    ax.set_xticks(range(len(scored)))
+    ax.set_xticklabels(labels, rotation=18, ha="right", fontsize=8)
+    ax.set_ylabel(ylabel)
+    ax.set_title(f"Pi 12-test {title}")
+    if values:
+        lo, hi = min(values), max(values)
+        pad = max((hi - lo) * 0.35, hi * 0.04, 0.05)
+        ax.set_ylim(max(0, lo - pad), hi + pad)
+    fig.text(
+        0.01, 0.01,
+        "Same 12-task Pi exam. In-progress stacks are omitted.",
+        fontsize=7, color="#555555", va="bottom",
+    )
+    fig.tight_layout(rect=(0, 0.06, 1, 1))
+    fig.savefig(path, dpi=150)
+    plt.close(fig)
+
+
+def plot_throttle(rows: list[dict], path: Path) -> None:
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    import numpy as np
+
+    labels = [r["label"] for r in rows]
+    x = np.arange(len(rows))
+    width = 0.25
+    fig, ax = plt.subplots(figsize=(7.6, 4.8))
+    for i, flag in enumerate(THROTTLE_FLAGS):
+        heights = [1 if flag in (r.get("throttled_during") or []) else 0 for r in rows]
+        ax.bar(x + (i - 1) * width, heights, width, label=flag.replace("_", " "))
+    ax.set_xticks(x)
+    ax.set_xticklabels(labels, rotation=18, ha="right", fontsize=8)
+    ax.set_ylabel("Flag seen during the 12-test (1 = yes)")
+    ax.set_ylim(0, 1.35)
+    ax.set_title("Pi 12-test throttle flags")
+    ax.legend(fontsize=8)
+    fig.text(
+        0.01, 0.01,
+        "Throttle is categorical. A missing bar means that flag did not fire.",
+        fontsize=7, color="#555555", va="bottom",
+    )
+    fig.tight_layout(rect=(0, 0.06, 1, 1))
+    fig.savefig(path, dpi=150)
+    plt.close(fig)
+
+
 def main() -> None:
     rows = load_known() + load_iter5()
     # Keep the later rerun if the same stack appears twice.
@@ -250,6 +323,9 @@ def main() -> None:
         front = [r["label"] for r in pareto_front(rows, cost, higher)]
         print(f"front ({cost}): {front}")
         plot(rows, cost, OUT / f"pareto_{cost}.png")
+    for key in BARS:
+        plot_bar(rows, key, OUT / f"bar_{key}.png")
+    plot_throttle(rows, OUT / "bar_throttle.png")
     print(f"wrote {OUT}")
 
 

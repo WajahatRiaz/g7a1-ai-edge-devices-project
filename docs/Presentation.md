@@ -943,19 +943,32 @@ Faster alone is not enough (**Q4** is fastest, **0%** turn accuracy on held-out 
 | Q4_K_M + imatrix + cache + filter + checker | 58% (7/12, Pi) | 82% (41/50, Pi) | 4.18 h, 12-test (Pi) | 101 kJ, 12-test (Pi) | 5.54 GiB, 12-test (Pi) | 68.4 °C, 12-test (Pi) | soft temp limit, 12-test (Pi) | 34.7 session (Pi) | 1.87 session (Pi) |
 | Fine-tuned Q4 + imatrix + cache + filter + checker | not run | not run | — | — | — | — | — | — | — |
 
-**Pi 12-test Pareto (turn accuracy vs cost).** Four finished Pi 12-tests on the same held-out exam (`scripts/pareto_12test.py`). Higher is better on turn accuracy; lower is better on wall time, energy, and peak RSS; higher is better on decode tok/s.
+**Pi 12-test Pareto (turn accuracy vs cost).** Four finished Pi 12-tests on the same held-out exam (`scripts/pareto_12test.py`). Higher is better on turn accuracy; lower is better on wall time, energy, peak RSS, and average temperature; higher is better on decode tok/s. Throttle is a flag list, so it is a bar chart rather than a Pareto axis.
 
 | Plot | File |
 |------|------|
-| Turn accuracy vs wall time | [pareto_wall_h.png](plots/pareto_wall_h.png) |
-| Turn accuracy vs energy | [pareto_energy_kj.png](plots/pareto_energy_kj.png) |
+| Turn accuracy vs wall time (latency) | [pareto_wall_h.png](plots/pareto_wall_h.png) |
+| Turn accuracy vs energy (power) | [pareto_energy_kj.png](plots/pareto_energy_kj.png) |
 | Turn accuracy vs peak RSS | [pareto_peak_gib.png](plots/pareto_peak_gib.png) |
+| Turn accuracy vs average temperature | [pareto_temp_c_avg.png](plots/pareto_temp_c_avg.png) |
 | Turn accuracy vs decode tok/s | [pareto_decode_tok_s.png](plots/pareto_decode_tok_s.png) |
+| Latency bars | [bar_wall_h.png](plots/bar_wall_h.png) |
+| Power bars | [bar_energy_kj.png](plots/bar_energy_kj.png) |
+| Peak RSS bars | [bar_peak_gib.png](plots/bar_peak_gib.png) |
+| Average temperature bars | [bar_temp_c_avg.png](plots/bar_temp_c_avg.png) |
+| Throttle flags | [bar_throttle.png](plots/bar_throttle.png) |
 
 ![Turn accuracy vs 12-test wall time](plots/pareto_wall_h.png)
 ![Turn accuracy vs 12-test energy](plots/pareto_energy_kj.png)
 ![Turn accuracy vs peak RSS](plots/pareto_peak_gib.png)
+![Turn accuracy vs average temperature](plots/pareto_temp_c_avg.png)
 ![Turn accuracy vs decode tok/s](plots/pareto_decode_tok_s.png)
+
+![12-test latency](plots/bar_wall_h.png)
+![12-test energy](plots/bar_energy_kj.png)
+![12-test peak RSS](plots/bar_peak_gib.png)
+![12-test average temperature](plots/bar_temp_c_avg.png)
+![12-test throttle flags](plots/bar_throttle.png)
 
 **Task → metrics (summary):** **3b/3c** [above](#task-3b--memory-breakdown-handout); **4a/4c** [below](#task-4a-and-4c--runtime-serving-handout); **3f** BF16 **25% / 58%**, Q8+cache Pi **50% / 74%**, fine-tuned Q4 + checker Pi **75% / 92%**, Q4 imatrix + filter Pi **25% / 60%**, Q4 imatrix + checker Pi **58% / 82%**; **5b** Q4 imatrix (discard on task 118); **5d** / **5f–5g** [cancelled](#task-5d--kv-on-early-detail-handout); **8a–8c** [integration](#tasks-8a--8b--8c--integration-final-stack).
 
