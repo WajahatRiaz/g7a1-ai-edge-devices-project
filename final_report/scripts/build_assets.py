@@ -268,10 +268,11 @@ tab("energy", "lrrrrr", r" & & \multicolumn{3}{c}{J per generated token} & \\" "
 
 # ----------------------------------------------------------------- figures
 # Black and white print style at final IEEE width (3.5 in column, 7.16 in page): white, hatched or solid black fills with black edges, boxed axes, serif type.
-COL, FULL, INK = 3.5, 7.16, "black"
-PLAIN, FOCUS, SOLID = dict(facecolor="white"), dict(facecolor="white", hatch="//////"), dict(facecolor="black")
+COL, FULL, INK = 3.5, 7.16, "#08306B"
+SC = dict(q8_12="#9ECAE1", q4f_12="#6BAED6", q4c_12="#2171B5", ft_12="#08306B")
+PLAIN, FOCUS, SOLID = dict(facecolor="#DEEBF7"), dict(facecolor="#6BAED6", hatch="//////"), dict(facecolor="#2171B5")
 EDGE = dict(edgecolor=INK, lw=.7)
-plt.rcParams.update({"font.family": "STIXGeneral", "mathtext.fontset": "stix", "font.size": 8.5, "axes.edgecolor": INK, "axes.linewidth": .7, "axes.titlesize": 9, "axes.axisbelow": True,
+plt.rcParams.update({"font.family": "STIXGeneral", "mathtext.fontset": "stix", "font.size": 8.5, "axes.edgecolor": "black", "axes.linewidth": .7, "axes.titlesize": 9, "axes.axisbelow": True,
     "xtick.direction": "in", "ytick.direction": "in", "xtick.top": True, "ytick.right": True, "hatch.linewidth": .5, "legend.fontsize": 8.5, "legend.frameon": False,
     "pdf.fonttype": 42, "lines.linewidth": 1, "lines.color": INK})
 STY = dict(q8_12=dict(ls="--", marker="o", mfc="white"), q4f_12=dict(ls=":", marker="^", mfc="white"), q4c_12=dict(ls="-.", marker="s", mfc="white"), ft_12=dict(ls="-", marker="o", mfc=INK))
@@ -287,7 +288,7 @@ def new(w, h, *shape, **k): return plt.subplots(*(shape or (1, 1)), figsize=(w, 
 
 
 def hbars(ax, labels, vals, focus, fmt=lambda v: f"{v:.1f}", log=False, sd=None, seeds=None):
-    y = range(len(vals)); ax.barh(y, vals, height=.62, facecolor="white", hatch=["//////" if f else "" for f in focus], xerr=[s or float("nan") for s in sd] if sd else None, error_kw=dict(ecolor=INK, lw=.8, capsize=1.8), **EDGE)
+    y = range(len(vals)); ax.barh(y, vals, height=.62, color=["#6BAED6" if f else "#C6DBEF" for f in focus], hatch=["//////" if f else "" for f in focus], xerr=[s or float("nan") for s in sd] if sd else None, error_kw=dict(ecolor=INK, lw=.8, capsize=1.8), **EDGE)
     ax.set_yticks(list(y), labels); ax.set_ylim(len(vals) - .4, -.6); ax.tick_params(axis="y", length=0)
     if log: plain_log(ax)
     for i, v in enumerate(vals):
@@ -322,14 +323,14 @@ ax[0].set_ylabel("minutes (scales differ)"); ax[3].legend(loc="upper right"); sa
 fig, ax = new(FULL, 2.2, 1, 3, width_ratios=[1.1, 1.1, .8])
 acc(ax[0], [("long", "Q8, full outputs"), ("q8_f", "Q8, filter"), ("q4_f", "Q4, filter"), ("q4i_f", "Q4 imatrix, filter"), ("final_q8_checker_nudge", "Q8, checker"), ("drop2", "Q8, 2 blocks cut"), ("drop2r", "same, LoRA")], "(a) Test tasks", ("final_q8_checker_nudge",))
 acc(ax[1], [("q4", "Q4, filter"), ("q4_t256", "Q4, thinking ≤ 256"), ("r3_q8_rules", "Q8, rules only"), ("r3_q8_checker_nudge", "Q8, checker"), ("r3_q4_checker_nudge", "Q4, checker"), ("r3_ft_q8_checker_nudge", "Tuned Q8, checker"), ("r4_ft_q4_checker_nudge", "Tuned Q4, checker")], "(b) Practice tasks", ("r3_q8_checker_nudge", "r3_q4_checker_nudge", "r3_ft_q8_checker_nudge", "r4_ft_q4_checker_nudge"))
-ft = load("finetune/finetune.json"); tr = ft["train"]; ax[2].plot(range(10, len(tr) + 1), [sum(tr[i - 10:i]) / 10 for i in range(10, len(tr) + 1)], color=INK, lw=.7, label="training"); ax[2].plot(*zip(*ft["validation"]), color=INK, ls="--", marker="o", mfc="white", ms=4, label="validation")
+ft = load("finetune/finetune.json"); tr = ft["train"]; ax[2].plot(range(10, len(tr) + 1), [sum(tr[i - 10:i]) / 10 for i in range(10, len(tr) + 1)], color="#6BAED6", lw=.7, label="training"); ax[2].plot(*zip(*ft["validation"]), color=INK, ls="--", marker="o", mfc="white", ms=4, label="validation")
 ax[2].set(title="(c) LoRA loss", xlabel="step", ylim=(0, .12)); ax[2].legend(loc="lower left"); save(fig, "host")
 
 # 4. Long trace
 fig, ax = new(COL, 2.7, 2, 1, sharex=True)
-for k, st, n in (("q8_full32", dict(ls="-", lw=.6), "full outputs"), ("q8_filter32", dict(ls=(0, (3, 1.2)), lw=1.1), "filter")):
+for k, st, n in (("q8_full32", dict(ls="-", lw=.6, color="#6BAED6"), "full outputs"), ("q8_filter32", dict(ls=(0, (3, 1.2)), lw=1.1, color="#08306B"), "filter")):
     p = RUNS[PI[k]]["device"]["series"]; X = [v["t_s"] / 60 for v in p]
-    ax[0].plot(X, [v["temp_c"] for v in p], color=INK, label=n, **st); m = max(1, len(p) // 90); ax[1].plot(X[::m], [sum(v["power_w"] or 0 for v in p[i:i + m]) / len(p[i:i + m]) for i in range(0, len(p), m)], color=INK, **st)
+    ax[0].plot(X, [v["temp_c"] for v in p], label=n, **st); m = max(1, len(p) // 90); ax[1].plot(X[::m], [sum(v["power_w"] or 0 for v in p[i:i + m]) / len(p[i:i + m]) for i in range(0, len(p), m)], **st)
 ax[0].set(ylabel="chip, °C", ylim=(40, 92)); ax[1].set(ylabel="rail power, W", xlabel="minutes", ylim=(0, 12)); ax[0].legend(loc="lower right"); save(fig, "long_trace")
 
 # 5. Pareto plots of the 12-task runs
@@ -344,12 +345,12 @@ fig, ax = new(FULL, 3.5, 2, 3, sharey=True); ax = ax.ravel()
 for a, (t, g, x, sign), off in zip(ax, AX, PO):
     pts = {k: (g(k), 2 * F[k]["turns_ok"]) for k in FOUR}
     front = [k for k in FOUR if not any(sign * pts[o][0] <= sign * pts[k][0] and pts[o][1] >= pts[k][1] and pts[o] != pts[k] for o in FOUR)]; FRONT[t] = front
-    a.plot(*zip(*sorted((pts[k] for k in front), key=lambda q: q[1])), color=INK, lw=.8, ls="--")
+    a.plot(*zip(*sorted((pts[k] for k in front), key=lambda q: q[1])), color="#6BAED6", lw=.8, ls="--")
     for k in FOUR: a.plot(*pts[k], "o", ms=5.5, color=INK, mfc=INK if k in front else "white", mew=1); note(a, SHORT[k], pts[k], off[k][:2], ha=off[k][2], linespacing=.9)
     a.set(xlabel=t, xlim=x, ylim=(52, 104), yticks=range(60, 101, 10))
 for i in (0, 3): ax[i].set_ylabel("correct turns, %")
 ax[2].tick_params(labelbottom=True); ax[5].axis("off")
-ax[5].legend(handles=[plt.Line2D([], [], marker="o", ls="", color=INK, ms=5.5, label="on the Pareto front"), plt.Line2D([], [], marker="o", ls="", color=INK, mfc="white", ms=5.5, label="dominated"), plt.Line2D([], [], color=INK, lw=.8, ls="--", label="Pareto front")], loc="center")
+ax[5].legend(handles=[plt.Line2D([], [], marker="o", ls="", color=INK, ms=5.5, label="on the Pareto front"), plt.Line2D([], [], marker="o", ls="", color=INK, mfc="white", ms=5.5, label="dominated"), plt.Line2D([], [], color="#6BAED6", lw=.8, ls="--", label="Pareto front")], loc="center")
 save(fig, "pareto12")
 
 # 6. Pareto plots of task 118: all formats. Accuracy is from the 12 test tasks, on the Pi (p) where it exists, else on Colab (h)
@@ -360,7 +361,7 @@ fig, ax = new(FULL, 2.1, 1, 3, sharey=True); FRONT118 = {}
 for a, m, t, x in zip(ax, ("wall_min", "energy_kj", "rss_gib"), ("session time, min (log scale)", "energy, kJ (log scale)", "peak memory, GiB"), ((5, 1700), (2.2, 700), (3.15, 6.2))):
     if m != "rss_gib": plain_log(a)
     front = [n for n, s, v, _ in P if not any(o[m] <= s[m] and u >= v and (o[m], u) != (s[m], v) for _, o, u, _ in P)]; FRONT118[m] = front
-    a.plot(*zip(*sorted((s[m], v) for n, s, v, _ in P if n in front)), color=INK, lw=.8, ls="--")
+    a.plot(*zip(*sorted((s[m], v) for n, s, v, _ in P if n in front)), color="#6BAED6", lw=.8, ls="--")
     for n, s, v, w_ in P:
         dx, dy, hal = OFF[n]
         if m == "rss_gib": dx, dy, hal = {"No thinking": (0, -9, "center"), "Q4, no cache": (0, -9, "center"), "Q4 + filter": (6, 5, "left")}.get(n, (dx, dy, hal))
@@ -370,16 +371,16 @@ ax[0].set_ylabel("correct turns, %"); save(fig, "pareto118")
 
 # 7. The four 12-task runs over time
 fig, ax = new(FULL, 1.95, 1, 2)
-for k, n, st in (("q8_12", "Q8 + cache (one sample per 10 min)", dict(ls="--", lw=.9, marker="o", mfc="white", ms=3, zorder=3)), ("ft_12", "Tuned Q4 + checker", dict(ls="-", lw=.6))):
-    p = RUNS[PI[k]]["device"]["series"]; ax[0].plot([v["t_s"] / 3600 for v in p], [v["temp_c"] for v in p], color=INK, label=n, **st)
+for k, n, st in (("q8_12", "Q8 + cache (one sample per 10 min)", dict(ls="--", lw=.9, marker="o", mfc="white", ms=3, zorder=3, color="#6BAED6")), ("ft_12", "Tuned Q4 + checker", dict(ls="-", lw=.6, color="#08306B"))):
+    p = RUNS[PI[k]]["device"]["series"]; ax[0].plot([v["t_s"] / 3600 for v in p], [v["temp_c"] for v in p], label=n, **st)
 for k in FOUR:
-    p = [(v["t_s"] / 3600, v["rss_bytes"] / GIB) for v in RUNS[PI[k]]["device"]["series"] if v.get("rss_bytes")]; ax[1].plot(*zip(*p), color=INK, lw=.9, ms=3.4, markevery=max(1, len(p) // 9), label=NAME[k], **STY[k])
+    p = [(v["t_s"] / 3600, v["rss_bytes"] / GIB) for v in RUNS[PI[k]]["device"]["series"] if v.get("rss_bytes")]; ax[1].plot(*zip(*p), color=SC[k], lw=.9, ms=3.4, markevery=max(1, len(p) // 9), label=NAME[k], **STY[k])
 ax[0].set(title="(a) Chip temperature, °C", xlabel="hours", ylim=(40, 92)); ax[1].set(title="(b) Server memory, GiB", xlabel="hours", ylim=(0, 7), yticks=range(0, 8, 2)); ax[0].legend(loc="lower right"); ax[1].legend(loc="lower right", ncol=2); save(fig, "trace12")
 
 # 8. Decode model
 fig, ax = new(FULL, 2.1, 1, 2)
-for k, m, mf, ls in (("bf16_cache", "o", INK, "-"), ("bf16_kv", "o", "white", "--"), ("fp16", "^", INK, "-"), ("q8", "s", "white", "-"), ("q4", "D", INK, ":")):
-    X = [v["ctx"] for v in SW[k]]; ax[0].plot(X, [1e3 / v["dec"] for v in SW[k]], color=INK, marker=m, mfc=mf, ms=4, ls=ls, label="BF16" if k == "bf16_cache" else NAME[k]); ax[1].plot(X, [traffic(k, v) for v in SW[k]], color=INK, marker=m, mfc=mf, ms=4, ls=ls)
+for (k, m, mf, ls), C in zip((("bf16_cache", "o", INK, "-"), ("bf16_kv", "o", "white", "--"), ("fp16", "^", INK, "-"), ("q8", "s", "white", "-"), ("q4", "D", INK, ":")), ("#08306B", "#4292C6", "#2171B5", "#6BAED6", "#08519C")):
+    X = [v["ctx"] for v in SW[k]]; ax[0].plot(X, [1e3 / v["dec"] for v in SW[k]], color=C, marker=m, mfc=(C if mf == INK else "white"), ms=4, ls=ls, label="BF16" if k == "bf16_cache" else NAME[k]); ax[1].plot(X, [traffic(k, v) for v in SW[k]], color=C, marker=m, mfc=(C if mf == INK else "white"), ms=4, ls=ls)
 ax[1].axhline(NOMINAL_BW / 1e9, color=INK, lw=.7, ls=":"); note(ax[1], "17.1 GB/s, nominal (not measured)", (488, 17.1), (0, 6))
 ax[0].set(title="(a) Decode time per token, ms", xlabel="context, tokens", ylim=(0, 1180), xticks=[488, 1951, 3901]); ax[1].set(title="(b) Implied memory traffic, GB/s", xlabel="context, tokens", ylim=(0, 20), xticks=[488, 1951, 3901])
 fig.legend(*ax[0].get_legend_handles_labels(), loc="outside lower center", ncol=5); save(fig, "decode_model")
@@ -391,8 +392,8 @@ ax.set_yticks(list(y), [NAME[m[0]] for m in mem]); ax.set_ylim(len(mem) - .4, -.
 
 # 10. Energy per token
 fig, ax = new(FULL, 2.1, 1, 2, width_ratios=[1, 1.25])
-ax[0].boxplot([EN[k]["values"] for k in FOUR], tick_labels=["Q8 +\ncache", "Q4 +\nfilter", "Q4 +\nchecker", "Tuned Q4\n+ checker"], widths=.5, boxprops=dict(lw=.8), medianprops=dict(color=INK, lw=1.6), whiskerprops=dict(lw=.8), capprops=dict(lw=.8), flierprops=dict(marker="o", ms=2.6, mfc="white", mew=.6))
-for k in FOUR: ax[1].plot(EN[k]["tokens"], EN[k]["values"], ls="", color=INK, marker=STY[k]["marker"], mfc=STY[k]["mfc"], ms=3, mew=.6, label=NAME[k])
+ax[0].boxplot([EN[k]["values"] for k in FOUR], tick_labels=["Q8 +\ncache", "Q4 +\nfilter", "Q4 +\nchecker", "Tuned Q4\n+ checker"], widths=.5, patch_artist=True, boxprops=dict(lw=.8, facecolor="#C6DBEF", edgecolor=INK), medianprops=dict(color=INK, lw=1.6), whiskerprops=dict(lw=.8), capprops=dict(lw=.8), flierprops=dict(marker="o", ms=2.6, mfc="white", mew=.6))
+for k in FOUR: ax[1].plot(EN[k]["tokens"], EN[k]["values"], ls="", color=SC[k], marker=STY[k]["marker"], mfc=STY[k]["mfc"], ms=3, mew=.6, label=NAME[k])
 for a in ax: a.set_yscale("log"); a.set_yticks([3, 5, 10, 30, 100], ["3", "5", "10", "30", "100"]); a.yaxis.set_minor_formatter(matplotlib.ticker.NullFormatter()); a.set_ylim(2.4, 120)
 plain_log(ax[1]); ax[0].set(title="(a) Distribution over requests", ylabel="J per generated token"); ax[1].set(title="(b) Against the length of the answer", xlabel="tokens generated in the request"); ax[1].legend(loc="upper right"); save(fig, "energy")
 

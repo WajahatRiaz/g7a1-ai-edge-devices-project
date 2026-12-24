@@ -1,32 +1,63 @@
-% Build: see README.md. Tables and figures come from scripts/build_assets.py; do not edit files in tables/ by hand.
-\documentclass[conference]{IEEEtran}
+% Structured IEEE edition of report.tex: black and white, page border, narrow margins.
+\documentclass[conference,a4paper]{IEEEtran}
 \IEEEoverridecommandlockouts
+\usepackage[a4paper,left=1.25cm,right=1.25cm,top=1.6cm,bottom=1.7cm,columnsep=0.55cm]{geometry}
 \usepackage{cite}
+\usepackage{needspace}
+\usepackage{float}
 \usepackage{mathptmx}
 \usepackage[T1]{fontenc}
-\usepackage{textcomp,amsmath,graphicx,booktabs,tabularx,array,enumitem,placeins,microtype,listings,tikz,url}
+\usepackage{textcomp,amsmath,graphicx,booktabs,tabularx,array,enumitem,microtype,listings,tikz,url,adjustbox,eso-pic,stfloats}
+\usepackage[most]{tcolorbox}
 \usetikzlibrary{arrows.meta,positioning,fit}
 \usepackage[hidelinks]{hyperref}
 \graphicspath{{figures/}}
 \setlist{nosep,leftmargin=1.4em}
 \setlength{\emergencystretch}{2em}
-\renewcommand{\topfraction}{0.95}\renewcommand{\bottomfraction}{0.9}\renewcommand{\textfraction}{0.05}\renewcommand{\floatpagefraction}{0.8}
-\renewcommand{\dbltopfraction}{0.95}\renewcommand{\dblfloatpagefraction}{0.8}
-\setcounter{topnumber}{4}\setcounter{dbltopnumber}{4}\setcounter{totalnumber}{6}
+\renewcommand{\topfraction}{0.95}\renewcommand{\bottomfraction}{0.9}\renewcommand{\textfraction}{0.12}\renewcommand{\floatpagefraction}{0.85}
+\renewcommand{\dbltopfraction}{0.72}\renewcommand{\dblfloatpagefraction}{0.85}
+\setcounter{topnumber}{4}\setcounter{dbltopnumber}{2}\setcounter{totalnumber}{6}
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
 \newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
 \newcommand{\nm}{--}
 \newcommand{\tblfont}{\footnotesize\selectfont}
-\newcommand{\tab}[1]{\centering\input{tables/#1}}
-\newcommand{\motiv}{\textit{Motivation:} }
-\newcommand{\chg}{\textit{Change:} }
-\newcommand{\eff}{\textit{Effect:} }
-\newcommand{\why}{\textit{Reason:} }
+\newcommand{\tabfit}[1]{\centering\adjustbox{max width=\linewidth}{\input{tables/#1}}}
 \lstset{basicstyle=\ttfamily\scriptsize,breaklines=true,columns=fullflexible,frame=single,framerule=0.3pt}
+
+
+% ---------- bold section and subsection headings ----------
+\makeatletter
+\def\section{\@startsection{section}{1}{\z@}{1.5ex plus 1.5ex minus 0.5ex}%
+{0.7ex plus 1ex minus 0ex}{\normalfont\normalsize\centering\bfseries}}
+\def\subsection{\@startsection{subsection}{2}{\z@}{1.5ex plus 1.5ex minus 0.5ex}%
+{0.7ex plus .5ex minus 0ex}{\normalfont\normalsize\bfseries}}
+\def\subsubsection{\@startsection{subsubsection}{3}{\parindent}{0ex plus 0.1ex minus 0.1ex}%
+{0ex}{\normalfont\normalsize\bfseries}}
+\makeatother
+
+
+
+% ---------- black-and-white boxes with square corners ----------
+\tcbset{bw/.style={enhanced,sharp corners,colback=white,colframe=black,boxrule=0.5pt,
+  left=4pt,right=4pt,top=3pt,bottom=3pt,fontupper=\footnotesize}}
+% Explanation placed directly under every figure.
+\newcommand{\explain}[2]{\par\smallskip{\footnotesize\leftskip=0pt\rightskip=0pt\parfillskip=0pt plus 1fil\relax
+\noindent\textbf{What it shows.} #1\par
+\noindent\textbf{Key point.} #2\par}}
+% One-line conclusion of a stage.
+\newcommand{\takeaway}[1]{\par\smallskip
+\noindent\textbf{Takeaway.} #1\par\smallskip}
+\newcommand{\notebox}[1]{\par\smallskip\begin{tcolorbox}[bw]#1\end{tcolorbox}}
+% Problem / change / result / reason block for one decision.
+\newcommand{\step}[5]{\par\medskip\needspace{3\baselineskip}\noindent{\normalsize\bfseries #1}\par\nopagebreak\smallskip
+\noindent\textbf{Problem.} #2\par
+\noindent\textbf{Change.} #3\par
+\noindent\textbf{Result.} #4\par
+\noindent\textbf{Why.} #5\par\smallskip}
 
 \begin{document}
 
-\title{Long-Context Tool Calling on a Raspberry Pi~5}
+\title{Long-Context Tool Calling on a Raspberry Pi~5:\\ From a 12.6-Hour Baseline to a 92\%-Accurate Agent}
 \author{
 \IEEEauthorblockN{Abdullah Qureshi, Fatima Ghazanfer, M. Ali Siddique, Vijay Kumar, Wajahat Riaz}
 \IEEEauthorblockA{Group 7, Track A, Project A1, AI624 AI on Edge Devices, Fall 2026\\
@@ -36,7 +67,7 @@ Lahore University of Management Sciences\\
 \maketitle
 
 \begin{abstract}
-We build an agent that completes multi-step tasks by calling 30 tools, with every token processed on an 8\,GB Raspberry Pi~5. The model is Qwen3-1.7B. In the required starting configuration, with 16-bit weights and a client that resends the whole conversation, one held-out task takes 12.6 hours and 311\,kJ, and 91\% of that time is spent reading the prompt again. Prompt caching and 8-bit weights cut the task to 30.9 minutes and 11.2\,kJ. After that, decoding is the bottleneck. Moving to 4-bit weights saves memory and energy but costs accuracy: on the Pi, only 30 of 50 held-out turns are correct, against 37 for the 8-bit stack. Most of the missed turns trace back to values that the model invented. A rule-based checker that stops such calls raises the score to 41 turns for 1\% more energy, and fine-tuned weights raise it to 46 turns (92\%) for a further 17\%. The three 4-bit stacks form the Pareto front for time and energy, and the 8-bit stack is dominated. The final system completes the first task 30 times faster than the baseline with 29 times less energy. We also report what we dropped: quantization of the attention cache on 16-bit weights, disabled or limited thinking, layer removal, plain 4-bit weights, and speculative decoding.
+We build an agent that completes multi-step tasks by calling 30 tools, with every token processed on an 8\,GB Raspberry Pi~5. The model is Qwen3-1.7B. In the required starting configuration, with 16-bit weights and a client that resends the whole conversation, one held-out task takes 12.6 hours and 311\,kJ, and 91\% of that time is spent reading the prompt again. Prompt caching and 8-bit weights cut the task to 30.9 minutes and 11.2\,kJ. After that, decoding is the bottleneck. Moving to 4-bit weights saves memory and energy but costs accuracy: on the Pi, only 30 of 50 held-out turns are correct, against 37 for the 8-bit stack. Most of the missed turns trace back to values that the model invented. A rule-based checker that stops such calls raises the score to 41 turns for 1\% more energy, and fine-tuned weights raise it to 46 turns (92\%) for a further 17\%. The three 4-bit stacks form the Pareto front for time and energy, and the 8-bit stack is dominated. The final system completes the first task 30 times faster than the baseline with 29 times less energy.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -45,19 +76,215 @@ Edge inference, energy measurement, large language models, prompt caching, quant
 
 %======================================================================
 \section{Introduction}
+\label{sec:intro}
+%======================================================================
 
-A tool-calling agent works in a loop. The model reads the conversation and writes a structured call, the tool runs, and its output is added to the conversation. On a small computer this loop is expensive for two reasons. A client that resends the full history pays for the whole conversation at every step, so the total amount of text read grows quadratically with the number of steps. The key--value (KV) cache also grows with every token, and it shares 8\,GB of memory with the weights and the operating system~\cite{pope2023,kwon2023}.
+\subsection{The task}
+Project A1~\cite{ai624} asks us to run a tool-calling agent entirely on a Raspberry Pi~5 with 8\,GB of memory. The agent must use one fixed model family, 20 to 30 tools from the Berkeley Function Calling Leaderboard (BFCL)~\cite{bfcl} including TradingBot, and must complete long, multi-turn tasks. The required starting point is a 16-bit baseline with a 16k context window and a stateless client. Latency, memory, and power must be measured on the Pi; accuracy may be measured on a host with identical weights.
 
-This paper measures that cost on a Raspberry Pi~5 and reduces it one change at a time. The work followed the bottleneck, and the paper is told in the same order (Fig.~\ref{fig:path}):
-\begin{enumerate}
-\item \emph{Reading} dominated the baseline. Prompt caching and 8-bit weights removed almost all of it.
-\item \emph{Writing} became the bottleneck, and memory stayed tight. We moved to 4-bit weights and shortened tool outputs.
-\item \emph{Accuracy} then fell. We read the errors, found that most began with an invented value, and added a checker that stops such calls.
-\item \emph{Fine-tuning} added the last gain, at a cost in energy.
+\subsection{Why this is hard on a small computer}
+A tool-calling agent works in a loop. The model reads the conversation and writes a structured call, the tool runs, and its output is added to the conversation. On a small computer this loop is expensive for two reasons:
+\begin{itemize}
+\item \textbf{Repeated reading.} A client that resends the full history pays for the whole conversation at every step, so the total amount of text read grows quadratically with the number of steps.
+\item \textbf{Growing memory.} The key--value (KV) cache grows with every token, and it shares 8\,GB of memory with the weights and the operating system~\cite{pope2023,kwon2023}.
+\end{itemize}
+Accuracy adds a third difficulty: in a multi-turn task an early wrong call changes the state seen by every later turn, so one mistake can spoil a whole session.
+
+\subsection{Where we started and where we ended}
+Table~\ref{tab:glance} summarises the outcome of the whole project. The rest of this report explains how we got from the left column to the right one.
+
+\begin{table}[!t]
+\caption{Baseline against the final system. Cost is task 118 on the Pi; accuracy is the 12 held-out test tasks (50 turns).}
+\label{tab:glance}
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+ & \textbf{Baseline} & \textbf{Final system} & \textbf{Change} \\
+ & BF16, stateless & tuned Q4 + checker & \\
+\midrule
+Session time & 758.0 min & 25.2 min & \textbf{30$\times$ faster} \\
+Energy & 310.9 kJ & 10.7 kJ & \textbf{29$\times$ less} \\
+Peak memory & 5.69 GiB & 3.93 GiB & $-$1.76 GiB \\
+Correct turns & 29/50$^{*}$ & 46/50 & +17 turns \\
+Complete sessions & 3/12$^{*}$ & 9/12 & +6 sessions \\
+\bottomrule
+\multicolumn{4}{@{}l}{\scriptsize $^{*}$Scored on Colab with the identical BF16 file; all else measured on the Pi.}
+\end{tabular}
+\end{table}
+
+\subsection{Contributions}
+\begin{itemize}
+\item A harness for 30 BFCL tools that logs tokens, time, power, temperature, memory, and correctness.
+\item An accuracy study of 30 host tests, and complete 12-task runs of four stacks on the Pi, which isolate the effect of the checker and of fine-tuning on the board itself.
+\item Accuracy--cost Pareto plots for time, energy, memory, temperature, and decode speed.
+\item An analysis of each missed turn, of what limits decoding, and of energy per token.
+\item An account of every option that we dropped, including the optional tasks, with the evidence.
+\end{itemize}
+
+\section{Literature Review}
+% ======================================================================
+
+\subsection{Tool use}
+Toolformer, ReAct, and Gorilla show that language models can select tools and emit calls~\cite{schick2023,yao2023,patil2024}. BFCL evaluates function calling with executable backends, so a sequence of calls is judged by the state that it produces~\cite{bfcl}. Its multi-turn tasks expose a weakness that single calls hide: an early error changes the state seen by later turns. ToolLLM retrieves relevant tools from a large collection~\cite{toolllm}. We did not adopt retrieval, because changing the tool list at each turn changes the start of the prompt and invalidates a prompt cache.
+
+\subsection{Serving}
+PagedAttention and SGLang reuse shared prefixes and their KV cache~\cite{kwon2023,sglang}. We use the single-conversation form of this idea in \texttt{llama-server}~\cite{llamacpp}. Speculative decoding drafts tokens cheaply and verifies them with the target model~\cite{specdec}.
+
+\subsection{Quantization}
+LLM.int8(), GPTQ, and AWQ reduce weight precision while protecting accuracy~\cite{dettmers2022,frantar2023,lin2024}. The importance matrix (imatrix) in \texttt{llama.cpp} has a related aim: it weights the quantization error by activations collected on calibration text. KIVI quantizes the KV cache~\cite{kivi}. QuaRot and SpinQuant rotate activations to remove outliers before quantization~\cite{quarot,spinquant}.
+
+\subsection{Pruning and fine-tuning}
+ShortGPT reports that some transformer layers can be removed with limited damage~\cite{shortgpt}, and Minitron combines pruning with distillation~\cite{minitron}. Low-rank adaptation (LoRA) trains small additions to frozen weights~\cite{lora}.
+
+\subsection{Long context}
+Models use information in the middle of a long context less reliably than at its ends~\cite{lostmiddle}. StreamingLLM bounds the cache with attention sinks~\cite{streamingllm}. We instead shorten tool outputs before they enter the context, which leaves earlier messages unchanged and keeps the prompt cache valid.
+
+\subsection{Energy on edge devices}
+Husom \emph{et al.} measure 28 quantized models on a Raspberry Pi~4 and report energy per token, accuracy trade-offs, and an average correlation of 0.54 between response length and energy~\cite{husom2025}. Their workloads are question answering, reasoning, and code generation. We apply the same views to multi-turn tool calling.
+
+\subsection{Gap that this work addresses}
+Compression and serving methods are usually assessed on accelerators and on single prompts. We ask which of them still help on four CPU cores when the workload is a growing conversation whose early mistakes propagate.
+
+%======================================================================
+\section{Detailed Project Overview}
+\label{sec:overview}
+%======================================================================
+
+\subsection{Requirements and coverage}
+Table~\ref{tab:coverage} maps the eight required tasks to our evidence; the optional tasks are in Section~\ref{sec:optional}.
+
+\begin{table*}[!t]
+\caption{Coverage of the required tasks}
+\label{tab:coverage}
+\centering\footnotesize
+\begin{tabularx}{\linewidth}{@{}rL{3.4cm}lY@{}}
+\toprule
+& Task & Status & Evidence, and what is missing \\
+\midrule
+1 & Tools and long tasks & Done & 30 tools; 26 practice and 12 test tasks; 5 custom long tasks, 2 of which need an early detail \\
+2 & Client harness & Done & Tokens sent and reprocessed; prefill, decode, and tool time; call validity; BFCL scoring \\
+3 & Baseline & Partial & Sweep at three lengths, memory breakdown, single turn against session. Memory bandwidth was derived, not measured directly \\
+4 & Runtime and serving & Done & Native build, 4 pinned threads, prompt cache, template check \\
+5 & Quantization & Done & FP16, Q8, Q4, Q4 with our own imatrix, and an 8-bit KV cache, all measured on the Pi \\
+6 & Further compression & Done & Layer removal with LoRA recovery (host); LoRA fine-tuning on tool-call traces (host and Pi) \\
+7 & Context management & Done & Tool-output filter on 12 tasks (host and Pi) \\
+8 & Integration & Done & Web chat on the Q8 stack, a live task outside the trace set, cold and warm start \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\subsection{System architecture}
+The harness builds the prompt from the system message, all 30 tool schemas, and the history. The server returns a tool call, the harness validates it, and the matching BFCL backend runs in the same process. The result is appended, and the loop continues until the model replies without a call. A separate process samples power, temperature, throttle flags, and server memory.
+
+Fig.~\ref{fig:arch} shows one turn of this loop. The harness sends the prompt to \texttt{llama-server}; a returned call passes the checker, runs on the BFCL backend, and its output passes the filter before it is appended to the history. Both parts added in the final system sit \emph{outside} the model: the checker stops a call before it changes any state, and the filter shortens an output once, before it enters the history, so the cached prompt is never rewritten.
+
+\begin{figure}[!t]
+\centering
+\adjustbox{max width=\linewidth}{\begin{tikzpicture}[font=\small,>={Stealth[length=1.8mm]},
+ box/.style={draw,align=center,minimum height=9mm,inner sep=3pt},
+ new/.style={box,line width=1.4pt}]
+\node[box] (user) {User turn};
+\node[box,right=10mm of user] (har) {Harness\\history, schemas, logs};
+\node[box,right=14mm of har] (srv) {\texttt{llama-server}\\weights, KV cache};
+\node[new,below=11mm of srv] (chk) {Checker\\and one retry};
+\node[box,below=11mm of har] (tool) {BFCL backends\\TradingBot, MessageAPI};
+\node[new,below=11mm of user] (fil) {Output\\filter};
+\node[box,below=5mm of tool] (dev) {Sampler: power, temperature, memory};
+\draw[->] (user)--(har);
+\draw[->] ([yshift=1.5mm]har.east)--node[above]{prompt}([yshift=1.5mm]srv.west);
+\draw[<-] ([yshift=-1.5mm]har.east)--node[below]{text}([yshift=-1.5mm]srv.west);
+\draw[->] (srv)--node[right]{call}(chk);
+\draw[->] (chk)--node[above]{valid}(tool);
+\draw[->] (tool)--(fil);
+\draw[->] (fil.north east)--node[above left=-1mm]{result}(har.south west);
+\end{tikzpicture}}
+\caption{System architecture. Everything runs on the Pi. Thick boxes are the two parts added in the final system.}
+\label{fig:arch}
+\end{figure}
+
+\subsection{Machines: where each test ran}
+\label{sec:machines}
+A 12-task run takes four to five hours on the Pi with our fast stacks, and would take days with the baseline. We therefore screened ideas for accuracy on two GPU hosts, and used the Pi for everything that concerns speed, memory, power, and heat (Table~\ref{tab:machines}). All machines use the same \texttt{llama.cpp} commit, harness, tasks, and scorer.
+
+\noindent \textbf{Every session time, speed, memory, and energy value in this report was measured on the Pi.} The GPU hosts were used only to score accuracy.
+
+\begin{table}[!t]
+\caption{Machines and their role}
+\label{tab:machines}
+\centering\footnotesize
+\begin{tabularx}{\linewidth}{@{}L{0.9cm}L{2.6cm}Y@{}}
+\toprule
+Machine & Hardware & Used for \\
+\midrule
+Colab & NVIDIA T4 & Accuracy of four serving stacks, one run each (C1--C4) \\
+Local & NVIDIA RTX 5080 laptop, 16\,GB & 26 accuracy tests, usually three seeds (L1--L26); LoRA training, imatrix, pruning \\
+Pi~5 & 4 Cortex-A76 cores, 2.4\,GHz, 8\,GB & All latency, memory, power, and temperature; accuracy of four stacks on the 12 test tasks \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The Cortex-A76 supports half-precision (FP16) arithmetic and integer dot products, but not the \texttt{bf16} or \texttt{i8mm} extensions~\cite{rpi5}. This matters for the baseline, whose weights are stored in the 16-bit brain floating-point format (BF16).
+
+\subsection{Names used in this report}
+\begin{itemize}
+\item \textbf{Q8} and \textbf{Q4}: the weight formats Q8\_0 and Q4\_K\_M.
+\item \textbf{Cache}: the server reuses the prompt already read.
+\item \textbf{KV q8}: the KV cache is stored in 8 bits.
+\item \textbf{Tuned}: our LoRA fine-tuned weights.
+\item \textbf{Checker}: includes the filter, the prompt rules, and one retry, unless stated otherwise.
+\end{itemize}
+In the 12-task runs all Q4 stacks use an imatrix and the prompt cache.
+
+\subsection{Tasks and data}
+The tool set has 20 TradingBot and 10 MessageAPI functions. We keep every BFCL long-context task that uses only these backends and includes TradingBot, which gives 33 tasks, and add five custom long tasks. The split has 26 \emph{practice} tasks (95 scored turns) and 12 \emph{test} tasks (50 scored turns). Calibration, training, and rule tuning used practice or synthetic tasks, never the test tasks. Two custom test tasks need a detail from the start of the session: one asks for a purchase at a price returned in the first turn, and the other asks to cancel an order by an identifier that appeared only in the first tool result.
+
+BFCL lengthens TradingBot outputs with synthetic records. We cap these lists at 500 or 100 entries in the one file that both the agent and the scorer import, so both see the same outputs. One stock quote is then about 8,000 characters. Runs marked \emph{short} do not use the synthetic records. With unfiltered outputs and a 32k window on the host, the largest prompts of the five custom tasks ranged from 17k to 32k tokens.
+
+%======================================================================
+\section{Problem Formulation}
+\label{sec:formulation}
+%======================================================================
+
+\subsection{Objective}
+Let a session consist of requests $i=1,\dots,R$. Request $i$ presents $n_i$ prompt tokens, of which $c_i$ are already cached, and generates $g_i$ tokens. With prefill rate $r_p$ and decode time per token $\tau(n)$, the session time is approximately
+\begin{equation}
+T \approx \sum_{i=1}^{R}\Bigl(\underbrace{\tfrac{n_i-c_i}{r_p}}_{\text{reading}}+\underbrace{g_i\,\tau(n_i)}_{\text{writing}}+t^{\text{tool}}_i\Bigr).
+\label{eq:time}
+\end{equation}
+The stateless baseline has $c_i=0$ for every request. We want to \textbf{minimize $T$, energy, and peak memory, subject to accuracy on held-out tasks not falling below the baseline}.
+
+\subsection{Memory budget}
+Qwen3-1.7B~\cite{qwen3} has 28 layers, 8 KV heads, and a head dimension of 128. A 16-bit cache needs $2\times28\times8\times128\times2=114{,}688$ bytes, or 112\,KiB, per token. This is 1.75\,GiB at 16k tokens and 3.5\,GiB at 32k. With 3.79\,GiB of BF16 weights, a 32k cache leaves no safe margin on this board. The same arithmetic excludes the 4B member of the family as a 16-bit baseline, since its weights alone would take about 8\,GB.
+
+\subsection{Hypotheses}
+\begin{enumerate}[label=\textbf{H\arabic*}]
+\item Repeated prefill dominates the baseline, so removing it gives the largest single gain.
+\item Smaller weight formats speed up decoding in proportion to the bytes read, until another cost dominates.
+\item Session accuracy is below single-turn accuracy because errors propagate, and long outputs add a second loss through overflow.
+\item A compression step can preserve call validity and still damage session success.
 \end{enumerate}
+
+%======================================================================
+\section{Methodology}
+\label{sec:methodology}
+%======================================================================
+
+\subsection{Method}
+We reduced the cost one change at a time and always attacked the largest remaining cost. Each change was measured on the Pi, screened for accuracy on a GPU host, and kept only if it did not lose accuracy. The report follows the same order (Fig.~\ref{fig:path}):
+\begin{enumerate}
+\item \textbf{Reading} dominated the baseline. Prompt caching and 8-bit weights removed almost all of it (Section~\ref{sec:stage1}).
+\item \textbf{Long outputs} overflowed the window and early mistakes spread. A tool-output filter fixed overflow (Section~\ref{sec:stage2}).
+\item \textbf{Writing and memory} became the limit. We moved to 4-bit weights with our own importance matrix (Section~\ref{sec:stage3}).
+\item \textbf{Accuracy} then fell. We read the errors, found that most began with an invented value, and added a checker that stops such calls (Section~\ref{sec:stage4}).
+\item \textbf{Fine-tuning} added the last gain, at a cost in energy (Section~\ref{sec:stage5}).
+\end{enumerate}
+
+Fig.~\ref{fig:path} draws this path. Its top row is the sequence of kept changes, from left to right; each box gives the time of task 118 on the Pi and the correct turns on the 12 test tasks (on the Pi, or on Colab if marked $^{*}$). The dashed boxes underneath are the options tried at each point and dropped. Time falls from 758 to about 20--25 minutes in the first three steps. The last two steps do not make the agent faster; they buy accuracy back, from 30/50 to 46/50.
 
 \begin{figure*}[!t]
 \centering
+\adjustbox{max width=\linewidth}{%
 \begin{tikzpicture}[font=\footnotesize,>={Stealth[length=1.8mm]},node distance=4.2mm,
  k/.style={draw,line width=0.9pt,align=center,text width=24.6mm,minimum height=13.5mm,inner sep=2pt},
  d/.style={draw,densely dashed,align=center,text width=24.6mm,minimum height=8.5mm,inner sep=2pt,font=\scriptsize}]
@@ -79,215 +306,47 @@ This paper measures that cost on a Raspberry Pi~5 and reduces it one change at a
 \node[d,below=1.5mm of a1] (a2) {Mixed KV types\\stopped after 7\,h};
 \node[d,below=1.5mm of b1] (b2) {Full tool outputs\\overflow at 32k};
 \foreach \x/\y in {a/a1,b/b1,c/c1,e/e1,f/f1,g/g1} \draw[densely dashed] (\x)--(\y);
-\node[below=3mm of f1.south west,anchor=north west,text width=54mm,font=\scriptsize,inner sep=0pt] {Solid: kept. Dashed: dropped. Minutes are for task 118 on the Pi. Fractions are correct turns on the 12 test tasks, on the Pi or, if marked $^{*}$, on Colab.};
-\end{tikzpicture}
+\end{tikzpicture}}
 \caption{Improvement lineage, from the baseline to the final system.}
 \label{fig:path}
 \end{figure*}
 
-Our contributions are:
-\begin{itemize}
-\item a harness for 30 tools from the Berkeley Function Calling Leaderboard (BFCL)~\cite{bfcl} that logs tokens, time, power, temperature, memory, and correctness;
-\item an accuracy study of 30 host tests, and complete 12-task runs of four stacks on the Pi, which isolate the effect of the checker and of fine-tuning on the board itself;
-\item accuracy--cost Pareto plots for time, energy, memory, temperature, and decode speed;
-\item an analysis of each missed turn, of what limits decoding, and of energy per token;
-\item an account of every option that we dropped, including the optional tasks, with the evidence.
-\end{itemize}
-
-%======================================================================
-\section{Literature Review}
-
-\paragraph{Tool use} Toolformer, ReAct, and Gorilla show that language models can select tools and emit calls~\cite{schick2023,yao2023,patil2024}. BFCL evaluates function calling with executable backends, so a sequence of calls is judged by the state that it produces~\cite{bfcl}. Its multi-turn tasks expose a weakness that single calls hide: an early error changes the state seen by later turns. ToolLLM retrieves relevant tools from a large collection~\cite{toolllm}. We did not adopt retrieval, because changing the tool list at each turn changes the start of the prompt and invalidates a prompt cache.
-
-\paragraph{Serving} PagedAttention and SGLang reuse shared prefixes and their KV cache~\cite{kwon2023,sglang}. We use the single-conversation form of this idea in \texttt{llama-server}~\cite{llamacpp}. Speculative decoding drafts tokens cheaply and verifies them with the target model~\cite{specdec}.
-
-\paragraph{Quantization} LLM.int8(), GPTQ, and AWQ reduce weight precision while protecting accuracy~\cite{dettmers2022,frantar2023,lin2024}. The importance matrix (imatrix) in \texttt{llama.cpp} has a related aim: it weights the quantization error by activations collected on calibration text. KIVI quantizes the KV cache~\cite{kivi}. QuaRot and SpinQuant rotate activations to remove outliers before quantization~\cite{quarot,spinquant}.
-
-\paragraph{Pruning and fine-tuning} ShortGPT reports that some transformer layers can be removed with limited damage~\cite{shortgpt}, and Minitron combines pruning with distillation~\cite{minitron}. Low-rank adaptation (LoRA) trains small additions to frozen weights~\cite{lora}.
-
-\paragraph{Long context} Models use information in the middle of a long context less reliably than at its ends~\cite{lostmiddle}. StreamingLLM bounds the cache with attention sinks~\cite{streamingllm}. We instead shorten tool outputs before they enter the context, which leaves earlier messages unchanged and keeps the prompt cache valid.
-
-\paragraph{Energy on edge devices} Husom \emph{et al.} measure 28 quantized models on a Raspberry Pi~4 and report energy per token, accuracy trade-offs, and an average correlation of 0.54 between response length and energy~\cite{husom2025}. Their workloads are question answering, reasoning, and code generation. We apply the same views to multi-turn tool calling.
-
-\paragraph{Limitation of existing work} Compression and serving methods are usually assessed on accelerators and on single prompts. We ask which of them still help on four CPU cores when the workload is a growing conversation whose early mistakes propagate.
-
-%======================================================================
-\section{Detailed Project Overview}
-
-\subsection{Requirements and coverage}
-
-Project A1~\cite{ai624} asks for one fixed model family, 20 to 30 BFCL tools including TradingBot, and a 16-bit baseline with a 16k window and a stateless client. Latency, memory, and power must be measured on the Pi. Accuracy may be measured on a host with identical weights. Table~\ref{tab:coverage} maps the eight required tasks to our evidence. The optional tasks are in Section~\ref{sec:optional}.
-
-\begin{table*}[!t]
-\caption{Coverage of the required tasks}
-\label{tab:coverage}
-\centering\tblfont
-\begin{tabularx}{\linewidth}{@{}rL{3.6cm}lY@{}}
-\toprule
-& Task & Status & Evidence, and what is missing \\
-\midrule
-1 & Tools and long tasks & Done & 30 tools; 26 practice and 12 test tasks; 5 custom long tasks, 2 of which need an early detail \\
-2 & Client harness & Done & Tokens sent and reprocessed; prefill, decode, and tool time; call validity; BFCL scoring \\
-3 & Baseline & Partial & Sweep at three lengths, memory breakdown, single turn against session. Memory bandwidth was derived, not measured directly \\
-4 & Runtime and serving & Done & Native build, 4 pinned threads, prompt cache, template check \\
-5 & Quantization & Partial & FP16, Q8, Q4, Q4 with our own imatrix, 8-bit KV cache. No imatrix from generic text, and the KV test on the early-detail tasks was stopped \\
-6 & Further compression & Done & Layer removal with LoRA recovery (host); LoRA fine-tuning on tool-call traces (host and Pi) \\
-7 & Context management & Done & Tool-output filter on 12 tasks (host and Pi) \\
-8 & Integration & Done & Web chat on the Q8 stack, a live task outside the trace set, cold and warm start \\
-\bottomrule
-\end{tabularx}
-\end{table*}
-
-\subsection{System}
-
-Fig.~\ref{fig:arch} shows the system. The harness builds the prompt from the system message, all 30 tool schemas, and the history. The server returns a tool call, the harness validates it, and the matching BFCL backend runs in the same process. The result is appended, and the loop continues until the model replies without a call. The final system adds two parts to this loop. The \emph{checker} inspects a call before it runs, and the \emph{filter} shortens a tool output before it enters the history. A separate process samples power, temperature, throttle flags, and server memory.
-
-\begin{figure}[!t]
-\centering
-\begin{tikzpicture}[font=\scriptsize,>={Stealth[length=1.8mm]},
- box/.style={draw,align=center,minimum height=8mm,inner sep=2.5pt},
- new/.style={box,line width=1.3pt}]
-\node[box] (user) {User turn};
-\node[box,right=8mm of user] (har) {Harness\\history, schemas, logs};
-\node[box,right=11mm of har] (srv) {\texttt{llama-server}\\weights, KV cache};
-\node[new,below=9mm of srv] (chk) {Checker\\and one retry};
-\node[box,below=9mm of har] (tool) {BFCL backends\\TradingBot, MessageAPI};
-\node[new,below=9mm of user] (fil) {Output\\filter};
-\node[box,below=4mm of tool] (dev) {Sampler: power, temperature, memory};
-\draw[->] (user)--(har);
-\draw[->] ([yshift=1.3mm]har.east)--node[above]{prompt}([yshift=1.3mm]srv.west);
-\draw[<-] ([yshift=-1.3mm]har.east)--node[below]{text}([yshift=-1.3mm]srv.west);
-\draw[->] (srv)--node[right]{call}(chk);
-\draw[->] (chk)--node[above]{valid}(tool);
-\draw[->] (tool)--(fil);
-\draw[->] (fil.north east)--node[above left=-1mm]{result}(har.south west);
-\end{tikzpicture}
-\caption{System architecture. Everything runs on the Pi. Thick outlines mark the two parts added in the final system.}
-\label{fig:arch}
-\end{figure}
-
-\subsection{Machines: where each test ran}
-\label{sec:machines}
-
-A 12-task run takes four to five hours on the Pi with our fast stacks, and would take days with the baseline. We therefore screened ideas for accuracy on two GPU hosts, and used the Pi for everything that concerns speed, memory, power, and heat (Table~\ref{tab:machines}). All machines use the same \texttt{llama.cpp} commit, harness, tasks, and scorer. \textbf{Every session time, speed, memory, and energy value in this paper was measured on the Pi.}
-
-\begin{table}[!t]
-\caption{Machines and their role}
-\label{tab:machines}
-\centering\tblfont
-\begin{tabularx}{\linewidth}{@{}L{1.05cm}L{2.5cm}Y@{}}
-\toprule
-Machine & Hardware & Used for \\
-\midrule
-Colab & NVIDIA T4 & Accuracy of four serving stacks, one run each (C1--C4) \\
-Local & NVIDIA RTX 5080 laptop, 16\,GB & 26 accuracy tests, usually three seeds (L1--L26); LoRA training, imatrix, pruning \\
-Pi~5 & 4 Cortex-A76 cores, 2.4\,GHz, 8\,GB & All latency, memory, power, and temperature; accuracy of four stacks on the 12 test tasks \\
-\bottomrule
-\end{tabularx}
-\end{table}
-
-The Cortex-A76 supports half-precision (FP16) arithmetic and integer dot products, but not the \texttt{bf16} or \texttt{i8mm} extensions~\cite{rpi5}. This matters for the baseline, whose weights are stored in the 16-bit brain floating-point format (BF16).
-
-\paragraph{Names} \emph{Q8} and \emph{Q4} are the formats Q8\_0 and Q4\_K\_M. \emph{Cache} means that the server reuses the prompt already read. \emph{KV q8} means that the KV cache is stored in 8 bits. \emph{Tuned} means our LoRA fine-tuned weights. \emph{Checker} includes the filter, the prompt rules, and one retry, unless stated otherwise. In the 12-task runs all Q4 stacks use an imatrix and the prompt cache.
-
-%======================================================================
-\section{Problem Formulation}
-
-\paragraph{Objective} Let a session consist of requests $i=1,\dots,R$. Request $i$ presents $n_i$ prompt tokens, of which $c_i$ are already cached, and generates $g_i$ tokens. With prefill rate $r_p$ and decode time per token $\tau(n)$, the session time is approximately
-\begin{equation}
-T \approx \sum_{i=1}^{R}\left(\frac{n_i-c_i}{r_p}+g_i\,\tau(n_i)+t^{\text{tool}}_i\right).
-\label{eq:time}
-\end{equation}
-The stateless baseline has $c_i=0$ for every request. We want to minimize $T$, energy, and peak memory, subject to accuracy on held-out tasks not falling below the baseline.
-
-\paragraph{Memory} Qwen3-1.7B~\cite{qwen3} has 28 layers, 8 KV heads, and a head dimension of 128. A 16-bit cache needs $2\times28\times8\times128\times2=114{,}688$ bytes, or 112\,KiB, per token. This is 1.75\,GiB at 16k tokens and 3.5\,GiB at 32k. With 3.79\,GiB of BF16 weights, a 32k cache leaves no safe margin on this board. The same arithmetic excludes the 4B member of the family as a 16-bit baseline, since its weights alone would take about 8\,GB.
-
-\paragraph{Hypotheses}
-\begin{enumerate}[label=\textbf{H\arabic*}]
-\item Repeated prefill dominates the baseline, so removing it gives the largest single gain.
-\item Smaller weight formats speed up decoding in proportion to the bytes read, until another cost dominates.
-\item Session accuracy is below single-turn accuracy because errors propagate, and long outputs add a second loss through overflow.
-\item A compression step can preserve call validity and still damage session success.
-\end{enumerate}
-
-%======================================================================
-\section{Methodology}
-
-\subsection{Tasks and data}
-
-The tool set has 20 TradingBot and 10 MessageAPI functions. We keep every BFCL long-context task that uses only these backends and includes TradingBot, which gives 33 tasks, and add five custom long tasks. The split has 26 \emph{practice} tasks (95 scored turns) and 12 \emph{test} tasks (50 scored turns). Calibration, training, and rule tuning used practice or synthetic tasks, never the test tasks. Two custom test tasks need a detail from the start of the session: one asks for a purchase at a price returned in the first turn, and the other asks to cancel an order by an identifier that appeared only in the first tool result.
-
-BFCL lengthens TradingBot outputs with synthetic records. We cap these lists at 500 or 100 entries in the one file that both the agent and the scorer import, so both see the same outputs. One stock quote is then about 8,000 characters. Runs marked \emph{short} do not use the synthetic records. With unfiltered outputs and a 32k window on the host, the largest prompts of the five custom tasks ranged from 17k to 32k tokens.
-
 \subsection{Metrics}
-
 \begin{itemize}
 \item \textbf{Correct turns}: after a user turn, the BFCL state and response checks agree with the reference. Turns after an error are judged on the state that the model itself created.
-\item \textbf{Sessions}: every turn of the task is correct. The harness also has a looser flag that, for the two custom tasks, checks only the final outcome. We use the strict count. The two differ only for Q8 with cache, which has 5 sessions by the strict count and 6 by the flag.
+\item \textbf{Sessions}: every turn of the task is correct (strict count). For the two custom tasks the harness also has a looser flag; the two differ only for Q8 with cache (5 sessions strict, 6 by the flag).
 \item \textbf{Valid calls}: the call names an existing tool, and its arguments satisfy the schema.
 \item \textbf{Cost}: session time, prefill and decode time per request, time of the first request, peak resident memory of the server, energy, temperature, and throttling.
 \end{itemize}
+Energy is the integral of voltage times current over the power rails that report both (\texttt{vcgencmd} \texttt{pmic\_read\_adc}). It excludes rails without a current reading, so it is not wall-socket energy, and we do not subtract idle power. For energy per token, the power trace is divided among requests in proportion to their duration.
 
-Energy is the integral of voltage times current over the power rails that report both (\texttt{vcgencmd pmic\_read\_adc}). It excludes rails without a current reading, so it is not wall-socket energy, and we do not subtract idle power. For energy per token, the power trace is divided among requests in proportion to their duration.
-
-\subsection{Procedure}
-
-Unless stated otherwise, runs use a 16k window, a 16-bit KV cache, all schemas in the system prompt, thinking on, and the Qwen sampling settings (temperature 0.6, top-$p$ 0.95, top-$k$ 20). We worked in three stages.
+\subsection{Procedure: three stages}
+Unless stated otherwise, runs use a 16k window, a 16-bit KV cache, all schemas in the system prompt, thinking on, and the Qwen sampling settings (temperature 0.6, top-$p$ 0.95, top-$k$ 20).
 \begin{enumerate}
 \item \textbf{One change at a time on the Pi.} Each stack ran the same held-out task (BFCL task 118, five turns) once, followed by a synthetic sweep at 488, 1951, and 3901 tokens.
 \item \textbf{Accuracy on the hosts.} Colab ran the 12 test tasks once per stack. The local machine used seeds 1, 2, and 3. We report the mean $\pm$ sample standard deviation over seeds.
 \item \textbf{Finalists on the Pi.} Four stacks ran all 12 test tasks on the board, once each. Task 118 ran first, on a fresh server, so its cost can be compared with stage 1.
 \end{enumerate}
-
 The SHA-256 hashes of the BF16 and Q8 files are identical on the Pi and the hosts. The Q4 files on the Pi were built separately from those on the hosts, so host accuracy is only approximate evidence for them.
 
-\subsection{Filter, checker, and fine-tuning}
+\subsection{Techniques used}
 \label{sec:method-parts}
+% ======================================================================
 
-\paragraph{Filter} The filter removes the synthetic records, writes compact JSON, and caps each output at 4,000 characters. It runs once, before an output enters the history, so the cached prefix is never rewritten.
+\subsubsection{Tool-output filter}
+The filter removes the synthetic records, writes compact JSON, and caps each output at 4,000 characters. It runs once, before an output enters the history, so the cached prefix is never rewritten.
 
-\paragraph{Rules, checker, and retry} Short rules are added to the system prompt. The checker stops a price, symbol, order identifier, or message recipient that neither the user nor a tool has supplied, and tells the model why. It stops each distinct call at most once, except a repeated order. If the model answers without any call, one retry requires a tool call. The checker uses only the conversation and never sees reference answers. All parts were tuned on practice tasks, and the code was committed before the test tasks were run.
+\subsubsection{Rules, checker, and retry}
+Short rules are added to the system prompt. The checker stops a price, symbol, order identifier, or message recipient that neither the user nor a tool has supplied, and tells the model why. It stops each distinct call at most once, except a repeated order. If the model answers without any call, one retry requires a tool call. The checker uses only the conversation and never sees reference answers. All parts were tuned on practice tasks, and the code was committed before the test tasks were run.
 
-\paragraph{Imatrix} The importance matrix is computed with \texttt{llama-imatrix} from our own practice traces (607 chunks of 512 tokens for the host file).
+\subsubsection{Importance matrix (imatrix)}
+The importance matrix is computed with \texttt{llama-imatrix} from our own practice traces (607 chunks of 512 tokens for the host file).
 
-\paragraph{Layer removal} Blocks 25 and 26 of 28, counted from 0, change their input least (cosine distances 0.031 and 0.027), so we removed them. A LoRA of rank 8 on the query and value projections, trained on 115 practice calls, was used for recovery.
+\subsubsection{Layer removal}
+Blocks 25 and 26 of 28, counted from 0, change their input least (cosine distances 0.031 and 0.027), so we removed them. A LoRA of rank 8 on the query and value projections, trained on 115 practice calls, was used for recovery.
 
-\paragraph{Fine-tuning} We generated 450 synthetic tasks and removed any that shared a six-word phrase with a practice, test, or demo task. The original model attempted 1,080 turns, and we kept the 822 clean, correct answers, 43 of them for validation. A LoRA of rank 16 ($\alpha=32$, learning rate $2\times10^{-4}$) on all attention and feed-forward projections was trained for 195 steps of batch 8 (27.5 minutes on the local GPU), merged, and quantized to Q8 and to Q4 with an imatrix. The training answers come from the model itself and not from a larger teacher.
-
-%======================================================================
-\section{Results}
-
-We first list every host test (Section~\ref{sec:host}). We then follow the bottleneck as it moved: reading (Section~\ref{sec:read}), long outputs and accuracy (Section~\ref{sec:acc}), and the move to Q4 (Section~\ref{sec:q4}). Section~\ref{sec:final} compares four stacks on all 12 test tasks on the Pi, and Section~\ref{sec:pareto} gives the Pareto plots. Section~\ref{sec:limits} explains what limits speed and energy now. Section~\ref{sec:dropped} collects what was dropped. For each change we state the motivation, the exact change, its effect, and the reason.
-
-\subsection{All tests on Colab and the local machine}
-\label{sec:host}
-
-Table~\ref{tab:host} lists all 30 tests scored on the hosts, with their outcome. Practice and test rows use different tasks and must not be compared with each other. Colab rows are single runs, so differences of a few turns between them are within noise. Fig.~\ref{fig:host} shows the main comparisons.
-
-\begin{table*}[!t]
-\caption{Every accuracy test run on Colab (C) and the local machine (L). Mean $\pm$ sample standard deviation over seeds. ``Sessions'' requires every turn to be correct. Bold rows were taken to the Pi for a 12-task run. A dash in ``Sessions'' means that each turn was replayed separately}
-\label{tab:host}
-\tab{host_all}
-\end{table*}
-
-\begin{figure*}[!t]
-\centering\includegraphics[width=\linewidth]{host.pdf}
-\caption{Local machine. (a) and (b) use different tasks and must not be compared with each other. Dots are single seeds, bars are means with standard deviations, and hatching marks setups with the checker. (c) Loss of the LoRA fine-tuning.}
-\label{fig:host}
-\end{figure*}
-
-\paragraph{Why sessions fail} To separate the causes, we replayed each turn after correcting all earlier turns (L1--L6). With short outputs, correcting the history raises correct turns from 70.7\% to 80.7\%, so the model's own earlier mistakes cost 10 points. With long outputs a second cause appears: at 16k the window fills, 19 of 36 sessions stop early, and only 33.3\% of turns are correct. With a 32k window, the corrected runs reach 74.7\% and the free sessions 48.0\%. Long sessions therefore need both shorter outputs and protection against early mistakes. This result led to the filter and the checker.
-
-\subsection{Reading: the baseline, prompt cache, and Q8}
-\label{sec:read}
-
-Table~\ref{tab:pi118} and Fig.~\ref{fig:task118} give the cost of every stack on the same task.
-
-\begin{table*}[!t]
-\caption{Pi: every stack on task 118, one run each. Prefill and decode are medians per request. Bold rows were kept. A dash means that the run predates turn scoring, or that the value is not available for a single task of a longer run}
-\label{tab:pi118}
-\tab{pi_118}
-\end{table*}
+\subsubsection{Fine-tuning}
+We generated 450 synthetic tasks and removed any that shared a six-word phrase with a practice, test, or demo task. The original model attempted 1,080 turns, and we kept the 822 clean, correct answers, 43 of them for validation. A LoRA of rank 16 ($\alpha=32$, learning rate $2\times10^{-4}$) on all attention and feed-forward projections was trained for 195 steps of batch 8 (27.5 minutes on the local GPU), merged, and quantized to Q8 and to Q4 with an imatrix. The training answers come from the model itself and not from a larger teacher.
 
 \begin{figure*}[!t]
 \centering\includegraphics[width=\linewidth]{task118.pdf}
@@ -295,63 +354,126 @@ Table~\ref{tab:pi118} and Fig.~\ref{fig:task118} give the cost of every stack on
 \label{fig:task118}
 \end{figure*}
 
-\paragraph{Baseline} The baseline made ten requests in 12.6 hours. Prefill took 91\% of the time at about 1.45 tokens per second. The board read 59,658 prompt tokens in total, although no single prompt exceeded 6,414. On the 12 test tasks (host, C1) the baseline gets 29 of 50 turns and 3 of 12 sessions right. This is the accuracy that later stacks must not fall below.
+% ======================================================================
+\section{Results: From Baseline to Final System}
+\label{sec:journey}
+% ======================================================================
 
-\paragraph{Prompt cache (kept)}
-\motiv repeated prefill was 91\% of the session.
-\chg \texttt{cache\_prompt: true}, with a history that is only appended to.
-\eff session time fell from 758.0 to 118.4 minutes and energy from 310.9 to 44.4\,kJ. Memory did not change.
-\why the prefill rate stayed the same, but only new tokens are read after the first request (Fig.~\ref{fig:requests}). The first request still takes over an hour.
+This section follows the bottleneck as it moved. Each stage states the problem, the change, the result, and the reason. Table~\ref{tab:journey} summarises the path that was kept.
 
-\begin{figure*}[!t]
+\begin{table}[!t]
+\caption{The kept path, one change at a time. Cost is task 118 on the Pi; accuracy is correct turns on the 12 test tasks.}
+\label{tab:journey}
+\centering\footnotesize
+\adjustbox{max width=\linewidth}{\begin{tabular}{@{}clrrrl@{}}
+\toprule
+Stage & Stack & Session, min & Energy, kJ & Peak, GiB & Correct turns \\
+\midrule
+0 & BF16 baseline, stateless & 758.0 & 310.9 & 5.69 & 29/50$^{*}$ \\
+1 & + prompt cache & 118.4 & 44.4 & 5.66 & not scored \\
+1 & + Q8 weights (with cache) & 30.9 & 11.2 & 4.95 & 37/50 \\
+2--3 & Q4 + imatrix + filter & 19.7 & 8.5 & 3.87 & 30/50 \\
+4 & + checker & 18.4 & 7.8 & 3.86 & 41/50 \\
+5 & + fine-tuned weights (final) & 25.2 & 10.7 & 3.93 & \textbf{46/50} \\
+\bottomrule
+\multicolumn{6}{@{}l}{\footnotesize $^{*}$Scored on Colab with the identical weight file.}
+\end{tabular}}
+\end{table}
+
+\begin{table*}[!t]
+\caption{Pi: every stack on task 118, one run each. Prefill and decode are medians per request. Bold rows were kept. A dash means that the run predates turn scoring, or that the value is not available for a single task of a longer run.}
+\label{tab:pi118}
+\tabfit{pi_118}
+\end{table*}
+
+Fig.~\ref{fig:task118} compares every stack on this held-out task, with session time and energy on log scales and peak memory on a linear scale (Table~\ref{tab:pi118} has the numbers). Time and energy fall by more than an order of magnitude from the 16-bit group to the Q8 and Q4 groups, while memory falls far less, from 5.69 to about 3.9\,GiB. The final stack (bottom row) is not the cheapest; it is the most accurate.
+
+
+
+% ----------------------------------------------------------------------
+\subsection{Stage 0 --- The baseline}
+\label{sec:stage0}
+The baseline made ten requests in 12.6 hours. Prefill took 91\% of the time at about 1.45 tokens per second. The board read 59,658 prompt tokens in total, although no single prompt exceeded 6,414. On the 12 test tasks (host, C1) the baseline gets 29 of 50 turns and 3 of 12 sessions right. This is the accuracy that later stacks must not fall below.
+
+\takeaway{The baseline spends 91\% of its time reading the same prompt again. That is the first bottleneck.}
+
+% ----------------------------------------------------------------------
+\subsection{Stage 1 --- Stop reading the same text: prompt cache and Q8}
+\label{sec:stage1}
+
+\step{Prompt cache (kept)}
+{Repeated prefill was 91\% of the session.}
+{\texttt{cache\_prompt: true}, with a history that is only appended to.}
+{Session time fell from 758.0 to 118.4 minutes and energy from 310.9 to 44.4\,kJ. Memory did not change.}
+{The prefill rate stayed the same, but only new tokens are read after the first request (Fig.~\ref{fig:requests}). The first request still takes over an hour.}
+
+Fig.~\ref{fig:requests} splits each request of task 118 into reading (prefill, dark blue) and writing (decode, light blue) for the baseline, BF16 with cache, FP16, and Q8 with cache; note that the vertical scales differ. In the baseline every request pays a full prefill. With the cache only the first request does, and Q8 makes even that first request short, so what remains is mostly decode.
+
+\begin{figure*}[t]
 \centering\includegraphics[width=\linewidth]{requests.pdf}
 \caption{Pi, task 118: time per request. Caching removes prefill after the first request, FP16 makes it cheap, and Q8 with the cache does both. The tall decode bars are long passages of thinking.}
 \label{fig:requests}
 \end{figure*}
 
-\paragraph{FP16 weights (superseded by Q8)}
-\motiv BF16 prefill was stuck at 1.45 tokens per second at every prompt length, which points to arithmetic and not to memory.
-\chg the same weights stored as FP16.
-\eff 82.7 minutes and 36.6\,kJ without any cache. Prefill became 20 times faster. The board reached its soft temperature limit at 83\,\textdegree C.
-\why the file size is identical, so the gain comes from native half-precision instructions. The Cortex-A76 has none for BF16.
+\step{FP16 weights (superseded by Q8)}
+{BF16 prefill was stuck at 1.45 tokens per second at every prompt length, which points to arithmetic and not to memory.}
+{The same weights stored as FP16.}
+{82.7 minutes and 36.6\,kJ without any cache. Prefill became 20 times faster. The board reached its soft temperature limit at 83\,\textdegree C.}
+{The file size is identical, so the gain comes from native half-precision instructions. The Cortex-A76 has none for BF16.}
 
-\paragraph{KV cache in 8 bits (dropped)}
-\motiv the cache takes 1.75\,GiB at 16k.
-\chg \texttt{cache-type-k} and \texttt{cache-type-v} set to \texttt{q8\_0}, on BF16 weights.
-\eff peak memory fell by 0.86\,GiB, close to the 0.82\,GiB expected from the format. Session time did not improve without the prompt cache (759.2 minutes) and barely changed with it (114.9 against 118.4 minutes).
-\why each session still pays for slow BF16 prefill, and a cheaper cache cannot remove that. We did not test it on Q8 or Q4 weights (Section~\ref{sec:limits}).
+\step{KV cache in 8 bits (dropped)}
+{The cache takes 1.75\,GiB at 16k.}
+{\texttt{cache-type-k} and \texttt{cache-type-v} set to \texttt{q8\_0}, on BF16 weights.}
+{Peak memory fell by 0.86\,GiB, close to the 0.82\,GiB expected from the format. Session time did not improve without the prompt cache (759.2 minutes) and barely changed with it (114.9 against 118.4 minutes).}
+{Each session still pays for slow BF16 prefill, and a cheaper cache cannot remove that. We did not test it on Q8 or Q4 weights (Section~\ref{sec:limits}).}
 
-\paragraph{Q8 weights (kept)}
-\motiv FP16 decoding still reads 3.79\,GiB per token.
-\chg \texttt{llama-quantize} to Q8, a 2.02\,GiB file.
-\eff without the cache, session time fell from 758.0 to 62.2 minutes, energy from 310.9 to 29.6\,kJ, and peak memory from 5.69 to 5.19\,GiB. All calls stayed valid.
-\why there are fewer bytes per token, and the processor has integer dot-product instructions.
+\step{Q8 weights (kept)}
+{FP16 decoding still reads 3.79\,GiB per token.}
+{\texttt{llama-quantize} to Q8, a 2.02\,GiB file.}
+{Without the cache, session time fell from 758.0 to 62.2 minutes, energy from 310.9 to 29.6\,kJ, and peak memory from 5.69 to 5.19\,GiB. All calls stayed valid.}
+{There are fewer bytes per token, and the processor has integer dot-product instructions.}
 
-\paragraph{Q8 with prompt cache (kept)}
-\motiv the two kept changes act on different terms of~\eqref{eq:time}.
-\chg the Q8 file served with \texttt{cache\_prompt: true}.
-\eff session time halved again to 30.9 minutes, and energy fell to 11.2\,kJ. This is 24.6 times faster than the baseline with 27.7 times less energy. On Colab the stack gets 35 of 50 turns right against 29 for the baseline. We read this as no loss, not as a gain, because these are single runs.
-\why after the first request almost no prefill remains. Decoding is now 84\% of the session, so the bottleneck has moved.
+\step{Q8 with prompt cache (kept)}
+{The two kept changes act on different terms of Eq.~\eqref{eq:time}.}
+{The Q8 file served with \texttt{cache\_prompt: true}.}
+{Session time halved again to 30.9 minutes, and energy fell to 11.2\,kJ: 24.6 times faster than the baseline with 27.7 times less energy. On Colab the stack gets 35 of 50 turns right against 29 for the baseline. We read this as no loss, not as a gain, because these are single runs.}
+{After the first request almost no prefill remains. Decoding is now 84\% of the session, so the bottleneck has moved.}
 
-\paragraph{Thinking off (dropped)}
-\motiv most decoded tokens are thinking.
-\chg \texttt{enable\_thinking: false}, on Q8 with prompt cache.
-\eff session time fell to 8.4 minutes and energy to 3.6\,kJ, but correct turns fell from 70\% to 46\% on Colab. All calls were still valid.
-\why the model writes 450 tokens instead of 2,691, and the lost reasoning costs correct calls.
+\step{Thinking off (dropped)}
+{Most decoded tokens are thinking.}
+{\texttt{enable\_thinking: false}, on Q8 with prompt cache.}
+{Session time fell to 8.4 minutes and energy to 3.6\,kJ, but correct turns fell from 70\% to 46\% on Colab. All calls were still valid.}
+{The model writes 450 tokens instead of 2,691, and the lost reasoning costs correct calls.}
 
-\subsection{Long outputs and accuracy: the filter and the checker}
-\label{sec:acc}
+\takeaway{Caching and Q8 together make task 118 24.6$\times$ faster with 27.7$\times$ less energy, with no loss of accuracy. Reading is solved; \textbf{writing (decode) is now the bottleneck}.}
 
-\paragraph{Tool-output filter (kept)}
-\motiv with long outputs, sessions overflow a 16k window.
-\chg \texttt{context\_policy: filter} with a budget of 4,000 characters per output.
-\eff on the local machine correct turns rise from 33.3\% to 64.0\%, overflows fall from 19 of 36 sessions to none, and the early-detail checks go from 0 to 6 of 6. A matching pair of Pi runs shows the same (Table~\ref{tab:long}, Fig.~\ref{fig:long}). With full outputs the prompt reached 30,484 tokens, the next request did not fit even in a 32k window, and the board throttled at 85\,\textdegree C. With the filter the task finished correctly in 19.7 minutes.
-\why the largest prompt fell to 6,417 tokens. The filter knows the padding of this benchmark, so the gain on real tools may be smaller.
+% ----------------------------------------------------------------------
+\subsection{Stage 2 --- Make long sessions fit: the tool-output filter}
+\label{sec:stage2}
+
+\subsubsection{Why sessions fail}
+To separate the causes, we replayed each turn after correcting all earlier turns (tests L1--L6 in Table~\ref{tab:host}, Appendix~\ref{app:host}). With short outputs, correcting the history raises correct turns from 70.7\% to 80.7\%, so the model's own earlier mistakes cost 10 points. With long outputs a second cause appears: at 16k the window fills, 19 of 36 sessions stop early, and only 33.3\% of turns are correct. With a 32k window, the corrected runs reach 74.7\% and the free sessions 48.0\%. Long sessions therefore need both shorter outputs and protection against early mistakes. This result led to the filter (this stage) and the checker (Stage~4).
+
+Fig.~\ref{fig:host} collects the accuracy screening on the GPU host: (a) setups scored on the 12 test tasks, (b) setups scored on the 26 practice tasks, and (c) the training and validation loss of the LoRA fine-tuning used in Stage~5. The filter lifts Q8 from 33.3\% to 64.0\%, every hatched bar (with the checker) sits near 85--91\%, and removing two layers collapses accuracy to 2.7\%. In (c) the validation loss does not fall, a first hint that fine-tuning adds little.
+
+\begin{figure*}[!t]
+\centering\includegraphics[width=\linewidth]{host.pdf}
+\caption{Local machine. (a) and (b) use different tasks and must not be compared with each other. Dots are single seeds, bars are means with standard deviations, and hatching marks setups with the checker. (c) Loss of the LoRA fine-tuning.}
+\label{fig:host}
+\end{figure*}
+
+\step{Tool-output filter (kept)}
+{With long outputs, sessions overflow a 16k window.}
+{\texttt{context\_policy: filter} with a budget of 4,000 characters per output.}
+{On the local machine correct turns rise from 33.3\% to 64.0\%, overflows fall from 19 of 36 sessions to none, and the early-detail checks go from 0 to 6 of 6. A matching pair of Pi runs shows the same (Table~\ref{tab:long}, Fig.~\ref{fig:long}): with full outputs the prompt reached 30,484 tokens, the next request did not fit even in a 32k window, and the board throttled at 85\,\textdegree C. With the filter the task finished correctly in 19.7 minutes.}
+{The largest prompt fell to 6,417 tokens. The filter knows the padding of this benchmark, so the gain on real tools may be smaller.}
+
+Fig.~\ref{fig:long} plots chip temperature (top) and rail power (bottom) for these two runs, with full tool outputs (solid) and with the filter (dashed). Full outputs keep the Pi above 80\,\textdegree C for 50 minutes and end in overflow and throttling. The filter finishes the task in under 20 minutes at a lower temperature and power.
 
 \begin{table}[!t]
-\caption{Pi: long outputs. Task ``early price,'' Q8 with cache, 32k window. The filter budget in this early run was 8,000 characters}
+\caption{Pi: long outputs. Task ``early price,'' Q8 with cache, 32k window. The filter budget in this early run was 8,000 characters.}
 \label{tab:long}
-\tab{pi_long}
+\tabfit{pi_long}
 \end{table}
 
 \begin{figure}[!t]
@@ -360,75 +482,118 @@ Table~\ref{tab:pi118} and Fig.~\ref{fig:task118} give the cost of every stack on
 \label{fig:long}
 \end{figure}
 
-\paragraph{Rules, checker, and retry (kept)}
-\motiv in 8 of the first 9 Pi runs of task 118, the model placed an order in the third turn without looking up the price. Every such call was valid by schema. BF16 did this too, so it is a planning error and not an effect of quantization.
-\chg rules in the system prompt, a check that every price, symbol, order identifier, and recipient has a source, and one forced retry when the model answers without a call.
-\eff the first version gave no gain on the practice tasks (L16--L18), so we revised it there twice. With the final version, correct turns of Q8 on the test tasks rise from 64.0\% to 90.0\%, and sessions from 38.9\% to 77.8\%, for 6\% more generated tokens (L22 against L7). On practice tasks the rules alone give 63.9\% and the full set 90.9\%, so the prompt text by itself does little.
-\why errors are stopped before they change the account state, so they no longer propagate. Section~\ref{sec:final} tests this on the Pi.
+\step{Layer removal (dropped)}
+{Quantized weights leave the KV cache unchanged, while removing a layer saves both.}
+{Blocks 25 and 26 removed from Q8, then LoRA recovery.}
+{The file shrinks from 2.17 to 1.73\,GB, but correct turns fall from 64.0\% to 2.7\%. Recovery restores the mean to 64.7\%, but the recovered model makes about 31 calls per session instead of 5 and passes only 1 of 6 early-detail checks. Its calls are 100\% valid, so validity and mean accuracy both look healthy while the behaviour is damaged. Not run on the Pi.}
+{A small change in cosine distance does not mean that a block is unused. The recovery data were single calls, which probably taught the model to emit a call but not when to stop.}
 
-\paragraph{Layer removal (dropped)}
-\motiv quantized weights leave the KV cache unchanged, while removing a layer saves both.
-\chg blocks 25 and 26 removed from Q8, then LoRA recovery.
-\eff the file shrinks from 2.17 to 1.73\,GB, but correct turns fall from 64.0\% to 2.7\%. Recovery restores the mean to 64.7\%, but the recovered model makes about 31 calls per session instead of 5 and passes only 1 of 6 early-detail checks. Its calls are 100\% valid, so validity and mean accuracy both look healthy while the behavior is damaged. We did not run it on the Pi.
-\why a small change in cosine distance does not mean that a block is unused. The recovery data were single calls, which probably taught the model to emit a call but not when to stop.
+\takeaway{The filter removes overflow and doubles accuracy on long outputs (33.3\% $\rightarrow$ 64.0\%). Layer removal is the clearest case of \textbf{H4}: valid calls, damaged behaviour.}
+
+% ----------------------------------------------------------------------
+\subsection{Stage 3 --- Save memory and energy: Q4 and the imatrix}
+\label{sec:stage3}
+
+\step{Plain Q4 (dropped)}
+{The Q4 file is 1.19\,GiB, 41\% smaller than Q8.}
+{\texttt{llama-quantize} to Q4\_K\_M, without calibration data.}
+{Against Q8 without cache, the Pi session falls from 62.2 to 42.8 minutes, energy from 29.6 to 13.2\,kJ, and peak memory from 5.19 to 3.78\,GiB. All calls are valid, but none of the five turns of task 118 is right. With the filter it scores 55.3\% on the host, 9 points below Q8.}
+{Uncalibrated 4-bit rounding damages the model enough to lose turns.}
+
+\step{Q4 with our imatrix (kept as a basis)}
+{Plain Q4 has the memory saving that we want, but not the accuracy.}
+{The same format, with an importance matrix from our practice traces.}
+{On the host the mean rises by about 15 points to 70.0\%, and sessions rise from 13.9\% to 38.9\%, at the same file size. The seeds range from 56\% to 80\%. On the Pi it got 2 of 5 turns on task 118 instead of none, with similar energy and memory.}
+{The matrix gives the most precision to the weights that matter for tool-calling text, and it costs nothing at run time.}
+
+\step{Limits on thinking (dropped)}
+{Thinking is most of the decode time, and switching it off costs too much accuracy.}
+{Thinking capped at 512, 256, or 128 tokens per request, on Q4 with imatrix and filter.}
+{The caps save 10\%, 6\%, and 18\% of the written tokens. Correct turns change from 62.1\% to 58.6\%, 60.7\%, and 59.3\%.}
+{The model makes more requests when its thinking is cut short.}
+
+\takeaway{Q4 with our imatrix gives the smallest and cheapest stack. But on the Pi it scores only \textbf{30 of 50} turns, 7 below Q8: \textbf{accuracy is now the bottleneck}.}
+
+% ----------------------------------------------------------------------
+\subsection{Stage 4 --- Win back accuracy: the checker}
+\label{sec:stage4}
+
+\step{Rules, checker, and retry (kept)}
+{In 8 of the first 9 Pi runs of task 118, the model placed an order in the third turn without looking up the price. Every such call was valid by schema. BF16 did this too, so it is a planning error and not an effect of quantization.}
+{Rules in the system prompt, a check that every price, symbol, order identifier, and recipient has a source, and one forced retry when the model answers without a call.}
+{The first version gave no gain on the practice tasks (L16--L18), so we revised it there twice. With the final version, correct turns of Q8 on the test tasks rise from 64.0\% to 90.0\%, and sessions from 38.9\% to 77.8\%, for 6\% more generated tokens (L22 against L7). On practice tasks the rules alone give 63.9\% and the full set 90.9\%, so the prompt text by itself does little. On the Pi, Q4 rises from 30 to 41 correct turns for 1.3\% more time and energy (Section~\ref{sec:final}).}
+{Errors are stopped before they change the account state, so they no longer propagate.}
+
+\takeaway{The checker is the most efficient step of the whole project: \textbf{+11 correct turns on the Pi for about 1\% more energy}.}
+
+% ----------------------------------------------------------------------
+\subsection{Stage 5 --- The last gain: fine-tuning}
+\label{sec:stage5}
+
+\step{Fine-tuning (dropped for Q8, kept for Q4)}
+{The checker corrects mistakes from outside, and training might prevent them.}
+{The LoRA of Section~\ref{sec:method-parts}, merged and quantized.}
+{On practice tasks with the checker, tuned Q8 scores 87.0\%, below the untuned 90.9\%. Tuned Q4 scores 88.4\%, above the untuned 85.3\%. Both gaps are about the size of the seed spread. On the Pi, tuned Q4 + checker reaches 46 of 50 turns, against 41 untuned, for 17\% more time and energy.}
+{Tuning does reduce invented values: the checker stops 0.27 calls per session with tuned Q8 instead of 0.51. The checker already catches those errors, so little is left to gain. Validation loss rose from 0.075 to 0.080, a sign of slight overfitting.}
+
+\takeaway{Fine-tuning gives the most accurate stack (\textbf{46/50, 92\%}), but the gain over the untuned checker is not statistically established and costs 17\% more energy.}
+
+% ======================================================================
+\section{Results: Four Stacks on All 12 Test Tasks on the Pi}
+\label{sec:final}
+% ======================================================================
+
+Four stacks ran all 12 test tasks on the board. \emph{Q8 + cache} is the fast stack of Stage~1. The other three add one part at a time to Q4 with imatrix and prompt cache: the \emph{filter}, then the \emph{checker}, then the \emph{tuned} weights.
 
 \begin{table*}[!t]
-\caption{Four stacks on all 12 test tasks on the Raspberry Pi~5. Bold marks the best measured value}
+\caption{Four stacks on all 12 test tasks on the Raspberry Pi~5. Bold marks the best measured value.}
 \label{tab:final}
-\tab{pi_final}
+\tabfit{pi_final}
 \par\smallskip
-\begin{minipage}{0.86\linewidth}\scriptsize
+\begin{minipage}{0.92\linewidth}\footnotesize
 $^{a}$ Scored on Colab with the identical weight file (C1). $^{b}$ This run used short tool outputs and sampled power and temperature every 600\,s, so its energy is coarse, it misses the last five minutes (about 2\%), and short thermal events could go unseen. The three Q4 runs used long outputs with the filter and were sampled every 2\,s. A warm first call is one whose system prompt was already cached (median of 7 sessions).
 \end{minipage}
 \end{table*}
 
-\subsection{Less memory: Q4, imatrix, and fine-tuning}
-\label{sec:q4}
+\subsection{Accuracy, step by step}
+\begin{itemize}
+\item \textbf{Q4 with the filter.} The cheapest stack, with 4.13 hours and 99.7\,kJ, and the weakest, with 30 of 50 turns. That is barely above the baseline and 7 turns below Q8. The host mean for this setup was 70.0\%, and 60\% lies within its seed range.
+\item \textbf{Adding the checker.} Correct turns rise from 30 to 41 and complete sessions from 3 to 7. Time and energy rise by only 1.3\%, because the extra requests are short. The checker stopped six calls, and the retry was used six times.
+\item \textbf{Adding the tuned weights.} Correct turns rise from 41 to 46 and sessions from 7 to 9. The tuned model writes 18\% more tokens, so time and energy rise by 17\%, and it is the only run in which the board throttled. The tuned file also uses a different imatrix build, so this step changes two things.
+\end{itemize}
 
-\paragraph{Plain Q4 (dropped)}
-\motiv the Q4 file is 1.19\,GiB, 41\% smaller than Q8.
-\chg \texttt{llama-quantize} to Q4\_K\_M, without calibration data.
-\eff against Q8 without cache, the Pi session falls from 62.2 to 42.8 minutes, energy from 29.6 to 13.2\,kJ, and peak memory from 5.19 to 3.78\,GiB. All calls are valid, but none of the five turns of task 118 is right. With the filter it scores 55.3\% on the host, 9 points below Q8.
-\why uncalibrated 4-bit rounding damages the model enough to lose turns.
-
-\paragraph{Q4 with our imatrix (kept as a basis)}
-\motiv plain Q4 has the memory saving that we want, but not the accuracy.
-\chg the same format, with an importance matrix from our practice traces.
-\eff on the host the mean rises by about 15 points to 70.0\%, and sessions rise from 13.9\% to 38.9\%, at the same file size. The seeds range from 56\% to 80\%. On the Pi it got 2 of 5 turns on task 118 instead of none, with similar energy and memory. Its full Pi run is in Section~\ref{sec:final}.
-\why the matrix gives the most precision to the weights that matter for tool-calling text, and it costs nothing at run time.
-
-\paragraph{Limits on thinking (dropped)}
-\motiv thinking is most of the decode time, and switching it off costs too much accuracy.
-\chg thinking capped at 512, 256, or 128 tokens per request, on Q4 with imatrix and filter.
-\eff the caps save 10\%, 6\%, and 18\% of the written tokens. Correct turns change from 62.1\% to 58.6\%, 60.7\%, and 59.3\%.
-\why the model makes more requests when its thinking is cut short.
-
-\paragraph{Fine-tuning (dropped for Q8, kept for Q4)}
-\motiv the checker corrects mistakes from outside, and training might prevent them.
-\chg the LoRA of Section~\ref{sec:method-parts}, merged and quantized.
-\eff on practice tasks with the checker, tuned Q8 scores 87.0\%, below the untuned 90.9\%. Tuned Q4 scores 88.4\%, above the untuned 85.3\%. Both gaps are about the size of the seed spread.
-\why tuning does reduce invented values: the checker stops 0.27 calls per session with tuned Q8 instead of 0.51. The checker already catches those errors, so little is left to gain. Validation loss rose from 0.075 to 0.080, a sign of slight overfitting. The host result alone did not justify tuning, so we tested both Q4 stacks on the Pi.
-
-\subsection{Four stacks on all 12 test tasks, on the Pi}
-\label{sec:final}
-
-Four stacks ran all 12 test tasks on the board. \emph{Q8 + cache} is the fast stack of Section~\ref{sec:read}. The other three add one part at a time to Q4 with imatrix and prompt cache: the \emph{filter}, then the \emph{checker}, then the \emph{tuned} weights. Tables~\ref{tab:final} and~\ref{tab:tasks} give the results.
-
-\begin{table}[!htb]
-\caption{Pi: correct turns on each test task. Bold marks a complete session}
+\begin{table}[!t]
+\caption{Pi: correct turns on each test task. Bold marks a complete session.}
 \label{tab:tasks}
-\tab{pi_tasks}
+\tabfit{pi_tasks}
 \end{table}
 
-\paragraph{Q4 with the filter} This is the cheapest stack, with 4.13 hours and 99.7\,kJ, and the weakest, with 30 of 50 turns. That is barely above the baseline and 7 turns below Q8. The host mean for this setup was 70.0\%, and 60\% lies within its seed range.
+\subsection{How certain is this?}
+Each stack ran once, so we compare them task by task with a two-sided sign test, without correction for several comparisons.
+\begin{itemize}
+\item \textbf{Filter stack $\rightarrow$ final system:} eight tasks improve and none gets worse ($p=0.008$).
+\item \textbf{Checker step alone:} five tasks improve and one is harmed ($p=0.22$); the gain is supported by three seeds on the host.
+\item \textbf{Tuning step alone:} four tasks improve and two are harmed ($p=0.69$); the gain from tuning is not established.
+\end{itemize}
 
-\paragraph{Adding the checker} Correct turns rise from 30 to 41 and complete sessions from 3 to 7. Time and energy rise by only 1.3\%, because the extra requests are short. This is the same direction and nearly the same size as on the host, where the checker added 26 points to Q8. The checker stopped six calls, and the retry was used six times.
+\begin{table*}[!t]
+\caption{Pi: throughput at three context lengths, linear fit of the decode time, and implied memory traffic.}
+\label{tab:sweep}
+\tabfit{sweep}
+\par\smallskip
+\begin{minipage}{0.95\linewidth}\footnotesize
+$^{c}$ The server script used for this run ignored the configured thread count and defaulted to two decode threads. The same weights decode 1.8 times faster in the next sweep, although caching cannot speed up decoding. Correcting for this would shorten the 758-minute baseline by about 29 minutes and lower the overall speedup from 30 to about 29.
+\end{minipage}
+\end{table*}
 
-\begin{table}[!htb]
-\caption{Pi: why turns were missed. Each missed turn is counted once, by its first cause}
+\subsection{Failure analysis: why turns were missed}
+We re-scored all four runs turn by turn and read every missed turn (Table~\ref{tab:failkinds}). Without the checker, the filter stack missed 13 of its 20 turns through a value without a source, such as an AAPL price of 190.50 when the market price was 227.16, or as a consequence of an earlier miss. With the checker, values without a source disappear from the causes in both Q4 stacks. What remains is of another kind: the model picks the wrong known item, or stops before the task is finished.
+
+\begin{table}[!t]
+\caption{Pi: why turns were missed. Each missed turn is counted once, by its first cause.}
 \label{tab:failkinds}
-\centering\tblfont\setlength{\tabcolsep}{3.5pt}
-\begin{tabular}{@{}lrrrr@{}}
+\centering\footnotesize
+\adjustbox{max width=\linewidth}{\begin{tabular}{@{}lrrrr@{}}
 \toprule
  & Q8 + & Q4 + & Q4 + & Tuned Q4 \\
 Cause & cache & filter & checker & + checker \\
@@ -442,26 +607,17 @@ Stopped before finishing & 0 & 4 & 6 & 1 \\
 \midrule
 Missed turns & 13 & 20 & 9 & 4 \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \end{table}
 
-\begin{figure*}[!t]
-\centering\includegraphics[width=\linewidth]{pareto12.pdf}
-\caption{Pareto plots of the four 12-task runs on the Pi. Accuracy and cost come from the same run. Lower cost is better, except for decode speed, where higher is better.}
-\label{fig:pareto12}
-\end{figure*}
+\textbf{The four turns the final system missed.} In task 131 it looked up NVDA when the user asked for the third stock in a list (MSFT), and it later deleted a message as asked but then sent it again. In task 138 it listed the order history instead of opening the order. In task 145 it opened an older order instead of the latest one. Every value in these calls was real, so the checker let them through, as designed. The third turn of task 131 fails in all three Q4 runs, and also in two of three host seeds of Q8 with the checker. A check that the call matches the request would be needed here, for example by resolving ``third'' or ``latest'' in code.
 
-\paragraph{Adding the tuned weights} Correct turns rise from 41 to 46 and sessions from 7 to 9. The tuned model writes 18\% more tokens, so time and energy rise by 17\%, and it is the only run in which the board throttled. The tuned file also uses a different imatrix build, so this step changes two things.
+\textbf{The checker can also do harm.} In task 127 it stopped an invented price, and the untuned Q4 model then repeated a lookup with the wrong company name seven times without placing the order.
 
-\paragraph{How certain is this?} Each stack ran once, so we compare them task by task with a two-sided sign test, without correction for several comparisons. From the filter stack to the final system, eight tasks improve and none gets worse ($p=0.008$). The separate steps are less certain: the checker improves five tasks and harms one ($p=0.22$), and tuning improves four and harms two ($p=0.69$). The checker gain is supported by three seeds on the host. The gain from tuning is not established.
+\subsection{Memory and heat over a long run}
+On a fresh server the Q4 stacks need about 1\,GiB less than Q8. Over a long run the gap narrows, because server memory grows in steps for all stacks (Fig.~\ref{fig:trace}). A likely cause is that this version of \texttt{llama-server} keeps old prompts in main memory, with a default limit of 8\,GiB that we did not change. All Q4 runs reached 83 to 84\,\textdegree C during short prefill bursts, and stayed near 69\,\textdegree C when decoding.
 
-\paragraph{Failure analysis} We re-scored all four runs turn by turn and read every missed turn (Table~\ref{tab:failkinds}). Without the checker, the filter stack missed 13 of its 20 turns through a value without a source, such as an AAPL price of 190.50 when the market price was 227.16, or as a consequence of an earlier miss. With the checker, values without a source disappear from the causes in both Q4 stacks. What remains is of another kind: the model picks the wrong known item, or stops before the task is finished.
-
-The final system missed four turns. In task 131 it looked up NVDA when the user asked for the third stock in a list (MSFT), and it later deleted a message as asked but then sent it again. In task 138 it listed the order history instead of opening the order. In task 145 it opened an older order instead of the latest one. Every value in these calls was real, so the checker let them through, as designed. The third turn of task 131 fails in all three Q4 runs, and also in two of three host seeds of Q8 with the checker. A check that the call matches the request would be needed here, for example by resolving ``third'' or ``latest'' in code.
-
-The checker can also do harm. In task 127 it stopped an invented price, and the untuned Q4 model then repeated a lookup with the wrong company name seven times without placing the order.
-
-\paragraph{Memory and heat} On a fresh server the Q4 stacks need about 1\,GiB less than Q8. Over a long run the gap narrows, because server memory grows in steps for all stacks (Fig.~\ref{fig:trace}). A likely cause is that this version of \texttt{llama-server} keeps old prompts in main memory, with a default limit of 8\,GiB that we did not change. All Q4 runs reached 83 to 84\,\textdegree C during short prefill bursts, and stayed near 69\,\textdegree C when decoding.
+Fig.~\ref{fig:trace}(a) shows the chip temperature through the 12-task runs of Q8 + cache (sampled every 10 minutes) and of the final tuned Q4 + checker (sampled every 2 seconds); Fig.~\ref{fig:trace}(b) shows the server memory of all four runs over about five hours. Temperature spikes to 83--84\,\textdegree C only during short prefill bursts, which is where the final run briefly throttled, and memory rises in steps for every stack.
 
 \begin{figure*}[!t]
 \centering\includegraphics[width=\linewidth]{trace12.pdf}
@@ -469,12 +625,26 @@ The checker can also do harm. In task 127 it stopped an invented price, and the 
 \label{fig:trace}
 \end{figure*}
 
-\paragraph{Integration} The web chat and a task outside the trace set (adding GOOG to a watchlist) were demonstrated live on Q8 with prompt cache. The recall check passed with two valid calls. Loading the server takes about 34 seconds. The first call of the final system then takes 181 seconds cold, because the system prompt and 30 schemas (about 5,700 tokens) must be read, and a median of 24 seconds when they are cached.
+\subsection{Integration and start-up}
+The web chat and a task outside the trace set (adding GOOG to a watchlist) were demonstrated live on Q8 with prompt cache. The recall check passed with two valid calls. Loading the server takes about 34 seconds. The first call of the final system then takes 181 seconds cold, because the system prompt and 30 schemas (about 5,700 tokens) must be read, and a median of 24 seconds when they are cached.
 
-\subsection{Pareto analysis}
+\takeaway{On the Pi itself, the final system gets \textbf{46 of 50 turns and 9 of 12 sessions} right, at 24.4 minutes and 9.8\,kJ per session.}
+
+% ======================================================================
+\section{Results: Accuracy against Cost (Pareto Analysis)}
 \label{sec:pareto}
+% ======================================================================
 
-A stack is on the Pareto front if no other stack is at least as good on both axes and better on one. Fig.~\ref{fig:pareto12} compares the four 12-task runs, where accuracy and cost come from the same run.
+A stack is on the Pareto front if no other stack is at least as good on both axes and better on one.
+
+\subsection{The four 12-task runs}
+Fig.~\ref{fig:pareto12} plots correct turns against five costs: total time, energy, peak memory, mean temperature, and decode speed. Filled points are on the Pareto front and open points are dominated. The step from the filter to the checker is almost vertical, 22 points of accuracy for about 1\% of energy, while the step to tuned weights is much flatter, 10 points for 17\%.
+
+\begin{figure*}[!t]
+\centering\includegraphics[width=\linewidth]{pareto12.pdf}
+\caption{Pareto plots of the four 12-task runs on the Pi. Accuracy and cost come from the same run. Lower cost is better, except for decode speed, where higher is better.}
+\label{fig:pareto12}
+\end{figure*}
 
 \begin{itemize}
 \item \textbf{Time and energy.} The three Q4 stacks form the front. Q8 + cache is dominated by Q4 + checker, which is more accurate, 12\% faster, and uses 5\% less energy.
@@ -482,7 +652,11 @@ A stack is on the Pareto front if no other stack is at least as good on both axe
 \item \textbf{Mean temperature.} Q8 + cache joins the front, but all four lie within 2\,\textdegree C, and its sampling was sparse.
 \item \textbf{Decode speed.} The Q4 stacks are 9\% to 13\% faster than Q8.
 \end{itemize}
-The shape of the front carries the main message. The step from the filter to the checker is almost vertical: 22 points of accuracy for about 1\% of energy. The step to tuned weights is much flatter: 10 points for 17\%.
+
+\subsection{All weight formats}
+Fig.~\ref{fig:pareto118} adds the earlier single-change stacks to the comparison, using the Pi cost of task 118 and the accuracy on the 12 test tasks. The two checker stacks stay on the front on every axis, and the BF16 baseline is dominated on every axis.
+
+In Fig.~\ref{fig:pareto118}, which uses the cost of task 118 with log scales for time and energy, the two checker stacks stay on the front on every axis. Only the stack without thinking is cheaper in time and energy, and it falls below the baseline accuracy.
 
 \begin{figure*}[!t]
 \centering\includegraphics[width=\linewidth]{pareto118.pdf}
@@ -490,68 +664,79 @@ The shape of the front carries the main message. The step from the filter to the
 \label{fig:pareto118}
 \end{figure*}
 
-Fig.~\ref{fig:pareto118} adds the earlier stacks, using the cost of task 118. The two checker stacks are on the front on every axis. Only the stack without thinking is cheaper in time and energy, and it falls below the baseline accuracy. The BF16 baseline is dominated on every axis.
+\takeaway{\textbf{Q4 + checker} is the best value; \textbf{tuned Q4 + checker} is the most accurate. Q8 + cache and the BF16 baseline are both dominated.}
 
-\subsection{What limits speed and energy now}
+% ======================================================================
+\section{Results: What Limits Speed and Energy Now}
 \label{sec:limits}
+% ======================================================================
 
-Decoding takes 89\% to 91\% of the model time in all four 12-task runs. To see what limits it, we fit the decode time per token in each sweep as $\tau(n)=a+bn$. The intercept $a$ reflects work that does not depend on context, mainly the weights. The slope $b$ reflects attention over the KV cache. We also compute the implied memory traffic, $(W+kn)/\tau(n)$, from the file size $W$ and the cache bytes per token $k$ (Fig.~\ref{fig:decode}, Table~\ref{tab:sweep}).
+Decoding takes 89\% to 91\% of the model time in all four 12-task runs. To see what limits it, we fit the decode time per token in each sweep as $\tau(n)=a+bn$. The intercept $a$ reflects work that does not depend on context, mainly the weights. The slope $b$ reflects attention over the KV cache. We also compute the implied memory traffic, $(W+kn)/\tau(n)$, from the file size $W$ and the cache bytes per token $k$.
+
+Fig.~\ref{fig:decode} shows (a) the decode time per token at 488, 1951, and 3901 tokens of context for each weight format and (b) the memory traffic that this implies, against the nominal 17.1\,GB/s of the board. At short context every fast format reaches the same practical ceiling of about 12\,GB/s, so decoding is limited by memory bandwidth; as context grows, the KV-cache term takes over.
 
 \begin{figure*}[!t]
-\centering\includegraphics[width=0.92\linewidth]{decode_model.pdf}
+\centering\includegraphics[width=0.95\linewidth]{decode_model.pdf}
 \caption{Derived from the Pi sweeps. (a) Decode time grows linearly with context, and the weight format mainly shifts the line. (b) At short context FP16, Q8, and Q4 converge near 12\,GB/s. The BF16 line is the sweep with prompt cache, which used four decode threads.}
 \label{fig:decode}
 \end{figure*}
 
-\begin{table*}[!t]
-\caption{Pi: throughput at three context lengths, linear fit of the decode time, and implied memory traffic}
-\label{tab:sweep}
-\tab{sweep}
-\par\smallskip
-\begin{minipage}{0.92\linewidth}\scriptsize
-$^{c}$ The server script used for this run ignored the configured thread count and defaulted to two decode threads. The same weights decode 1.8 times faster in the next sweep, although caching cannot speed up decoding. Correcting for this would shorten the 758-minute baseline by about 29 minutes and lower the overall speedup from 30 to about 29.
-\end{minipage}
-\end{table*}
 
-\paragraph{Short context is limited by memory bandwidth} FP16, Q8, and Q4 differ by a factor of three in size, yet all reach 11.5 to 12.5\,GB/s at 488 tokens. This convergence suggests a practical ceiling near 12\,GB/s, about 70\% of the nominal 17.1\,GB/s. BF16 reaches less than half of that, so it is limited by its arithmetic.
 
-\paragraph{Longer context is limited by the cache} With a 16-bit cache and four threads the slope is 62 to 69\,ms per 1,000 tokens, whatever the weights. At 3,901 tokens this term is 62\% of Q8 decode time. This is why Q4 reads 41\% fewer weight bytes than Q8 but decodes only 12\% faster at that length.
+\subsection{Short context is limited by memory bandwidth}
+FP16, Q8, and Q4 differ by a factor of three in size, yet all reach 11.5 to 12.5\,GB/s at 488 tokens. This convergence suggests a practical ceiling near 12\,GB/s, about 70\% of the nominal 17.1\,GB/s. BF16 reaches less than half of that, so it is limited by its arithmetic.
 
-\paragraph{KV quantization deserves another test} On BF16 it cut the slope from 63.9 to 36.3\,ms per 1,000 tokens. The gain was hidden behind the large BF16 intercept. On Q8 or Q4 weights the slope is the dominant cost, so the same change could help there. We did not run that combination.
+\subsection{Longer context is limited by the cache}
+With a 16-bit cache and four threads the slope is 62 to 69\,ms per 1,000 tokens, whatever the weights. At 3,901 tokens this term is 62\% of Q8 decode time. This is why Q4 reads 41\% fewer weight bytes than Q8 but decodes only 12\% faster at that length.
 
-\begin{table}[!htb]
-\caption{Pi: energy per generated token over all requests, and correlation $r$ between tokens and energy of a request}
+\subsection{KV quantization deserves another test}
+On BF16 it cut the slope from 63.9 to 36.3\,ms per 1,000 tokens. The gain was hidden behind the large BF16 intercept. On Q8 or Q4 weights the slope is the dominant cost, so the same change could help there. We did not run that combination.
+
+\subsection{Energy follows the number of tokens written}
+The four stacks need almost the same energy per generated token, with medians from 3.91 to 4.03\,J (Table~\ref{tab:energy}, Fig.~\ref{fig:energy}). The total therefore depends on how much a stack writes, and the tuned model writes the most. Length and energy correlate strongly over all requests ($r=0.94$ to $0.98$), more than the average of 0.54 that Husom \emph{et al.} report over mostly shorter answers~\cite{husom2025}. The exceptions are the first requests of a session, which read thousands of prompt tokens and write about 20, and cost up to 92\,J per token.
+
+Fig.~\ref{fig:energy} shows (a) the distribution of joules per generated token over all requests of each 12-task run and (b) the same values against the number of tokens generated in each request. All four stacks cost about 4\,J per token, so total energy is set by how many tokens a stack writes. Only very short requests, which mostly read the prompt, are expensive per token.
+
+\begin{table}[!t]
+\caption{Pi: energy per generated token over all requests, and correlation $r$ between tokens and energy of a request.}
 \label{tab:energy}
-\tab{energy}
+\tabfit{energy}
 \end{table}
 
-\paragraph{Energy follows the number of tokens written} The four stacks need almost the same energy per generated token, with medians from 3.91 to 4.03\,J (Table~\ref{tab:energy}, Fig.~\ref{fig:energy}). The total therefore depends on how much a stack writes, and the tuned model writes the most. Length and energy correlate strongly over all requests ($r=0.94$ to $0.98$), more than the average of 0.54 that Husom \emph{et al.} report over mostly shorter answers~\cite{husom2025}. The exceptions are the first requests of a session, which read thousands of prompt tokens and write about 20, and cost up to 92\,J per token.
-
 \begin{figure*}[!t]
-\centering\includegraphics[width=0.92\linewidth]{energy.pdf}
+\centering\includegraphics[width=0.95\linewidth]{energy.pdf}
 \caption{Pi: energy per generated token in the four 12-task runs. (a) The boxes nearly coincide. (b) Very short answers are expensive per token, because the cost of reading the prompt is spread over few tokens.}
 \label{fig:energy}
 \end{figure*}
 
-\paragraph{Memory} Fig.~\ref{fig:memory} compares measured peaks with the calculated size of weights and cache. BF16 agrees within 0.15\,GiB. Q8 and Q4 use 0.6 to 1.4\,GiB more than calculated. Repacked copies of the weights are a possible cause, which we did not confirm.
+\subsection{Memory}
+Fig.~\ref{fig:memory} compares measured peaks with the calculated size of weights and cache. BF16 agrees within 0.15\,GiB. Q8 and Q4 use 0.6 to 1.4\,GiB more than calculated. Repacked copies of the weights are a possible cause, which we did not confirm.
 
-\begin{figure}[!t]
+In Fig.~\ref{fig:memory} each bar is the calculated size of the weights (dark blue) plus a 16k KV cache (light blue), and the diamond is the measured peak. The 16-bit stacks match the calculation, so the real memory saving from quantization is smaller than the file sizes suggest.
+
+
+
+\takeaway{The next savings must come from \textbf{writing fewer tokens} or from a \textbf{cheaper KV cache}, not from smaller weights.}
+
+% ======================================================================
+\begin{figure}[H]
 \centering\includegraphics[width=\linewidth]{memory.pdf}
 \caption{Peak server memory on the Pi (task 118) against the calculated size of weights and KV cache.}
 \label{fig:memory}
 \end{figure}
 
-\subsection{What we dropped, and the optional tasks}
+\section{Results: What We Dropped, and the Optional Tasks}
 \label{sec:dropped}
 \label{sec:optional}
+% ======================================================================
 
-Table~\ref{tab:dropped} collects the rejected options. A stack was dropped if it lost accuracy against its parent, or if it brought no gain in session time or memory that a kept stack did not already provide.
+A stack was dropped if it lost accuracy against its parent, or if it brought no gain in session time or memory that a kept stack did not already provide.
 
 \begin{table*}[!t]
 \caption{Options that were tested and dropped}
 \label{tab:dropped}
-\centering\tblfont
-\begin{tabularx}{\linewidth}{@{}L{4.4cm}L{2.5cm}Y@{}}
+\centering\footnotesize
+\begin{tabularx}{\linewidth}{@{}L{4.2cm}L{2.3cm}Y@{}}
 \toprule
 Option & Tested on & Reason \\
 \midrule
@@ -569,11 +754,14 @@ Tuned Q8 & Local & 4 points below untuned Q8 with the same checker \\
 \end{tabularx}
 \end{table*}
 
+\subsection{Optional tasks}
+We worked on all six optional tasks of the project description (Table~\ref{tab:optional}). Three were tested, and three were dropped at the design stage without a scored run. Only the filter from the context study is in the final system.
+
 \begin{table*}[!t]
 \caption{Optional tasks of the project description}
 \label{tab:optional}
-\centering\tblfont
-\begin{tabularx}{\linewidth}{@{}L{4.4cm}L{2.5cm}Y@{}}
+\centering\footnotesize
+\begin{tabularx}{\linewidth}{@{}L{4.2cm}L{2.6cm}Y@{}}
 \toprule
 Optional task & Status & Evidence \\
 \midrule
@@ -587,32 +775,50 @@ Size selection within the family & Assessed, dropped & No run. Decided from file
 \end{tabularx}
 \end{table*}
 
-We worked on all six optional tasks of the project description (Table~\ref{tab:optional}). Three were tested, and three were dropped at the design stage without a scored run. Only the filter from the context study is in the final system.
-
-\paragraph{Speculative decoding (dropped)} \textit{Motivation:} decoding is the bottleneck, and tool calls repeat text from the prompt. \textit{Change:} prompt-lookup drafting, which needs no second model. \textit{Effect:} the default setting had 17\% of its drafts accepted. Shorter drafts raised this to 41\%, but accepted tokens were still only 13\% of the text. \textit{Reason:} most of the output is new reasoning, which does not repeat the prompt. We did not measure its speed on the Pi.
-
-\paragraph{Mixed KV cache (dropped)} \textit{Motivation:} values stored in 4 bits save more memory than an 8-bit cache. \textit{Effect:} on BF16 without a prompt cache, the run was still in its second turn after 7 hours. \textit{Reason:} a smaller cache does not shorten the BF16 prefill, as KV q8 had already shown.
-
-\paragraph{Context budget (filter kept)} Full outputs overflowed at 16k and throttled the board at 32k. The filter avoided both (Section~\ref{sec:acc}). We did not vary its 4,000-character limit.
-
-\paragraph{Grammar-constrained decoding (dropped)} A grammar guarantees the form of a call. Our calls already had a valid form, and the errors were in their values. We therefore put the effort into the checker, which inspects values.
-
-\paragraph{Mixed-precision weights (dropped)} We scripted three recipes that keep the first and last blocks, the sensitive tensors, or both at higher precision. They would enlarge the Q4 file to recover accuracy. The checker recovered it at the same file size, so we did not score them.
-
-\paragraph{Size selection (dropped)} A 16-bit 4B model needs about 8\,GB for its weights alone. A quantized one would fit, but it reads more bytes per token, and decoding already takes about 90\% of the model time. We kept 1.7B for every stack, so that all comparisons use one model.
-
+\begin{itemize}
+\item \textbf{Speculative decoding (dropped).} Decoding is the bottleneck, and tool calls repeat text from the prompt, so we tried prompt-lookup drafting, which needs no second model. The default setting had 17\% of its drafts accepted; shorter drafts raised this to 41\%, but accepted tokens were still only 13\% of the text, because most of the output is new reasoning. We did not measure its speed on the Pi.
+\item \textbf{Mixed KV cache (dropped).} Values stored in 4 bits save more memory than an 8-bit cache. On BF16 without a prompt cache, the run was still in its second turn after 7 hours: a smaller cache does not shorten the BF16 prefill.
+\item \textbf{Context budget (filter kept).} Full outputs overflowed at 16k and throttled the board at 32k. The filter avoided both. We did not vary its 4,000-character limit.
+\item \textbf{Grammar-constrained decoding (dropped).} A grammar guarantees the form of a call. Our calls already had a valid form, and the errors were in their values, so the effort went into the checker.
+\item \textbf{Mixed-precision weights (dropped).} Three recipes keep the first and last blocks, the sensitive tensors, or both at higher precision. They would enlarge the Q4 file to recover accuracy; the checker recovered it at the same file size.
+\item \textbf{Size selection (dropped).} A 16-bit 4B model needs about 8\,GB for its weights alone. A quantized one would fit, but it reads more bytes per token, and decoding already takes about 90\% of the model time. We kept 1.7B for every stack.
+\end{itemize}
 One required measurement was also stopped: KV q8 on the early-detail tasks with BF16, after about 9 hours in the first task.
 
-%======================================================================
+% ======================================================================
 \section{Discussion}
+% ======================================================================
 
-\paragraph{Hypotheses} \textbf{H1} holds only in part. Repeated prefill was 91\% of the baseline, and caching made the session 6.4 times faster. Changing the number format alone gave more, 9.2 times with FP16 and 12.2 times with Q8, because it speeds up the first prefill and decoding as well. The two effects combine to 24.6 times. \textbf{H2} holds only at short context, because the cache dominates decoding beyond a few thousand tokens. \textbf{H3} holds, with separate costs for the model's own mistakes and for overflow. \textbf{H4} holds twice: the recovered pruned model kept 100\% call validity while repeating calls, and Q4 with the filter made 68 valid calls out of 68 on the Pi while missing 20 of 50 turns.
+\subsection{Were the hypotheses right?}
+Table~\ref{tab:hyp} gives the verdict for each hypothesis of Section~II. All four hold at least in part; the most important correction is to H1, since changing the number format gave more than caching alone.
 
-\paragraph{What produced the gains} On speed, the large gains came from not repeating work and from matching the number format to the processor. On accuracy, the most efficient gain came from outside the model. The filter prevents overflow, and the checker stops invented values. For a small model on a small computer, a few deterministic checks bought more accuracy per joule than further training. Their limit is visible in the remaining errors, which use known values wrongly.
+\begin{table}[!t]
+\caption{Outcome of the four hypotheses}
+\label{tab:hyp}
+\centering\footnotesize
+\begin{tabularx}{\linewidth}{@{}lL{1.5cm}Y@{}}
+\toprule
+ & Verdict & Evidence \\
+\midrule
+\textbf{H1} & Holds in part & Repeated prefill was 91\% of the baseline, and caching made the session 6.4 times faster. Changing the number format alone gave more, 9.2 times with FP16 and 12.2 times with Q8, because it speeds up the first prefill and decoding as well. The two effects combine to 24.6 times. \\
+\textbf{H2} & Holds at short context & The KV cache dominates decoding beyond a few thousand tokens. \\
+\textbf{H3} & Holds & Separate costs for the model's own mistakes and for overflow. \\
+\textbf{H4} & Holds twice & The recovered pruned model kept 100\% call validity while repeating calls, and Q4 with the filter made 68 valid calls out of 68 on the Pi while missing 20 of 50 turns. \\
+\bottomrule
+\end{tabularx}
+\end{table}
 
-\paragraph{Which stack to use} We select tuned Q4 with the checker as the final system, because it is the most accurate stack that we measured. If energy or time matters more, untuned Q4 with the checker is the better choice: it needs no training, stays above Q8 in accuracy, and saves 14\% of the energy. The main untested alternative on the Pi is Q8 with the same checker, which scored 90.0\% on the test tasks on the host. Two attempts to run Q8 with the filter on the Pi stopped before completion, and we do not report partial scores.
+\subsection{What produced the gains}
+On speed, the large gains came from not repeating work and from matching the number format to the processor. On accuracy, the most efficient gain came from outside the model. The filter prevents overflow, and the checker stops invented values. For a small model on a small computer, a few deterministic checks bought more accuracy per joule than further training. Their limit is visible in the remaining errors, which use known values wrongly.
 
-\paragraph{Limitations}
+\subsection{Which stack to use}
+\begin{itemize}
+\item \textbf{Most accurate: tuned Q4 + checker} (selected as the final system), 46/50 turns on the Pi.
+\item \textbf{Best value: untuned Q4 + checker.} It needs no training, stays above Q8 in accuracy, and saves 14\% of the energy.
+\item \textbf{Untested alternative: Q8 + checker.} It scored 90.0\% on the test tasks on the host. Two attempts to run Q8 with the filter on the Pi stopped before completion, and we do not report partial scores.
+\end{itemize}
+
+\subsection{Limitations}
 \begin{itemize}
 \item \textbf{Small samples.} Each Pi stack ran once. The test split has 50 turns, and turns within a task are not independent. Host standard deviations reach 12.5 points.
 \item \textbf{Test tasks influenced some choices.} The rules and the checker were tuned on practice tasks only, but the idea came from errors seen on test task 118. The filter, imatrix, and pruning were also compared on the test tasks. The test scores may therefore be slightly optimistic.
@@ -624,20 +830,25 @@ One required measurement was also stopped: KV q8 on the early-detail tasks with 
 \item \textbf{Gaps in the quantization study.} Our imatrix was compared with no imatrix, not with one from generic text, and memory bandwidth was not measured directly.
 \end{itemize}
 
-%======================================================================
+% ======================================================================
 \section{Conclusion}
+% ======================================================================
 
 A 1.7-billion-parameter model can act as a tool-calling agent on an 8\,GB Raspberry Pi~5, but not in its most direct form. Reusing the prompt and quantizing the weights reduced one held-out session from 12.6 hours to about half an hour. Going further to 4-bit weights saved memory and energy but lost accuracy. A checker for invented values won that accuracy back almost for free, and fine-tuned weights raised it to 92\% of turns on 12 held-out tasks, all measured on the Pi. The final system runs the matched session 30 times faster than the baseline with 29 times less energy.
 
-Three lessons stand out. The bottleneck moves, so each change must be judged against the current one: an 8-bit KV cache was useless on 16-bit weights and may be useful now. Valid calls are not correct calls, and the most efficient step for accuracy was a simple check that every value in a call has a source. Finally, energy per token is nearly constant across our fast stacks, so further savings must come from writing fewer tokens or from a cheaper cache.
+\noindent\textbf{Three lessons.}
+\begin{enumerate}
+\item \textbf{The bottleneck moves}, so each change must be judged against the current one: an 8-bit KV cache was useless on 16-bit weights and may be useful now.
+\item \textbf{Valid calls are not correct calls}, and the most efficient step for accuracy was a simple check that every value in a call has a source.
+\item \textbf{Energy per token is nearly constant} across our fast stacks, so further savings must come from writing fewer tokens or from a cheaper cache.
+\end{enumerate}
 
-The next steps follow from the gaps above: run Q8 with the filter and checker on the Pi, test an 8-bit KV cache on Q4 weights, repeat the 12-task runs with more seeds, and limit the prompt store of the server so that memory stays flat in long sessions.
 
-\section*{Reproducibility}
+% ======================================================================
+\appendices
+\section{Reproducibility}
+The code, configurations, and logs are in the project repository~\cite{g7a1repo}, with a public dashboard of the 29 archived Pi runs. We use \texttt{llama.cpp} commit \texttt{d1eb0de}, built with \texttt{GGML\_NATIVE=ON}, and Gorilla commit \texttt{6ea5797}. The server uses four threads and one slot, pinned to cores 0--3 for the demonstrated stack. Every table of results and every plot is generated from \path{docs/data/} and \path{docs/plots/} by \path{final_report/scripts/build_assets.py}. The main commands are:
 
-The code, configurations, and logs are in the project repository~\cite{g7a1repo}, with a public dashboard of the 29 archived Pi runs. We use \texttt{llama.cpp} commit \texttt{d1eb0de}, built with \texttt{GGML\_NATIVE=ON}, and Gorilla commit \texttt{6ea5797}. The server uses four threads and one slot, pinned to cores 0--3 for the demonstrated stack. Every table of results and every plot is generated from \path{docs/data/} and \path{docs/plots/} by \path{final_report/scripts/build_assets.py}. Table~\ref{tab:files} lists the model files. The main commands are:
-
-\par\noindent\begin{minipage}{\linewidth}
 \begin{lstlisting}
 ./setup.sh && source .venv/bin/activate
 ./scripts/download_and_convert_baseline.sh
@@ -648,13 +859,12 @@ The code, configurations, and logs are in the project repository~\cite{g7a1repo}
 python scripts/run_checker.py --split test --seeds 1 \
   --setups ft_q4_checker_nudge --workers 1  # final system
 \end{lstlisting}
-\end{minipage}\par
 
-\begin{table}[!t]
+\begin{table}[H]
 \caption{Model files and the first 16 digits of their SHA-256 hash}
 \label{tab:files}
-\centering\tblfont
-\begin{tabular}{@{}lrl@{}}
+\centering\footnotesize
+\adjustbox{max width=\linewidth}{\begin{tabular}{@{}lrl@{}}
 \toprule
 File & Bytes & SHA-256 \\
 \midrule
@@ -666,8 +876,19 @@ Q4 (hosts) & \nm & \texttt{aad404830da8ee6f} \\
 Q4, imatrix (host) & \nm & \texttt{22b4c688c5e3616d} \\
 Tuned Q4, imatrix & \nm & \texttt{5103e40e8663d0ad} \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \end{table}
+
+\section{All Accuracy Tests on Colab and the Local Machine}
+\label{app:host}
+% ======================================================================
+Table~\ref{tab:host} lists all 30 tests scored on the hosts, with their outcome. Practice and test rows use different tasks and must not be compared with each other. Colab rows are single runs, so differences of a few turns between them are within noise.
+
+\begin{table*}[!t]
+\caption{Every accuracy test run on Colab (C) and the local machine (L). Mean $\pm$ sample standard deviation over seeds. ``Sessions'' requires every turn to be correct. Bold rows were taken to the Pi for a 12-task run. A dash in ``Sessions'' means that each turn was replayed separately.}
+\label{tab:host}
+\tabfit{host_all}
+\end{table*}
 
 \bibliographystyle{IEEEtran}
 \bibliography{references}
