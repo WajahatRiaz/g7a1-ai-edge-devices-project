@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Live demo · Fine-tuned Q4 + checker</title>
+  <style>
+    :root {
+      --bg: #f4f4f5;
+      --ink: #141414;
+      --muted: #5c5c5c;
+      --line: #e4e4e7;
+      --card: #ffffff;
+      --accent: #3b6fd8;
+      --keep: #1f7a4d;
+      --drop: #b42318;
+      --warn: #95611f;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 15px/1.45 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    header {
+      padding: 18px 22px 12px;
+      border-bottom: 1px solid var(--line);
+      background: var(--card);
+    }
+    h1 { margin: 0; font-size: 1.25rem; letter-spacing: -0.02em; }
+    .sub { margin: 6px 0 0; color: var(--muted); font-size: 0.9rem; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .chip {
+      background: #ededed;
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+    .chip.ok { background: #e5f4eb; color: var(--keep); }
+    .chip.wait { background: #fff4e5; color: var(--warn); }
+    .chip.bad { background: #fdecea; color: var(--drop); }
+    .hero {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      padding: 14px 16px 0;
+    }
+    .hero .metric { background: var(--card); }
+    main {
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(280px, 0.9fr);
+      gap: 16px;
+      padding: 16px;
+      min-height: calc(100vh - 230px);
+    }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+    .panel h2 {
+      margin: 0;
+      padding: 12px 14px;
+      font-size: 0.92rem;
+      border-bottom: 1px solid var(--line);
+    }
+    #log {
+      flex: 1;
+      overflow: auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-height: 280px;
+    }
+    .empty {
+      color: var(--muted);
+      padding: 18px 8px;
+    }
+    .msg { max-width: 92%; padding: 9px 11px; border-radius: 12px; white-space: pre-wrap; }
+    .msg.user { align-self: flex-end; background: #e8eefc; }
+    .msg.assistant { align-self: flex-start; background: #f4f4f5; }
+    .msg.reasoning {
+      align-self: stretch;
+      background: #f7f5ef;
+      border: 1px solid #eadfc4;
+      color: #3f3a2e;
+      font-size: 0.86rem;
+    }
+    .msg.draft { outline: 1px dashed #c5c5c8; }
+    .msg.tool {
+      align-self: stretch;
+      background: #f7faf8;
+      border: 1px solid #d7eadc;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.78rem;
+    }
+    .msg.tool.blocked { background: #fdf2f1; border-color: #f0c9c6; }
+    .composer {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 8px;
+      padding: 12px;
+      border-top: 1px solid var(--line);
+    }
+    .composer label {
+      grid-column: 1 / -1;
+      font-size: 0.78rem;
+      font-weight: 650;
+      color: var(--muted);
+    }
+    textarea {
+      resize: vertical;
+      min-height: 72px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px;
+      font: inherit;
+    }
+    button {
+      border: 0;
+      border-radius: 10px;
+      padding: 0 14px;
+      background: var(--accent);
+      color: white;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.secondary { background: #ececef; color: var(--ink); }
+    button:disabled { opacity: 0.5; cursor: default; }
+    .prompts { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 12px 12px; }
+    .prompts button { background: #ececef; color: var(--ink); font-weight: 500; padding: 6px 10px; }
+    .metrics { padding: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .metric {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px;
+      background: #fafafa;
+    }
+    .metric .k { color: var(--muted); font-size: 0.75rem; }
+    .metric .v { font-size: 1.15rem; font-weight: 650; margin-top: 2px; }
+    canvas { width: 100%; height: 120px; display: block; padding: 0 12px 12px; }
+    .note { padding: 0 14px 14px; color: var(--muted); font-size: 0.8rem; }
+    .bar { height: 8px; margin: 0 14px 8px; background: #ececef; border-radius: 999px; overflow: hidden; }
+    .bar > div { height: 100%; width: 0; background: var(--accent); transition: width 0.3s linear; }
+    @media (max-width: 900px) {
+      .hero { grid-template-columns: 1fr 1fr; }
+      main { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Live demo · Fine-tuned Q4 + filter + checker</h1>
+    <p class="sub">Type a prompt in the chat box below. This page calls TradingBot tools and shows Pi power, energy, and latency. Port 8080 is the model server only.</p>
+    <div class="chips">
+      <span class="chip wait" id="readyChip">Loading model</span>
+      <span class="chip" id="busyChip">Idle</span>
+      <span class="chip">Qwen3-1.7B Q4 imatrix</span>
+      <span class="chip">16k · cache on · thinking on</span>
+    </div>
+  </header>
+  <section class="hero">
+    <div class="metric"><div class="k">Power</div><div class="v" id="powerHero">—</div></div>
+    <div class="metric"><div class="k">Energy</div><div class="v" id="energyHero">—</div></div>
+    <div class="metric"><div class="k">Latency</div><div class="v" id="wallHero">—</div></div>
+    <div class="metric"><div class="k">Chip temp</div><div class="v" id="tempHero">—</div></div>
+  </section>
+  <main>
+    <section class="panel">
+      <h2>Chat</h2>
+      <div id="log"><div class="empty">Wait for Model ready, then type a prompt or use a shortcut.</div></div>
+      <div class="prompts">
+        <button type="button" data-prompt="What is Alphabet (GOOG) trading at right now? Look it up with a tool.">GOOG price</button>
+        <button type="button" data-prompt="Add GOOG to my watchlist. Do not place any order.">Add GOOG to watchlist</button>
+        <button type="button" data-prompt="What is my account balance?">Account balance</button>
+        <button type="button" data-prompt="Show my watchlist.">Show watchlist</button>
+      </div>
+      <form class="composer" id="form">
+        <label for="input">Prompt</label>
+        <textarea id="input" placeholder="Ask the trading agent, for example: What is Alphabet (GOOG) trading at right now? Look it up with a tool."></textarea>
+        <button type="submit" id="send" disabled>Send</button>
+        <button type="button" class="secondary" id="reset">Reset</button>
+      </form>
+    </section>
+    <section class="panel">
+      <h2>Live metrics</h2>
+      <p class="note" id="phase" style="padding-top:12px">Idle</p>
+      <div class="bar"><div id="phaseBar"></div></div>
+      <div class="metrics">
+        <div class="metric"><div class="k">Power</div><div class="v" id="power">—</div></div>
+        <div class="metric"><div class="k">Chip temp</div><div class="v" id="temp">—</div></div>
+        <div class="metric"><div class="k">llama-server RSS</div><div class="v" id="rss">—</div></div>
+        <div class="metric"><div class="k">Session energy</div><div class="v" id="energy">—</div></div>
+        <div class="metric"><div class="k">Prefill</div><div class="v" id="prefill">—</div></div>
+        <div class="metric"><div class="k">Decode</div><div class="v" id="decode">—</div></div>
+        <div class="metric"><div class="k">Latency</div><div class="v" id="wall">—</div></div>
+        <div class="metric"><div class="k">Throttle</div><div class="v" id="throttle">none</div></div>
+        <div class="metric"><div class="k">Prompt tokens</div><div class="v" id="promptTok">—</div></div>
+        <div class="metric"><div class="k">Cached / processed</div><div class="v" id="cacheTok">—</div></div>
+        <div class="metric"><div class="k">Decoded tokens</div><div class="v" id="decodedTok">—</div></div>
+        <div class="metric"><div class="k">Tool calls</div><div class="v" id="tools">0</div></div>
+        <div class="metric"><div class="k">Checker blocks</div><div class="v" id="blocks">0</div></div>
+      </div>
+      <canvas id="spark" width="640" height="120"></canvas>
+      <p class="note">Power is the sum of Pi PMIC rails. Energy is the trapezoidal integral since this dashboard started. Latency is the wall time of the current or last model request. Exam reference: 4.88 h, 118 kJ, 5.70 GiB peak, 1.86 decode tok/s.</p>
+    </section>
+  </main>
+  <script>
+    const log = document.getElementById("log");
+    const input = document.getElementById("input");
+    const send = document.getElementById("send");
+    const reset = document.getElementById("reset");
+    const readyChip = document.getElementById("readyChip");
+    const busyChip = document.getElementById("busyChip");
+    let ready = false;
+    let busy = false;
+    let lastStep = null;
+    let chatItems = [];
+    let draft = null;
+
+    function gib(bytes) {
+      if (bytes == null) return "—";
+      return (bytes / (1024 ** 3)).toFixed(2) + " GiB";
+    }
+    function num(value, digits, unit) {
+      if (value == null || Number.isNaN(value)) return "—";
+      return Number(value).toFixed(digits) + (unit || "");
+    }
+    function formatTokS(rate, digits) {
+      if (rate == null || Number.isNaN(Number(rate))) return "—";
+      const value = Number(rate);
+      if (value >= 1000) return (value / 1000).toFixed(1) + " k tok/s";
+      return value.toFixed(digits) + " tok/s";
+    }
+    function setText(id, value) {
+      const el = document.getElementById(id);
+      if (el) el.textContent = value;
+    }
+    function phaseText() {
+      const label = window.__phase || "";
+      if (busy && (!label || label === "Idle")) return "Generating…";
+      return label || (busy ? "Generating…" : "Idle");
+    }
+    function addMsg(role, text, extra) {
+      const div = document.createElement("div");
+      div.className = "msg " + role + (extra && extra.blocked ? " blocked" : "");
+      if (extra && extra.live) {
+        div.dataset.live = "1";
+        div.classList.add("draft");
+      }
+      div.textContent = text;
+      log.appendChild(div);
+      log.scrollTop = log.scrollHeight;
+    }
+    function toolText(item) {
+      const args = JSON.stringify(item.arguments || {});
+      const head = (item.blocked ? "Blocked " : "Tool ") + item.name + " " + args;
+      return head + (item.reason ? "\n" + item.reason : "") + (item.result_preview ? "\n" + item.result_preview : "");
+    }
+    function renderChat(chat) {
+      if (chat) chatItems = chat;
+      log.innerHTML = "";
+      if (!chatItems.length && !busy) {
+        const empty = document.createElement("div");
+        empty.className = "empty";
+        empty.textContent = ready
+          ? "Type a prompt below, or click a shortcut."
+          : "Wait for Model ready, then type a prompt or use a shortcut.";
+        log.appendChild(empty);
+      }
+      for (const item of chatItems) {
+        if (item.role === "tool") {
+          addMsg("tool", toolText(item), item);
+        } else if (item.role === "reasoning") {
+          addMsg("reasoning", "Reasoning\n" + (item.content || ""));
+        } else {
+          addMsg(item.role, item.content || "");
+        }
+      }
+      if (busy) {
+        const liveReason = draft && draft.reasoning ? draft.reasoning : "";
+        const liveText = draft && draft.content ? draft.content : "";
+        const liveCalls = (draft && draft.tool_calls) || [];
+        if (liveReason) addMsg("reasoning", "Reasoning\n" + liveReason, { live: true });
+        if (liveText) addMsg("assistant", liveText, { live: true });
+        for (const call of liveCalls) {
+          if (call && call.name) addMsg("tool", "Tool " + call.name + " " + (call.arguments || ""), { live: true });
+        }
+        if (!liveReason && !liveText && !liveCalls.length) {
+          addMsg("assistant", phaseText(), { live: true });
+        } else {
+          addMsg("assistant", phaseText(), { live: true });
+        }
+      }
+    }
+    function setBusy(value) {
+      busy = value;
+      busyChip.textContent = value ? "Generating" : "Idle";
+      send.disabled = !ready || busy;
+    }
+    function drawSpark(history) {
+      const canvas = document.getElementById("spark");
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width, h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+      if (!history || history.length < 2) return;
+      const powers = history.map(s => s.power_w).filter(v => v != null);
+      const temps = history.map(s => s.temp_c).filter(v => v != null);
+      if (!powers.length) return;
+      const pMax = Math.max(...powers, 1);
+      const tMin = Math.min(...temps, 40);
+      const tMax = Math.max(...temps, 80);
+      function plot(values, color, min, max) {
+        ctx.beginPath();
+        values.forEach((v, i) => {
+          const x = (i / (values.length - 1)) * (w - 8) + 4;
+          const y = h - 8 - ((v - min) / (max - min || 1)) * (h - 16);
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+      plot(history.map(s => s.power_w || 0), "#3b6fd8", 0, pMax * 1.15);
+      if (temps.length) plot(history.map(s => s.temp_c || tMin), "#b42318", tMin - 2, tMax + 2);
+    }
+    function applyLatency(text) {
+      setText("wall", text);
+      setText("wallHero", text);
+    }
+    function applyMetrics(m) {
+      if (!m) return;
+      ready = !!m.ready;
+      if (m.load_error) {
+        readyChip.textContent = "Load failed";
+        readyChip.className = "chip bad";
+      } else if (m.ready) {
+        readyChip.textContent = "Model ready";
+        readyChip.className = "chip ok";
+      } else {
+        readyChip.textContent = "Loading model";
+        readyChip.className = "chip wait";
+      }
+      setBusy(!!m.busy);
+      const power = num(m.power_w, 2, " W");
+      const temp = num(m.temp_c, 1, " °C");
+      const energy = m.energy_j == null ? "—" : (m.energy_j / 1000).toFixed(3) + " kJ";
+      setText("power", power);
+      setText("powerHero", power);
+      setText("temp", temp);
+      setText("tempHero", temp);
+      setText("rss", gib(m.rss_bytes));
+      setText("energy", energy);
+      setText("energyHero", energy);
+      const flags = (m.throttled_now && m.throttled_now.length) ? m.throttled_now.join(", ") : "none";
+      setText("throttle", flags);
+      const s = m.session || {};
+      const live = m.live || {};
+      if (m.last_step) lastStep = m.last_step;
+      window.__metrics = m;
+      window.__phase = live.label || (m.busy ? "Generating…" : "Idle");
+      setText("phase", phaseText());
+      const pct = live.phase === "decode" ? 100 : Math.round((live.prompt_progress || 0) * 100);
+      document.getElementById("phaseBar").style.width = (m.busy ? pct : 0) + "%";
+      const prefillRate = live.prefill_tok_s != null ? live.prefill_tok_s : (m.busy ? null : s.prefill_tok_s);
+      const decodeRate = live.decode_tok_s != null ? live.decode_tok_s : (m.busy ? null : s.decode_tok_s);
+      setText("prefill", formatTokS(prefillRate, 1));
+      setText("decode", formatTokS(decodeRate, 2));
+      setText("tools", String(s.tool_calls || 0));
+      setText("blocks", String(s.blocked_calls || 0));
+      if (live.elapsed_s != null) {
+        applyLatency(Number(live.elapsed_s).toFixed(0) + " s");
+      } else if (lastStep && lastStep.wall_ms != null) {
+        applyLatency((lastStep.wall_ms / 1000).toFixed(1) + " s");
+      }
+      if (live.prompt_tokens != null) {
+        setText("promptTok", String(live.prompt_tokens));
+      } else if (lastStep && lastStep.prompt_tokens != null) {
+        setText("promptTok", String(lastStep.prompt_tokens));
+      }
+      if (live.prompt_cached != null || live.prompt_processed != null) {
+        const cached = live.prompt_cached == null ? "—" : live.prompt_cached;
+        const processed = live.prompt_processed == null ? "—" : live.prompt_processed;
+        setText("cacheTok", cached + " / " + processed);
+      }
+      setText("decodedTok", live.decoded_tokens == null ? "—" : String(live.decoded_tokens));
+      drawSpark(m.history || []);
+      if (m.busy) {
+        const last = log.lastElementChild;
+        if (last && last.dataset.live === "1" && last.classList.contains("assistant")) {
+          last.textContent = phaseText();
+        }
+      }
+    }
+    function applyStep(step) {
+      lastStep = step;
+      applyLatency(step.wall_ms == null ? "—" : (step.wall_ms / 1000).toFixed(1) + " s");
+      setText("promptTok", step.prompt_tokens == null ? "—" : String(step.prompt_tokens));
+      const cached = step.tokens_cached == null ? "—" : step.tokens_cached;
+      const repro = step.tokens_reprocessed == null ? "—" : step.tokens_reprocessed;
+      setText("cacheTok", cached + " / " + repro);
+      if (step.prefill_tok_s != null) setText("prefill", formatTokS(step.prefill_tok_s, 1));
+      if (step.decode_tok_s != null) setText("decode", formatTokS(step.decode_tok_s, 2));
+    }
+
+    const events = new EventSource("/api/events");
+    events.onmessage = (ev) => {
+      const data = JSON.parse(ev.data);
+      if (data.type === "status") {
+        applyMetrics(data.status.metrics);
+        draft = data.status.session.draft || null;
+        renderChat(data.status.session.chat);
+        setBusy(!!data.status.session.busy);
+      } else if (data.type === "metrics") {
+        applyMetrics(data.metrics);
+      } else if (data.type === "chat" || data.type === "session") {
+        const session = data.session || { chat: data.chat, busy: data.busy };
+        if (session.draft !== undefined) draft = session.draft;
+        if (session.chat) renderChat(session.chat);
+        if (session.busy != null) setBusy(session.busy);
+        if (session.busy) {
+          setText("prefill", "—");
+          setText("decode", "—");
+        }
+      } else if (data.type === "draft") {
+        draft = data.draft || null;
+        renderChat();
+      } else if (data.type === "tool") {
+        renderChat();
+      } else if (data.type === "step") {
+        applyStep(data.step);
+        if (data.session && window.__metrics) {
+          applyMetrics({ ...window.__metrics, session: data.session.totals, last_step: data.step, busy: data.session.busy });
+        }
+      }
+    };
+
+    document.getElementById("form").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const message = input.value.trim();
+      if (!message || !ready || busy) return;
+      input.value = "";
+      setBusy(true);
+      setText("prefill", "—");
+      setText("decode", "—");
+      addMsg("user", message);
+      const response = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message }),
+      });
+      const payload = await response.json();
+      draft = null;
+      if (payload.session) renderChat(payload.session.chat);
+      else if (payload.error) addMsg("assistant", "Error: " + payload.error);
+      setBusy(false);
+    });
+    reset.addEventListener("click", async () => {
+      if (busy) return;
+      await fetch("/api/reset", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
+      draft = null;
+      renderChat([]);
+    });
+    document.querySelectorAll("[data-prompt]").forEach((button) => {
+      button.addEventListener("click", () => {
+        input.value = button.dataset.prompt;
+        input.focus();
+      });
+    });
+    input.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" && !event.shiftKey) {
+        event.preventDefault();
+        document.getElementById("form").requestSubmit();
+      }
+    });
+  </script>
+</body>
+</html>

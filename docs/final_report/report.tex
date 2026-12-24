@@ -847,7 +847,7 @@ A 1.7-billion-parameter model can act as a tool-calling agent on an 8\,GB Raspbe
 % ======================================================================
 \appendices
 \section{Reproducibility}
-The code, configurations, and logs are in the project repository~\cite{g7a1repo}, with a public dashboard of the 29 archived Pi runs. We use \texttt{llama.cpp} commit \texttt{d1eb0de}, built with \texttt{GGML\_NATIVE=ON}, and Gorilla commit \texttt{6ea5797}. The server uses four threads and one slot, pinned to cores 0--3 for the demonstrated stack. Every table of results and every plot is generated from \path{docs/data/} and \path{docs/plots/} by \path{final_report/scripts/build_assets.py}. The main commands are:
+The code, configurations, and logs are in the project repository~\cite{g7a1repo}, with a public dashboard of the 29 archived Pi runs. All model files are public on Hugging Face at \url{https://huggingface.co/WajahatRiaz/g7a1-machine}~\cite{g7a1models}: the BF16 baseline, the FP16, Q8, and Q4 files, a Q4 file with imatrix, the importance matrix, and the fine-tuned Q4, with their SHA-256 checksums. The BF16, FP16, Q8, Q4 (Pi), and tuned Q4 files there have the hashes of Table~\ref{tab:files}, so anyone can download the same weights and repeat the runs. We use \texttt{llama.cpp} commit \texttt{d1eb0de}, built with \texttt{GGML\_NATIVE=ON}, and Gorilla commit \texttt{6ea5797}. The server uses four threads and one slot, pinned to cores 0--3 for the demonstrated stack. Every table of results and every plot is generated from \path{docs/data/} and \path{docs/plots/} by \path{docs/final_report/scripts/build_assets.py}. The main commands are:
 
 \begin{lstlisting}
 ./setup.sh && source .venv/bin/activate
@@ -861,7 +861,7 @@ python scripts/run_checker.py --split test --seeds 1 \
 \end{lstlisting}
 
 \begin{table}[H]
-\caption{Model files and the first 16 digits of their SHA-256 hash}
+\caption{Model files and the first 16 digits of their SHA-256 hash. The files are available from~\cite{g7a1models}.}
 \label{tab:files}
 \centering\footnotesize
 \adjustbox{max width=\linewidth}{\begin{tabular}{@{}lrl@{}}

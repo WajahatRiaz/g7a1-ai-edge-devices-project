@@ -95,7 +95,6 @@ SERVER_ARGS=(
   -c "${CTX}"
   --timeout "${SERVER_TIMEOUT}"
   --jinja
-  --webui
   -t "${THREADS}"
   -tb "${THREADS_BATCH}"
   -np "${PARALLEL}"
@@ -103,6 +102,12 @@ SERVER_ARGS=(
   --port "${PORT}"
   "${CACHE_EXTRA[@]}"
 )
+if [[ "${A1_WEBUI:-1}" == "0" ]]; then
+  SERVER_ARGS+=(--no-webui)
+  echo "Web UI:  disabled (use the live dashboard)"
+else
+  SERVER_ARGS+=(--webui)
+fi
 if [[ "${A1_LLAMA_CONNECT:-0}" == "1" ]]; then
   SERVER_ARGS+=(--connect)
   if [[ -n "${A1_LLAMA_CONNECT_CODE:-}" ]]; then

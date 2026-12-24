@@ -61,7 +61,7 @@ def test_seed_zero_is_forwarded(monkeypatch):
         def json(self):
             return {"choices": [{"message": {"content": "done"}}]}
 
-    def post(url, json, timeout):
+    def post(url, json, timeout, stream=False):
         posted.append(json)
         return Reply()
 
@@ -160,7 +160,10 @@ def test_server_error_text_reaches_the_session_error(monkeypatch):
         def raise_for_status(self):
             raise requests.HTTPError("400 Client Error: Bad Request for url: x", response=self)
 
-    monkeypatch.setattr("a1_agent.client.requests.post", lambda url, json, timeout: Reply())
+    monkeypatch.setattr(
+        "a1_agent.client.requests.post",
+        lambda url, json, timeout, stream=False: Reply(),
+    )
     with pytest.raises(requests.HTTPError, match="exceeds the available context size"):
         LlamaServerClient().chat([])
 
