@@ -14,10 +14,28 @@ from __future__ import annotations
 
 import csv
 import json
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
 OUT = ROOT / "docs/plots"
+
+from paper_plot_style import (  # noqa: E402
+    ACCENT,
+    COL_W,
+    DROP,
+    FILL,
+    FONT_PT,
+    FULL_W,
+    INK,
+    KEEP,
+    NEUTRAL,
+    apply_rc,
+    save_fig,
+    short_label,
+    style_axes,
+)
 
 # Finished Pi 12-tests with both scores and device traces.
 KNOWN = [
@@ -200,105 +218,315 @@ def write_csv(rows: list[dict], path: Path) -> None:
             writer.writerow(out)
 
 
-def plot(rows: list[dict], cost: str, path: Path) -> None:
-    import matplotlib
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt
+LABEL_OFFSET = {
+    "wall_h": {
+        "q8_prompt_cache": (8, -12),
+        "ft_q4_checker_prev": (8, 10),
+        "q4_imatrix_filter": (8, -12),
+        "q4_imatrix_checker": (-8, 12),
+    },
+    "energy_kj": {
+        "q8_prompt_cache": (8, -12),
+        "ft_q4_checker_prev": (8, 10),
+        "q4_imatrix_filter": (8, -12),
+        "q4_imatrix_checker": (-8, 12),
+    },
+    "peak_gib": {
+        "q8_prompt_cache": (8, 10),
+        "ft_q4_checker_prev": (8, 10),
+        "q4_imatrix_filter": (-8, -14),
+        "q4_imatrix_checker": (8, -14),
+    },
+    "temp_c_avg": {
+        "q8_prompt_cache": (8, -12),
+        "ft_q4_checker_prev": (8, 10),
+        "q4_imatrix_filter": (8, -12),
+        "q4_imatrix_checker": (10, -12),
+    },
+    "decode_tok_s": {
+        "q8_prompt_cache": (8, -12),
+        "ft_q4_checker_prev": (8, 10),
+        "q4_imatrix_filter": (8, -12),
+        "q4_imatrix_checker": (-8, 12),
+    },
+}
 
+
+def draw_pareto(ax, rows: list[dict], cost: str) -> None:
     xlabel, higher_better = COSTS[cost]
     scored = [r for r in rows if r.get("turn_pct") is not None and r.get(cost) is not None]
     front = pareto_front(scored, cost, higher_better)
     on_front = {r["id"] for r in front}
-    fig, ax = plt.subplots(figsize=(7.6, 4.8))
-    for row in scored:
-        hit = row["id"] in on_front
-        ax.scatter(
-            row[cost], row["turn_pct"], s=70, zorder=3,
-            color="#1f77b4" if hit else "#9aa0a6",
-            marker="o" if hit else "x",
-        )
-        ax.annotate(row["label"], (row[cost], row["turn_pct"]),
-                    textcoords="offset points", xytext=(6, 4), fontsize=8)
     if len(front) >= 2:
         xs = [p[cost] for p in front]
         ys = [p["turn_pct"] for p in front]
         order = sorted(range(len(xs)), key=lambda i: xs[i])
-        ax.plot([xs[i] for i in order], [ys[i] for i in order], color="#1f77b4", alpha=0.6, label="Pareto front")
-        ax.legend(loc="lower right", fontsize=8)
+        ax.plot(
+            [xs[i] for i in order],
+            [ys[i] for i in order],
+            color=ACCENT,
+            linewidth=1.4,
+            zorder=2,
+        )
+    offsets = LABEL_OFFSET.get(cost, {})
+    for row in scored:
+        hit = row["id"] in on_front
+        ax.scatter(
+            row[cost],
+            row["turn_pct"],
+            s=42 if hit else 28,
+            zorder=3,
+            facecolor=ACCENT if hit else FILL,
+            edgecolor=ACCENT if hit else NEUTRAL,
+            linewidth=1.1,
+        )
+        dx, dy = offsets.get(row["id"], (8, 8))
+        ax.annotate(
+            short_label(row["label"]),
+            (row[cost], row["turn_pct"]),
+            textcoords="offset points",
+            xytext=(dx, dy),
+            ha="left" if dx >= 0 else "right",
+            va="center",
+            fontsize=FONT_PT,
+            color=INK,
+            clip_on=False,
+        )
     ax.set_xlabel(xlabel)
-    ax.set_ylabel("12-test turn accuracy (%)")
-    ax.set_ylim(0, 105)
+    ax.set_ylabel("Turn accuracy (%)")
+    ys = [r["turn_pct"] for r in scored]
+    if ys:
+        ax.set_ylim(min(ys) - 12, max(ys) + 12)
     xs = [r[cost] for r in scored]
     if xs:
         lo, hi = min(xs), max(xs)
-        pad = max((hi - lo) * 0.8, hi * 0.08, 0.05)
-        ax.set_xlim(max(0, lo - pad), hi + pad)
-    ax.set_title("Pi 12-test Pareto: turn accuracy vs " + xlabel.split(" (")[0].lower())
-    fig.text(
-        0.01, 0.01,
-        "Accuracy and cost are from the same 12-task Pi exam. In-progress stacks are omitted.",
-        fontsize=7, color="#555555", va="bottom",
-    )
-    fig.tight_layout(rect=(0, 0.06, 1, 1))
-    fig.savefig(path, dpi=150)
+        pad = max((hi - lo) * 0.55, hi * 0.08, 0.12)
+        ax.set_xlim(lo - pad, hi + pad)
+    style_axes(ax, grid="both")
+
+
+def plot(rows: list[dict], cost: str, path: Path) -> None:
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    apply_rc()
+    fig, ax = plt.subplots(figsize=(COL_W, 2.7), layout="constrained")
+    draw_pareto(ax, rows, cost)
+    save_fig(fig, path)
     plt.close(fig)
+
+
+def bar_colors(rows: list[dict]) -> list[str]:
+    colors = []
+    for row in rows:
+        if row["id"] == "q8_prompt_cache":
+            colors.append(KEEP)
+        elif row["id"] == "ft_q4_checker_prev":
+            colors.append(ACCENT)
+        else:
+            colors.append(NEUTRAL)
+    return colors
+
+
+def draw_bar(ax, rows: list[dict], key: str, *, show_labels: bool = True) -> None:
+    ylabel, title = BARS[key]
+    scored = [r for r in rows if r.get(key) is not None]
+    labels = [short_label(r["label"]) for r in scored]
+    values = [r[key] for r in scored]
+    y = list(range(len(scored)))[::-1]
+    ax.barh(y, values, color=bar_colors(scored), height=0.62, zorder=2)
+    ax.set_yticks(y)
+    ax.set_yticklabels(labels if show_labels else [])
+    ax.set_xlabel(ylabel)
+    ax.set_title(title, loc="left", color=INK, pad=6)
+    if values:
+        hi = max(values)
+        ax.set_xlim(0, hi * 1.32)
+        for yi, value in zip(y, values):
+            ax.text(value + hi * 0.02, yi, f"{value:.2f}" if value < 10 else f"{value:.1f}",
+                    va="center", ha="left", fontsize=FONT_PT, color=INK)
+    style_axes(ax, grid="x")
 
 
 def plot_bar(rows: list[dict], key: str, path: Path) -> None:
     import matplotlib
+
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
-    ylabel, title = BARS[key]
-    scored = [r for r in rows if r.get(key) is not None]
-    fig, ax = plt.subplots(figsize=(7.6, 4.8))
-    labels = [r["label"] for r in scored]
-    values = [r[key] for r in scored]
-    ax.bar(range(len(scored)), values, color="#1f77b4")
-    ax.set_xticks(range(len(scored)))
-    ax.set_xticklabels(labels, rotation=18, ha="right", fontsize=8)
-    ax.set_ylabel(ylabel)
-    ax.set_title(f"Pi 12-test {title}")
-    if values:
-        lo, hi = min(values), max(values)
-        pad = max((hi - lo) * 0.35, hi * 0.04, 0.05)
-        ax.set_ylim(max(0, lo - pad), hi + pad)
-    fig.text(
-        0.01, 0.01,
-        "Same 12-task Pi exam. In-progress stacks are omitted.",
-        fontsize=7, color="#555555", va="bottom",
-    )
-    fig.tight_layout(rect=(0, 0.06, 1, 1))
-    fig.savefig(path, dpi=150)
+    apply_rc()
+    fig, ax = plt.subplots(figsize=(COL_W, 2.5), layout="constrained")
+    draw_bar(ax, rows, key)
+    save_fig(fig, path)
     plt.close(fig)
+
+
+def draw_throttle(ax, rows: list[dict], *, show_labels: bool = True) -> None:
+    labels = [short_label(r["label"]) for r in rows]
+    y = list(range(len(rows)))[::-1]
+    flag_colors = {
+        "soft_temp_limit": ACCENT,
+        "freq_capped": NEUTRAL,
+        "throttled": DROP,
+    }
+    for i, row in enumerate(rows):
+        flags = set(row.get("throttled_during") or [])
+        for j, flag in enumerate(THROTTLE_FLAGS):
+            on = flag in flags
+            ax.scatter(
+                j,
+                y[i],
+                s=70,
+                facecolor=flag_colors[flag] if on else FILL,
+                edgecolor=flag_colors[flag] if on else NEUTRAL,
+                linewidth=1.0,
+                zorder=3,
+            )
+    ax.set_xticks(range(len(THROTTLE_FLAGS)))
+    ax.set_xticklabels(["soft temp", "freq cap", "throttled"], rotation=20, ha="right")
+    ax.set_yticks(y)
+    ax.set_yticklabels(labels if show_labels else [])
+    ax.set_xlim(-0.6, 2.6)
+    ax.set_ylim(-0.6, len(rows) - 0.4)
+    ax.set_title("Throttle", loc="left", color=INK, pad=6)
+    style_axes(ax, grid="")
 
 
 def plot_throttle(rows: list[dict], path: Path) -> None:
     import matplotlib
+
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
-    import numpy as np
 
-    labels = [r["label"] for r in rows]
-    x = np.arange(len(rows))
-    width = 0.25
-    fig, ax = plt.subplots(figsize=(7.6, 4.8))
-    for i, flag in enumerate(THROTTLE_FLAGS):
-        heights = [1 if flag in (r.get("throttled_during") or []) else 0 for r in rows]
-        ax.bar(x + (i - 1) * width, heights, width, label=flag.replace("_", " "))
-    ax.set_xticks(x)
-    ax.set_xticklabels(labels, rotation=18, ha="right", fontsize=8)
-    ax.set_ylabel("Flag seen during the 12-test (1 = yes)")
-    ax.set_ylim(0, 1.35)
-    ax.set_title("Pi 12-test throttle flags")
-    ax.legend(fontsize=8)
-    fig.text(
-        0.01, 0.01,
-        "Throttle is categorical. A missing bar means that flag did not fire.",
-        fontsize=7, color="#555555", va="bottom",
+    apply_rc()
+    fig, ax = plt.subplots(figsize=(COL_W, 2.5), layout="constrained")
+    draw_throttle(ax, rows)
+    save_fig(fig, path)
+    plt.close(fig)
+
+
+def plot_merged_pareto(rows: list[dict], path: Path) -> None:
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    apply_rc()
+    fig, axes = plt.subplots(3, 2, figsize=(FULL_W, 7.05), layout="constrained")
+    for ax, cost in zip(axes.ravel(), COSTS):
+        draw_pareto(ax, rows, cost)
+    legend = axes.ravel()[-1]
+    legend.axis("off")
+    legend.scatter([0.12], [0.62], s=48, facecolor=ACCENT, edgecolor=ACCENT)
+    legend.scatter([0.12], [0.42], s=32, facecolor=FILL, edgecolor=NEUTRAL, linewidth=1.1)
+    legend.plot([0.08, 0.16], [0.22, 0.22], color=ACCENT, linewidth=1.4)
+    legend.text(0.22, 0.62, "On the Pareto front", va="center", fontsize=FONT_PT, color=INK)
+    legend.text(0.22, 0.42, "Off the front", va="center", fontsize=FONT_PT, color=INK)
+    legend.text(0.22, 0.22, "Pareto front", va="center", fontsize=FONT_PT, color=INK)
+    legend.set_xlim(0, 1)
+    legend.set_ylim(0, 1)
+    save_fig(fig, path)
+    plt.close(fig)
+
+
+def plot_merged_bars(rows: list[dict], path: Path) -> None:
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    apply_rc()
+    fig, axes = plt.subplots(2, 3, figsize=(FULL_W, 4.35), layout="constrained")
+    for i, key in enumerate(BARS):
+        draw_bar(axes.ravel()[i], rows, key, show_labels=(i % 3 == 0))
+    draw_throttle(axes.ravel()[4], rows, show_labels=True)
+    legend = axes.ravel()[5]
+    legend.axis("off")
+    items = [
+        (KEEP, "Q8 + cache, serving stack"),
+        (ACCENT, "FT Q4 + checker, accuracy leader"),
+        (NEUTRAL, "Other finished stacks"),
+        (DROP, "Throttle flag fired"),
+    ]
+    for i, (color, text) in enumerate(items):
+        y = 0.78 - i * 0.18
+        legend.barh([y], [0.12], left=0.04, height=0.08, color=color)
+        legend.text(0.22, y, text, va="center", fontsize=FONT_PT, color=INK)
+    legend.set_xlim(0, 1)
+    legend.set_ylim(0, 1)
+    save_fig(fig, path)
+    plt.close(fig)
+
+
+WEEK2 = [
+    ("BF16 baseline", 12.6, 311, "base"),
+    ("BF16 + cache", 2.0, 44, "keep"),
+    ("FP16", 1.38, 37, "keep"),
+    ("Q8", 1.03, 30, "keep"),
+    ("KV q8_0", 12.7, 313, "drop"),
+    ("Q8 + cache", 0.52, 11, "serve"),
+]
+
+
+def plot_week2(path: Path) -> None:
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from matplotlib.patches import Patch
+
+    apply_rc()
+    colors = {"base": NEUTRAL, "keep": ACCENT, "drop": DROP, "serve": KEEP}
+    labels = [row[0] for row in WEEK2]
+    times = [row[1] for row in WEEK2]
+    energies = [row[2] for row in WEEK2]
+    tones = [colors[row[3]] for row in WEEK2]
+    x = list(range(len(WEEK2)))
+    width = 0.36
+    fig, ax = plt.subplots(figsize=(FULL_W, 3.45), layout="constrained")
+    ax2 = ax.twinx()
+    time_x = [i - width / 2 for i in x]
+    energy_x = [i + width / 2 for i in x]
+    ax.bar(time_x, times, width, color=tones, zorder=2)
+    ax2.bar(
+        energy_x,
+        energies,
+        width,
+        color=tones,
+        alpha=0.45,
+        edgecolor=tones,
+        linewidth=0.8,
+        hatch="///",
+        zorder=2,
     )
-    fig.tight_layout(rect=(0, 0.06, 1, 1))
-    fig.savefig(path, dpi=150)
+    ax.set_xticks(x)
+    ax.set_xticklabels(labels)
+    ax.set_ylabel("Wall time (h)")
+    ax2.set_ylabel("Energy (kJ)")
+    ax.set_ylim(0, max(times) * 1.28)
+    ax2.set_ylim(0, max(energies) * 1.28)
+    for xi, value in zip(time_x, times):
+        text = f"{value:.2f}" if value < 10 else f"{value:.1f}"
+        ax.text(xi, value + max(times) * 0.03, text, ha="center", va="bottom", fontsize=FONT_PT, color=INK)
+    for xi, value in zip(energy_x, energies):
+        text = f"{value:.0f}" if value >= 20 else f"{value:.1f}"
+        ax2.text(xi, value + max(energies) * 0.03, text, ha="center", va="bottom", fontsize=FONT_PT, color=INK)
+    style_axes(ax, grid="y")
+    ax2.spines["top"].set_visible(False)
+    ax2.spines["left"].set_visible(False)
+    ax2.spines["right"].set_color("#E4E4E7")
+    ax2.tick_params(length=0, pad=3, labelsize=FONT_PT, colors=INK)
+    ax.legend(
+        handles=[
+            Patch(facecolor=NEUTRAL, edgecolor=NEUTRAL, label="Wall time"),
+            Patch(facecolor=NEUTRAL, edgecolor=NEUTRAL, alpha=0.45, hatch="///", label="Energy"),
+        ],
+        loc="upper left",
+        frameon=False,
+    )
+    save_fig(fig, path)
     plt.close(fig)
 
 
@@ -326,6 +554,9 @@ def main() -> None:
     for key in BARS:
         plot_bar(rows, key, OUT / f"bar_{key}.png")
     plot_throttle(rows, OUT / "bar_throttle.png")
+    plot_merged_pareto(rows, OUT / "pareto_12test.png")
+    plot_merged_bars(rows, OUT / "bar_12test.png")
+    plot_week2(OUT / "bar_week2.png")
     print(f"wrote {OUT}")
 
 

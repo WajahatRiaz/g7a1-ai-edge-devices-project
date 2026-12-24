@@ -952,18 +952,22 @@ Faster alone is not enough (**Q4** is fastest, **0%** turn accuracy on held-out 
 | Turn accuracy vs peak RSS | [pareto_peak_gib.png](plots/pareto_peak_gib.png) |
 | Turn accuracy vs average temperature | [pareto_temp_c_avg.png](plots/pareto_temp_c_avg.png) |
 | Turn accuracy vs decode tok/s | [pareto_decode_tok_s.png](plots/pareto_decode_tok_s.png) |
+| Merged Pareto panels | [pareto_12test.png](plots/pareto_12test.png) |
+| Merged 12-test bars | [bar_12test.png](plots/bar_12test.png) |
 | Latency bars | [bar_wall_h.png](plots/bar_wall_h.png) |
 | Power bars | [bar_energy_kj.png](plots/bar_energy_kj.png) |
 | Peak RSS bars | [bar_peak_gib.png](plots/bar_peak_gib.png) |
 | Average temperature bars | [bar_temp_c_avg.png](plots/bar_temp_c_avg.png) |
 | Throttle flags | [bar_throttle.png](plots/bar_throttle.png) |
 
+![Pi 12-test Pareto panels](plots/pareto_12test.png)
 ![Turn accuracy vs 12-test wall time](plots/pareto_wall_h.png)
 ![Turn accuracy vs 12-test energy](plots/pareto_energy_kj.png)
 ![Turn accuracy vs peak RSS](plots/pareto_peak_gib.png)
 ![Turn accuracy vs average temperature](plots/pareto_temp_c_avg.png)
 ![Turn accuracy vs decode tok/s](plots/pareto_decode_tok_s.png)
 
+![12-test cost bars](plots/bar_12test.png)
 ![12-test latency](plots/bar_wall_h.png)
 ![12-test energy](plots/bar_energy_kj.png)
 ![12-test peak RSS](plots/bar_peak_gib.png)
